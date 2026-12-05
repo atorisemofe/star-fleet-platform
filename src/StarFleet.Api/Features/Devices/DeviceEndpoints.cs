@@ -78,7 +78,9 @@ public static class DeviceEndpoints
             catch (HttpRequestException) { return Results.Problem("Star Printer Manager inventory request failed.", statusCode: 502); }
             await using var tx = await db.Database.BeginTransactionAsync(ct);
             await TenantSqlContext.SetPlatformAdminAsync(db, ct);
-            var mapped = await db.ManagedDevices.AsNoTracking().Select(x => new { x.StarDeviceId, x.OrganizationId, organizationName = x.Organization.Name }).ToListAsync(ct);
+            var mapped = await (from device in db.ManagedDevices.AsNoTracking()
+                                join organization in db.Organizations.AsNoTracking() on device.OrganizationId equals organization.Id
+                                select new { device.StarDeviceId, device.OrganizationId, organizationName = organization.Name }).ToListAsync(ct);
             await tx.CommitAsync(ct);
             var assignments = mapped.ToDictionary(x => x.StarDeviceId, x => new { x.OrganizationId, x.organizationName }, StringComparer.Ordinal);
             var visible = upstream.Where(x => !string.IsNullOrWhiteSpace(x.DeviceId)).Select(x =>

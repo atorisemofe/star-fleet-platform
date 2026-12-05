@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
 using StarFleet.Api.Data;
 using StarFleet.Api.Domain;
+using StarFleet.Api.Features.Locations;
 
 namespace StarFleet.Api.Features.Organizations;
 
