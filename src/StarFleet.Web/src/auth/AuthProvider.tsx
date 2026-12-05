@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { User, UserManager, WebStorageStateStore } from 'oidc-client-ts';
+import { UserManager, WebStorageStateStore, type User } from 'oidc-client-ts';
 import { setAccessTokenProvider } from '../api/client';
 
 type AuthContextValue = {
@@ -28,7 +28,7 @@ class MemoryStorage implements Storage {
 
 const callbackUri = `${window.location.origin}/auth/callback`;
 const manager = configured ? new UserManager({
-  authority,
+  authority: authority!,
   client_id: clientId!,
   redirect_uri: import.meta.env.VITE_OIDC_REDIRECT_URI || callbackUri,
   post_logout_redirect_uri: import.meta.env.VITE_OIDC_LOGOUT_REDIRECT_URI || window.location.origin,
@@ -87,11 +87,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     ready,
     user,
     signIn: async () => { if (manager) await manager.signinRedirect(); },
-    signUp: () => {
-      const signupUrl = import.meta.env.VITE_OIDC_SIGNUP_URL as string | undefined;
-      if (signupUrl) window.location.assign(signupUrl);
-      else if (manager) void manager.signinRedirect({ extraQueryParams: { screen_hint: 'signup' } });
-    },
+    signUp: () => { if (manager) void manager.signinRedirect({ extraQueryParams: { screen_hint: 'signup' } }); },
     signOut: async () => { if (manager) await manager.signoutRedirect(); }
   }), [ready, user]);
 
