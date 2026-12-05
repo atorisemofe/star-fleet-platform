@@ -6,4 +6,10 @@ public static class TenantSqlContext
 {
     public static Task SetAsync(DbContext db, Guid organizationId, Guid userId, CancellationToken ct) =>
         db.Database.ExecuteSqlInterpolatedAsync($"SELECT set_config('app.organization_id', {organizationId.ToString()}, true), set_config('app.user_id', {userId.ToString()}, true)", ct);
+
+    public static Task SetInvitationAsync(DbContext db, Guid organizationId, Guid userId, string tokenHash, CancellationToken ct) =>
+        db.Database.ExecuteSqlInterpolatedAsync($"SELECT set_config('app.organization_id', {organizationId.ToString()}, true), set_config('app.user_id', {userId.ToString()}, true), set_config('app.invitation_token_hash', {tokenHash}, true)", ct);
+
+    public static Task SetPlatformAdminAsync(DbContext db, CancellationToken ct) =>
+        db.Database.ExecuteSqlRawAsync("SELECT set_config('app.is_platform_admin', 'true', true)", ct);
 }

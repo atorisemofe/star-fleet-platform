@@ -37,6 +37,49 @@ public sealed class TenantFoundationTests
         Assert.Equal(HttpStatusCode.NotFound, crossTenantById.StatusCode);
     }
 
+    [Fact]
+    public async Task Verified_invitation_acceptance_adds_only_the_invited_identity_to_the_tenant()
+    {
+        var connection = Environment.GetEnvironmentVariable("STARFLEET_TEST_CONNECTION")
+            ?? throw new InvalidOperationException("Set STARFLEET_TEST_CONNECTION to a migrated PostgreSQL test database.");
+        using var factory = new ApiFactory(connection);
+        using var owner = factory.CreateClient();
+        owner.DefaultRequestHeaders.Add("X-Dev-Subject", $"owner-{Guid.NewGuid():N}");
+        var organizationResponse = await owner.PostAsJsonAsync("/api/v1/organizations", new { name = "Team tenant" });
+        var organization = await organizationResponse.Content.ReadFromJsonAsync<OrganizationResponse>();
+        Assert.Equal(HttpStatusCode.Created, organizationResponse.StatusCode);
+        Assert.NotNull(organization);
+
+        var invitationResponse = await owner.PostAsJsonAsync($"/api/v1/organizations/{organization.Id}/invitations",
+            new { email = "teammate@example.test", role = "OrgOperator" });
+        Assert.Equal(HttpStatusCode.Created, invitationResponse.StatusCode);
+        var invitation = await invitationResponse.Content.ReadFromJsonAsync<InvitationResponse>();
+        Assert.NotNull(invitation);
+
+        using var wrongEmail = factory.CreateClient();
+        wrongEmail.DefaultRequestHeaders.Add("X-Dev-Subject", $"wrong-{Guid.NewGuid():N}");
+        wrongEmail.DefaultRequestHeaders.Add("X-Dev-Email", "someone-else@example.test");
+        wrongEmail.DefaultRequestHeaders.Add("X-Dev-Email-Verified", "true");
+        var wrongAcceptance = await wrongEmail.PostAsJsonAsync($"/api/v1/organizations/{organization.Id}/invitations/accept", new { token = invitation!.InviteToken });
+        Assert.Equal(HttpStatusCode.NotFound, wrongAcceptance.StatusCode);
+
+        using var invitee = factory.CreateClient();
+        invitee.DefaultRequestHeaders.Add("X-Dev-Subject", $"invitee-{Guid.NewGuid():N}");
+        invitee.DefaultRequestHeaders.Add("X-Dev-Email", "teammate@example.test");
+        invitee.DefaultRequestHeaders.Add("X-Dev-Email-Verified", "true");
+        var acceptance = await invitee.PostAsJsonAsync($"/api/v1/organizations/{organization.Id}/invitations/accept", new { token = invitation.InviteToken });
+        Assert.Equal(HttpStatusCode.OK, acceptance.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await invitee.GetAsync($"/api/v1/organizations/{organization.Id}/locations")).StatusCode);
+
+        var membersResponse = await owner.GetAsync($"/api/v1/organizations/{organization.Id}/members");
+        var members = await membersResponse.Content.ReadFromJsonAsync<MemberResponse[]>();
+        Assert.Equal(HttpStatusCode.OK, membersResponse.StatusCode);
+        Assert.Equal(2, members?.Length);
+        Assert.Contains(members!, x => x.Email == "teammate@example.test" && x.Role == "OrgOperator");
+        var ownerMember = Assert.Single(members!, x => x.Role == "OrgOwner");
+        Assert.Equal(HttpStatusCode.Conflict, (await owner.DeleteAsync($"/api/v1/organizations/{organization.Id}/members/{ownerMember.UserId}")).StatusCode);
+    }
+
     private sealed class ApiFactory(string connection) : WebApplicationFactory<Program>
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -52,4 +95,6 @@ public sealed class TenantFoundationTests
 
     private sealed record OrganizationResponse(Guid Id, string Name, string Role);
     private sealed record LocationResponse(Guid Id, string Name, string? TimeZone, DateTimeOffset CreatedAt);
+    private sealed record InvitationResponse(Guid Id, string Email, string Role, string InviteToken);
+    private sealed record MemberResponse(Guid UserId, string? Name, string? Email, string Role, string Status);
 }

@@ -4,6 +4,11 @@ export function setAccessTokenProvider(provider: () => Promise<string | null>) {
 
 export type Organization = { id: string; name: string; role: string };
 export type Location = { id: string; name: string; timeZone: string | null; createdAt: string };
+export type OrganizationMember = { userId: string; isCurrentUser: boolean; name: string | null; email: string | null; role: string; status: string; joinedAt: string };
+export type Invitation = { id: string; email: string; role: string; createdAt: string; expiresAt: string };
+export type ManagedDevice = { id: string; starDeviceId: string; serialNumber: string | null; deviceName: string | null; productType: string | null; productName: string | null; locationId: string | null; assignedAt: string };
+export type UpstreamDevice = { deviceId: string; deviceName: string | null; serialNumber: string | null; productType: string | null; productName: string | null; owned: boolean; active: boolean; assignedOrganizationId: string | null; assignedOrganizationName: string | null };
+export type PlatformOverview = { organizationCount: number; organizations: Array<{ id: string; name: string; createdAt: string; memberCount: number; locationCount: number }> };
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const token = await accessTokenProvider?.();
@@ -31,5 +36,29 @@ export const api = {
   createOrganization: (name: string) => request<Organization>('/organizations', { method: 'POST', body: JSON.stringify({ name }) }),
   locations: (organizationId: string) => request<Location[]>(`/organizations/${organizationId}/locations`),
   createLocation: (organizationId: string, name: string, timeZone: string) =>
-    request<Location>(`/organizations/${organizationId}/locations`, { method: 'POST', body: JSON.stringify({ name, timeZone: timeZone || null }) })
+    request<Location>(`/organizations/${organizationId}/locations`, { method: 'POST', body: JSON.stringify({ name, timeZone: timeZone || null }) }),
+  members: (organizationId: string) => request<OrganizationMember[]>(`/organizations/${organizationId}/members`),
+  invitations: (organizationId: string) => request<Invitation[]>(`/organizations/${organizationId}/invitations`),
+  inviteMember: (organizationId: string, email: string, role: string) => request<Invitation & { inviteToken: string }>(
+    `/organizations/${organizationId}/invitations`, { method: 'POST', body: JSON.stringify({ email, role }) }),
+  revokeInvitation: (organizationId: string, invitationId: string) => request<void>(
+    `/organizations/${organizationId}/invitations/${invitationId}`, { method: 'DELETE' }),
+  acceptInvitation: (organizationId: string, token: string) => request<{ organizationId: string; role: string }>(
+    `/organizations/${organizationId}/invitations/accept`, { method: 'POST', body: JSON.stringify({ token }) }),
+  updateMemberRole: (organizationId: string, memberId: string, role: string) => request<void>(
+    `/organizations/${organizationId}/members/${memberId}/role`, { method: 'PATCH', body: JSON.stringify({ role }) }),
+  suspendMember: (organizationId: string, memberId: string) => request<void>(
+    `/organizations/${organizationId}/members/${memberId}`, { method: 'DELETE' }),
+  transferOwnership: (organizationId: string, newOwnerUserId: string) => request<void>(
+    `/organizations/${organizationId}/ownership/transfer`, { method: 'POST', body: JSON.stringify({ newOwnerUserId }) }),
+  devices: (organizationId: string) => request<ManagedDevice[]>(`/organizations/${organizationId}/devices`),
+  setDeviceLocation: (organizationId: string, deviceId: string, locationId: string | null) => request<void>(
+    `/organizations/${organizationId}/devices/${deviceId}/location`, { method: 'PATCH', body: JSON.stringify({ locationId }) }),
+  removeDevice: (organizationId: string, deviceId: string) => request<void>(
+    `/organizations/${organizationId}/devices/${deviceId}`, { method: 'DELETE' }),
+  platformAccess: () => request<{ isPlatformAdmin: boolean }>('/platform/access'),
+  platformOverview: () => request<PlatformOverview>('/platform/overview'),
+  upstreamDevices: () => request<UpstreamDevice[]>('/platform/devices/upstream'),
+  assignDevice: (organizationId: string, starDeviceId: string) => request<ManagedDevice>(
+    `/platform/organizations/${organizationId}/devices`, { method: 'POST', body: JSON.stringify({ starDeviceId, locationId: null }) })
 };

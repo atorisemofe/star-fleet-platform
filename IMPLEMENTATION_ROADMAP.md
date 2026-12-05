@@ -3,8 +3,8 @@
 | Phase | Scope | Status |
 |---|---|---|
 | 0 Foundation | Isolated repo, API/web structure, PostgreSQL setup, docs, CI, test harness | In progress; local DB/CI validation blocked by missing runtime tools |
-| 1 Tenant foundation | OIDC, organizations, roles, locations, RLS, invitations, audit, UI | In progress: self-service OIDC sign-in/signup and first-organization onboarding wired; provider setup, invitations and broader team management pending |
-| 2 Star integration | Platform account and credentials, two service clients, synthetic Star transport | Not started |
+| 1 Tenant foundation | OIDC, organizations, roles, locations, RLS, invitations, audit, UI | Implemented in source: self-service onboarding, tenant-scoped views, verified-email invites, team roles and platform-owner access; provider setup and CI validation remain |
+| 2 Star integration | Platform account and credentials, two service clients, synthetic Star transport | In progress: read-only Printer Manager inventory adapter and owner-controlled tenant mapping; OAuth lifecycle and Easy Deployment client pending |
 | 3 Registration | Durable registration sessions, ownership and registration UI | Not started |
 | 4 Monitoring | Batch status, observations/history, dashboard | Not started |
 | 5 Realtime and alerts | SignalR authorization, reconnect and alerts | Not started |
@@ -19,4 +19,4 @@
 
 ## Current work package
 
-Phase 0 baseline plus Phase 1 tenant foundation. Customer SPA OIDC and first-organization onboarding are implemented in source; next complete invitation/membership flows, configure a real OIDC provider, then validate build and tenant isolation in CI.
+Phase 1 tenant foundation and initial Phase 2 Star inventory work. Next validate the updated migrations, team invitation lifecycle, platform-owner mapping path, and React build in GitHub Actions; then configure real OIDC and Star test credentials before registration and live integration work.

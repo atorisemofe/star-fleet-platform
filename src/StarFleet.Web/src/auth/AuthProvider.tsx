@@ -66,8 +66,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const initialize = async () => {
       try {
         if (window.location.pathname === '/auth/callback') {
-          await manager.signinRedirectCallback();
-          window.history.replaceState({}, document.title, '/');
+          const callbackUser = await manager.signinRedirectCallback();
+          const returnUrl = (callbackUser.state as { returnUrl?: string } | undefined)?.returnUrl;
+          const safeReturnUrl = returnUrl && new URL(returnUrl, window.location.origin).origin === window.location.origin
+            ? returnUrl : '/';
+          window.history.replaceState({}, document.title, safeReturnUrl);
         }
         update(await manager.getUser());
       } catch {
@@ -86,8 +89,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     configured,
     ready,
     user,
-    signIn: async () => { if (manager) await manager.signinRedirect(); },
-    signUp: () => { if (manager) void manager.signinRedirect({ extraQueryParams: { screen_hint: 'signup' } }); },
+    signIn: async () => { if (manager) await manager.signinRedirect({ state: { returnUrl: window.location.href } }); },
+    signUp: () => { if (manager) void manager.signinRedirect({ state: { returnUrl: window.location.href }, extraQueryParams: { screen_hint: 'signup' } }); },
     signOut: async () => { if (manager) await manager.signoutRedirect(); }
   }), [ready, user]);
 

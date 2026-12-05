@@ -1,0 +1,145 @@
+using Microsoft.EntityFrameworkCore;
+using StarFleet.Api.Data;
+using StarFleet.Api.Domain;
+using StarFleet.Api.Features.Organizations;
+using StarFleet.Api.Features.Platform;
+using StarFleet.Api.Integrations.Star;
+
+namespace StarFleet.Api.Features.Devices;
+
+public static class DeviceEndpoints
+{
+    public static RouteGroupBuilder MapDeviceEndpoints(this RouteGroupBuilder api)
+    {
+        var organizationGroup = api.MapGroup("/organizations/{organizationId:guid}/devices");
+        organizationGroup.MapGet("", async (Guid organizationId, System.Security.Claims.ClaimsPrincipal principal,
+            OrganizationAccessService access, StarFleetDbContext db, CancellationToken ct) =>
+        {
+            var identity = OrganizationAccessService.From(principal);
+            if (identity is null) return Results.Unauthorized();
+            var allowed = await access.CheckAsync(identity, organizationId, OrganizationPermission.Read, ct);
+            if (allowed is null) return Results.NotFound();
+            await using var tx = await db.Database.BeginTransactionAsync(ct);
+            await TenantSqlContext.SetAsync(db, organizationId, allowed.UserId, ct);
+            var devices = await db.ManagedDevices.AsNoTracking().Where(x => x.OrganizationId == organizationId)
+                .OrderBy(x => x.DeviceName ?? x.SerialNumber)
+                .Select(x => new { x.Id, x.StarDeviceId, x.SerialNumber, x.DeviceName, x.ProductType, x.ProductName, x.LocationId, x.AssignedAt })
+                .ToListAsync(ct);
+            await tx.CommitAsync(ct);
+            return Results.Ok(devices);
+        });
+
+        organizationGroup.MapDelete("/{deviceId:guid}", async (Guid organizationId, Guid deviceId,
+            System.Security.Claims.ClaimsPrincipal principal, OrganizationAccessService access,
+            StarFleetDbContext db, CancellationToken ct) =>
+        {
+            var identity = OrganizationAccessService.From(principal);
+            if (identity is null) return Results.Unauthorized();
+            var allowed = await access.CheckAsync(identity, organizationId, OrganizationPermission.ManageLocations, ct);
+            if (allowed is null) return Results.NotFound();
+            await using var tx = await db.Database.BeginTransactionAsync(ct);
+            await TenantSqlContext.SetAsync(db, organizationId, allowed.UserId, ct);
+            var device = await db.ManagedDevices.SingleOrDefaultAsync(x => x.OrganizationId == organizationId && x.Id == deviceId, ct);
+            if (device is null) return Results.NotFound();
+            db.ManagedDevices.Remove(device);
+            await db.SaveChangesAsync(ct);
+            await tx.CommitAsync(ct);
+            return Results.NoContent();
+        });
+
+        organizationGroup.MapPatch("/{deviceId:guid}/location", async (Guid organizationId, Guid deviceId,
+            UpdateDeviceLocationRequest request, System.Security.Claims.ClaimsPrincipal principal,
+            OrganizationAccessService access, StarFleetDbContext db, CancellationToken ct) =>
+        {
+            var identity = OrganizationAccessService.From(principal);
+            if (identity is null) return Results.Unauthorized();
+            var allowed = await access.CheckAsync(identity, organizationId, OrganizationPermission.ManageLocations, ct);
+            if (allowed is null) return Results.NotFound();
+            await using var tx = await db.Database.BeginTransactionAsync(ct);
+            await TenantSqlContext.SetAsync(db, organizationId, allowed.UserId, ct);
+            var device = await db.ManagedDevices.SingleOrDefaultAsync(x => x.OrganizationId == organizationId && x.Id == deviceId, ct);
+            if (device is null) return Results.NotFound();
+            if (request.LocationId is not null && !await db.Locations.AnyAsync(x => x.OrganizationId == organizationId && x.Id == request.LocationId, ct))
+                return Results.ValidationProblem(new Dictionary<string, string[]> { ["locationId"] = ["The location does not belong to this organization."] });
+            device.LocationId = request.LocationId;
+            await db.SaveChangesAsync(ct);
+            await tx.CommitAsync(ct);
+            return Results.Ok(new { device.Id, device.LocationId });
+        });
+
+        var platform = api.MapGroup("/platform");
+        platform.MapGet("/devices/upstream", async (System.Security.Claims.ClaimsPrincipal principal,
+            PlatformAdminAccess admin, IStarPrinterManagerClient star, StarFleetDbContext db, CancellationToken ct) =>
+        {
+            if (!admin.IsAdministrator(OrganizationAccessService.From(principal))) return Results.NotFound();
+            IReadOnlyList<StarDevice> upstream;
+            try { upstream = await star.ListDevicesAsync(ct); }
+            catch (StarIntegrationNotConfiguredException) { return Results.Problem("Star Printer Manager access token is not configured on the server.", statusCode: 503); }
+            catch (HttpRequestException) { return Results.Problem("Star Printer Manager inventory request failed.", statusCode: 502); }
+            await using var tx = await db.Database.BeginTransactionAsync(ct);
+            await TenantSqlContext.SetPlatformAdminAsync(db, ct);
+            var mapped = await db.ManagedDevices.AsNoTracking().Select(x => new { x.StarDeviceId, x.OrganizationId, organizationName = x.Organization.Name }).ToListAsync(ct);
+            await tx.CommitAsync(ct);
+            var assignments = mapped.ToDictionary(x => x.StarDeviceId, x => new { x.OrganizationId, x.organizationName }, StringComparer.Ordinal);
+            var visible = upstream.Where(x => !string.IsNullOrWhiteSpace(x.DeviceId)).Select(x =>
+            {
+                assignments.TryGetValue(x.DeviceId!, out var assignment);
+                return new
+                {
+                    x.DeviceId, x.DeviceName, x.SerialNumber, x.ProductType, x.ProductName, x.Owned, x.Active,
+                    assignedOrganizationId = assignment?.OrganizationId,
+                    assignedOrganizationName = assignment?.organizationName
+                };
+            });
+            return Results.Ok(visible);
+        });
+
+        platform.MapPost("/organizations/{organizationId:guid}/devices", async (Guid organizationId,
+            AssignDeviceRequest request, System.Security.Claims.ClaimsPrincipal principal, PlatformAdminAccess admin,
+            IStarPrinterManagerClient star, StarFleetDbContext db, CancellationToken ct) =>
+        {
+            var identity = OrganizationAccessService.From(principal);
+            if (!admin.IsAdministrator(identity)) return Results.NotFound();
+            var starDeviceId = request.StarDeviceId?.Trim();
+            if (string.IsNullOrWhiteSpace(starDeviceId) || starDeviceId.Length > 200)
+                return Results.ValidationProblem(new Dictionary<string, string[]> { ["starDeviceId"] = ["A valid Star device ID is required."] });
+            IReadOnlyList<StarDevice> upstream;
+            try { upstream = await star.ListDevicesAsync(ct); }
+            catch (StarIntegrationNotConfiguredException) { return Results.Problem("Star Printer Manager access token is not configured on the server.", statusCode: 503); }
+            catch (HttpRequestException) { return Results.Problem("Star Printer Manager inventory request failed.", statusCode: 502); }
+            var matches = upstream.Where(x => string.Equals(x.DeviceId, starDeviceId, StringComparison.Ordinal)).Take(2).ToArray();
+            if (matches.Length == 0) return Results.ValidationProblem(new Dictionary<string, string[]> { ["starDeviceId"] = ["The device ID was not returned by the configured Star account."] });
+            if (matches.Length > 1) return Results.Conflict(new { error = "Star returned duplicate device IDs; assignment was not made." });
+            var selected = matches[0];
+            if (!await db.Organizations.AnyAsync(x => x.Id == organizationId, ct)) return Results.NotFound();
+
+            await using var tx = await db.Database.BeginTransactionAsync(ct);
+            await TenantSqlContext.SetPlatformAdminAsync(db, ct);
+            if (await db.ManagedDevices.AnyAsync(x => x.StarDeviceId == starDeviceId, ct))
+                return Results.Conflict(new { error = "This Star device is already assigned to an organization." });
+            if (request.LocationId is not null)
+            {
+                await TenantSqlContext.SetAsync(db, organizationId, Guid.Empty, ct);
+                await TenantSqlContext.SetPlatformAdminAsync(db, ct);
+                if (!await db.Locations.AnyAsync(x => x.OrganizationId == organizationId && x.Id == request.LocationId, ct))
+                    return Results.ValidationProblem(new Dictionary<string, string[]> { ["locationId"] = ["The location does not belong to this organization."] });
+            }
+            var managed = new ManagedDevice
+            {
+                OrganizationId = organizationId, StarDeviceId = starDeviceId,
+                SerialNumber = selected.SerialNumber, DeviceName = selected.DeviceName,
+                ProductType = selected.ProductType, ProductName = selected.ProductName, LocationId = request.LocationId,
+                AssignedByIssuer = identity!.Issuer, AssignedBySubject = identity.Subject
+            };
+            db.ManagedDevices.Add(managed);
+            await db.SaveChangesAsync(ct);
+            await tx.CommitAsync(ct);
+            return Results.Created($"/api/v1/organizations/{organizationId}/devices/{managed.Id}", new
+            { managed.Id, managed.StarDeviceId, managed.SerialNumber, managed.DeviceName, managed.ProductType, managed.ProductName, managed.LocationId, managed.AssignedAt });
+        });
+        return api;
+    }
+
+    public sealed record AssignDeviceRequest(string? StarDeviceId, Guid? LocationId);
+    public sealed record UpdateDeviceLocationRequest(Guid? LocationId);
+}

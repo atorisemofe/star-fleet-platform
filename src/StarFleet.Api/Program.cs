@@ -5,6 +5,9 @@ using StarFleet.Api.Auth;
 using StarFleet.Api.Data;
 using StarFleet.Api.Features.Locations;
 using StarFleet.Api.Features.Organizations;
+using StarFleet.Api.Features.Platform;
+using StarFleet.Api.Features.Devices;
+using StarFleet.Api.Integrations.Star;
 
 var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("StarFleet")
@@ -17,6 +20,8 @@ builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 builder.Services.AddScoped<OrganizationAccessService>();
 builder.Services.AddScoped<AuditWriter>();
+builder.Services.AddSingleton<PlatformAdminAccess>();
+builder.Services.AddHttpClient<IStarPrinterManagerClient, StarPrinterManagerClient>();
 
 if (builder.Environment.IsDevelopment())
 {
@@ -74,7 +79,10 @@ app.MapOpenApi().AllowAnonymous();
 
 var api = app.MapGroup("/api/v1").RequireAuthorization();
 api.MapOrganizationEndpoints();
+api.MapOrganizationTeamEndpoints();
 api.MapLocationEndpoints();
+api.MapPlatformEndpoints();
+api.MapDeviceEndpoints();
 
 app.Run();
 

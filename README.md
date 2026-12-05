@@ -9,6 +9,8 @@ Independent Star Micronics fleet-management SaaS build. This repository is isola
 - PostgreSQL schema with tenant RLS policies and append-only audit event permissions.
 - Local development identity headers; production uses external OIDC Authorization Code + PKCE and requires a configured issuer and audience.
 - Customer self-service entry: a customer signs up with the configured identity provider, then creates an organization; the first organization creator becomes its owner.
+- Tenant-scoped team invitations and member roles, plus a separate platform-owner overview.
+- Initial Star Printer Manager inventory adapter and owner-controlled device assignment. The adapter is read-only and requires a server-side access token.
 - Supplied Star API references stored under `docs/star-api/`. No live Star API calls have been made.
 
 See [PROJECT_STATE.md](PROJECT_STATE.md) for implemented scope and the next tasks.
@@ -24,7 +26,11 @@ The current execution workspace does not have .NET, Docker or PostgreSQL install
 
 ## Run locally
 
-1. Start a fresh local database: `docker compose up -d postgres`. The SQL bootstrap runs only when the database volume is first created.
+1. Start a fresh local database: `docker compose up -d postgres`. The three SQL bootstrap files run only when the database volume is first created. If you already have a volume from the initial slice, apply the new migrations from the repository root:
+   ```sh
+   docker compose exec -T postgres psql -U starfleet_admin -d starfleet < db/migrations/0002_team_invitations.sql
+   docker compose exec -T postgres psql -U starfleet_admin -d starfleet < db/migrations/0003_managed_devices.sql
+   ```
 2. Run the API: `dotnet run --project src/StarFleet.Api`.
 3. In another terminal, run the UI:
    ```sh
@@ -39,6 +45,14 @@ The current execution workspace does not have .NET, Docker or PostgreSQL install
 The local UI uses the development identity above. For a customer build, copy `src/StarFleet.Web/.env.example` to `src/StarFleet.Web/.env.local`, set the OIDC authority and public SPA client ID, and register the exact callback URI `/auth/callback` and logout URI with the identity provider. Configure `Authentication__Issuer`, `Authentication__Audience`, and `Web__Origin` for the API. The OIDC client must be a public client using Authorization Code + PKCE with the API audience and no client secret. The signup button sends `screen_hint=signup`; configure the identity provider to honor this parameter or route this client through its signup flow. After signup and first sign-in, the customer creates an organization in the app; the API gives that identity the `OrgOwner` role. Organization lists and tenant routes remain restricted to active members.
 
 OIDC provider configuration is not present in the repository. Until one is configured, the production build shows a configuration message and does not fall back to the development identity.
+
+## Team, platform owner and devices
+
+Organization owners and admins invite teammates from the Team panel. The first version displays a one-time invite link for the admin to share; the invited person must sign in with the same verified email address. Owners can grant Admin, Operator or Viewer access, transfer ownership, and remove non-owners. Admins can invite Operators and Viewers. Email delivery is not configured yet.
+
+The platform-owner screen uses `PlatformAdmin__Issuer` and `PlatformAdmin__Subject` in the API environment. These must match the platform owner's validated OIDC `iss` and `sub`; they are never taken from a client-supplied organization header. In Development only, the local development identity is treated as platform owner.
+
+The platform owner can view account-level Star inventory and assign a device to one organization. Customer pages show only their mapped devices and let organization owners/admins put them at a location or remove the mapping. The initial Star adapter calls only `GET /api/v1/devices` on Printer Manager and requires a server-only `Star__PrinterManager__AccessToken`. Do not put this token in Vite `.env` or browser code. The adapter does not refresh tokens, register devices, query status, or change printer settings; it needs an approved OAuth token lifecycle before production use. No Star credentials or live Star calls were used for this build.
 
 The local PostgreSQL script uses fixed development-only passwords. Replace them before using any shared environment. It is a bootstrap migration, not a production secret-management pattern.
 

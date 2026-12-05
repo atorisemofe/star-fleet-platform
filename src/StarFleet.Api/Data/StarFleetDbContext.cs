@@ -8,7 +8,9 @@ public sealed class StarFleetDbContext(DbContextOptions<StarFleetDbContext> opti
     public DbSet<ApplicationUser> Users => Set<ApplicationUser>();
     public DbSet<Organization> Organizations => Set<Organization>();
     public DbSet<OrganizationMember> OrganizationMembers => Set<OrganizationMember>();
+    public DbSet<OrganizationInvitation> OrganizationInvitations => Set<OrganizationInvitation>();
     public DbSet<Location> Locations => Set<Location>();
+    public DbSet<ManagedDevice> ManagedDevices => Set<ManagedDevice>();
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
 
     protected override void OnModelCreating(ModelBuilder model)
@@ -20,6 +22,9 @@ public sealed class StarFleetDbContext(DbContextOptions<StarFleetDbContext> opti
             b.Property(x => x.Id).HasColumnName("id");
             b.Property(x => x.Issuer).HasColumnName("issuer").HasMaxLength(500).IsRequired();
             b.Property(x => x.Subject).HasColumnName("subject").HasMaxLength(300).IsRequired();
+            b.Property(x => x.Email).HasColumnName("email").HasMaxLength(320);
+            b.Property(x => x.EmailVerified).HasColumnName("email_verified");
+            b.Property(x => x.DisplayName).HasColumnName("display_name").HasMaxLength(200);
             b.Property(x => x.CreatedAt).HasColumnName("created_at");
             b.HasIndex(x => new { x.Issuer, x.Subject }).IsUnique();
         });
@@ -44,6 +49,24 @@ public sealed class StarFleetDbContext(DbContextOptions<StarFleetDbContext> opti
             b.HasOne(x => x.User).WithMany(x => x.Memberships).HasForeignKey(x => x.UserId);
             b.HasIndex(x => new { x.UserId, x.Status });
         });
+        model.Entity<OrganizationInvitation>(b =>
+        {
+            b.ToTable("organization_invitations");
+            b.HasKey(x => x.Id);
+            b.Property(x => x.Id).HasColumnName("id");
+            b.Property(x => x.OrganizationId).HasColumnName("organization_id");
+            b.Property(x => x.Email).HasColumnName("email").HasMaxLength(320).IsRequired();
+            b.Property(x => x.Role).HasColumnName("role").HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.TokenHash).HasColumnName("token_hash").HasMaxLength(64).IsRequired();
+            b.Property(x => x.InvitedByUserId).HasColumnName("invited_by_user_id");
+            b.Property(x => x.CreatedAt).HasColumnName("created_at");
+            b.Property(x => x.ExpiresAt).HasColumnName("expires_at");
+            b.Property(x => x.AcceptedAt).HasColumnName("accepted_at");
+            b.Property(x => x.RevokedAt).HasColumnName("revoked_at");
+            b.HasIndex(x => x.TokenHash).IsUnique();
+            b.HasOne<Organization>().WithMany().HasForeignKey(x => x.OrganizationId);
+            b.HasOne<ApplicationUser>().WithMany().HasForeignKey(x => x.InvitedByUserId);
+        });
         model.Entity<Location>(b =>
         {
             b.ToTable("locations");
@@ -55,6 +78,25 @@ public sealed class StarFleetDbContext(DbContextOptions<StarFleetDbContext> opti
             b.Property(x => x.CreatedAt).HasColumnName("created_at");
             b.HasOne<Organization>().WithMany().HasForeignKey(x => x.OrganizationId);
             b.HasIndex(x => new { x.OrganizationId, x.Name }).IsUnique();
+        });
+        model.Entity<ManagedDevice>(b =>
+        {
+            b.ToTable("managed_devices");
+            b.HasKey(x => new { x.OrganizationId, x.Id });
+            b.Property(x => x.OrganizationId).HasColumnName("organization_id");
+            b.Property(x => x.Id).HasColumnName("id");
+            b.Property(x => x.StarDeviceId).HasColumnName("star_device_id").HasMaxLength(200).IsRequired();
+            b.Property(x => x.SerialNumber).HasColumnName("serial_number").HasMaxLength(200);
+            b.Property(x => x.DeviceName).HasColumnName("device_name").HasMaxLength(200);
+            b.Property(x => x.ProductType).HasColumnName("product_type").HasMaxLength(100);
+            b.Property(x => x.ProductName).HasColumnName("product_name").HasMaxLength(200);
+            b.Property(x => x.LocationId).HasColumnName("location_id");
+            b.Property(x => x.AssignedByIssuer).HasColumnName("assigned_by_issuer").HasMaxLength(500).IsRequired();
+            b.Property(x => x.AssignedBySubject).HasColumnName("assigned_by_subject").HasMaxLength(300).IsRequired();
+            b.Property(x => x.AssignedAt).HasColumnName("assigned_at");
+            b.HasIndex(x => x.StarDeviceId).IsUnique();
+            b.HasOne<Organization>().WithMany().HasForeignKey(x => x.OrganizationId);
+            b.HasOne<Location>().WithMany().HasForeignKey(x => new { x.OrganizationId, x.LocationId });
         });
         model.Entity<AuditEvent>(b =>
         {
