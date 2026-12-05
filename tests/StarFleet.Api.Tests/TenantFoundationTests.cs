@@ -2,8 +2,12 @@ using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
+using StarFleet.Api.Integrations.Star;
 using Xunit;
 
 namespace StarFleet.Api.Tests;
@@ -108,6 +112,58 @@ public sealed class TenantFoundationTests
         Assert.Equal(HttpStatusCode.Conflict, (await owner.DeleteAsync($"/api/v1/organizations/{organization.Id}/members/{ownerMember.UserId}")).StatusCode);
     }
 
+    [Fact]
+    public async Task Operator_can_upload_configuration_assign_it_to_many_locations_and_registration_uses_location_default()
+    {
+        var connection = Environment.GetEnvironmentVariable("STARFLEET_TEST_CONNECTION")
+            ?? throw new InvalidOperationException("Set STARFLEET_TEST_CONNECTION to a migrated PostgreSQL test database.");
+        using var factory = new ApiFactory(connection);
+        using var owner = factory.CreateClient();
+        owner.DefaultRequestHeaders.Add("X-Dev-Subject", $"owner-{Guid.NewGuid():N}");
+        var organizationResponse = await owner.PostAsJsonAsync("/api/v1/organizations", new { name = "Configuration tenant" });
+        var organization = await organizationResponse.Content.ReadFromJsonAsync<OrganizationResponse>();
+        Assert.Equal(HttpStatusCode.Created, organizationResponse.StatusCode);
+        Assert.NotNull(organization);
+
+        var firstLocation = await (await owner.PostAsJsonAsync($"/api/v1/organizations/{organization.Id}/locations", new { name = "Store one" }))
+            .Content.ReadFromJsonAsync<LocationResponse>();
+        var secondLocation = await (await owner.PostAsJsonAsync($"/api/v1/organizations/{organization.Id}/locations", new { name = "Store two" }))
+            .Content.ReadFromJsonAsync<LocationResponse>();
+        Assert.NotNull(firstLocation);
+        Assert.NotNull(secondLocation);
+
+        var invitation = await (await owner.PostAsJsonAsync($"/api/v1/organizations/{organization.Id}/invitations",
+            new { email = "operator@example.test", role = "OrgOperator" })).Content.ReadFromJsonAsync<InvitationResponse>();
+        Assert.NotNull(invitation);
+        using var operatorClient = factory.CreateClient();
+        operatorClient.DefaultRequestHeaders.Add("X-Dev-Subject", $"operator-{Guid.NewGuid():N}");
+        operatorClient.DefaultRequestHeaders.Add("X-Dev-Email", "operator@example.test");
+        operatorClient.DefaultRequestHeaders.Add("X-Dev-Email-Verified", "true");
+        Assert.Equal(HttpStatusCode.OK, (await operatorClient.PostAsJsonAsync($"/api/v1/organizations/{organization.Id}/invitations/accept",
+            new { token = invitation!.InviteToken })).StatusCode);
+
+        const string scf = "{\"title\":\"star_configuration\",\"version\":\"1.4.0\",\"configurations\":[]}";
+        var configurationResponse = await operatorClient.PostAsJsonAsync($"/api/v1/organizations/{organization.Id}/configurations",
+            new { name = "Standard store setup", fileName = "store.json", starConfigurationFormat = scf });
+        Assert.Equal(HttpStatusCode.Created, configurationResponse.StatusCode);
+        var configuration = await configurationResponse.Content.ReadFromJsonAsync<ConfigurationResponse>();
+        Assert.NotNull(configuration);
+
+        var assignment = await operatorClient.PutAsJsonAsync($"/api/v1/organizations/{organization.Id}/configurations/{configuration.Id}/locations",
+            new { locationIds = new[] { firstLocation!.Id, secondLocation!.Id }, defaultLocationIds = new[] { firstLocation.Id, secondLocation.Id } });
+        Assert.Equal(HttpStatusCode.OK, assignment.StatusCode);
+        var catalog = await (await operatorClient.GetAsync($"/api/v1/organizations/{organization.Id}/configurations"))
+            .Content.ReadFromJsonAsync<ConfigurationResponse[]>();
+        Assert.Equal(2, Assert.Single(catalog!).Locations.Length);
+        Assert.All(Assert.Single(catalog!).Locations, location => Assert.True(location.IsDefault));
+
+        var registration = await owner.PostAsJsonAsync($"/api/v1/organizations/{organization.Id}/device-registrations",
+            new { serialNumber = "CONFIGURED-PRINTER-1", locationId = firstLocation.Id });
+        Assert.Equal(HttpStatusCode.Accepted, registration.StatusCode);
+        var registrationBody = await registration.Content.ReadFromJsonAsync<RegistrationResponse>();
+        Assert.Equal(configuration.StarConfigId, registrationBody?.StarConfigId);
+    }
+
     private sealed class ApiFactory(string connection) : WebApplicationFactory<Program>
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -118,7 +174,21 @@ public sealed class TenantFoundationTests
                 ["ConnectionStrings:StarFleet"] = connection,
                 ["Web:Origin"] = "http://localhost:5173"
             }));
+            builder.ConfigureTestServices(services =>
+            {
+                services.RemoveAll<IStarEasyDeploymentClient>();
+                services.AddSingleton<IStarEasyDeploymentClient, FakeStarEasyDeploymentClient>();
+            });
         }
+    }
+
+    private sealed class FakeStarEasyDeploymentClient : IStarEasyDeploymentClient
+    {
+        public Task<string> UploadConfigurationAsync(string fileName, string configurationJson, CancellationToken ct) =>
+            Task.FromResult(Guid.NewGuid().ToString("N"));
+        public Task StartRegistrationAsync(string serialNumber, string? starConfigId, CancellationToken ct) => Task.CompletedTask;
+        public Task<StarRegistrationPoll> PollRegistrationAsync(string serialNumber, CancellationToken ct) =>
+            Task.FromResult(StarRegistrationPoll.Pending);
     }
 
     private sealed record OrganizationResponse(Guid Id, string Name, string Role);
@@ -127,5 +197,8 @@ public sealed class TenantFoundationTests
     private sealed record MemberResponse(Guid UserId, string? Name, string? Email, string Role, string Status);
     private sealed record AuditEventResponse(Guid Id, string Action, string TargetType, Guid? TargetId, DateTimeOffset OccurredAt);
     private sealed record RegistrationResponse(Guid Id, string SerialNumber, string Status, int? Step, string? Prompt,
-        string? Error, Guid? ManagedDeviceId, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
+        string? Error, Guid? ManagedDeviceId, string? StarConfigId, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
+    private sealed record ConfigurationResponse(Guid Id, string Name, string FileName, string StarConfigId,
+        DateTimeOffset CreatedAt, ConfigurationLocationResponse[] Locations);
+    private sealed record ConfigurationLocationResponse(Guid Id, string Name, bool IsDefault);
 }

@@ -87,6 +87,7 @@ api.MapLocationEndpoints();
 api.MapPlatformEndpoints();
 api.MapDeviceEndpoints();
 api.MapDeviceRegistrationEndpoints();
+api.MapConfigurationEndpoints();
 api.MapAuditEndpoints();
 
 app.Run();

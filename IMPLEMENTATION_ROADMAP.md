@@ -8,7 +8,7 @@
 | 3 Registration | Durable registration sessions, ownership and registration UI | Durable owner/admin registration session, background polling, tenant assignment and registration UI implemented; CI validated |
 | 4 Monitoring | Batch status, observations/history, dashboard | Not started |
 | 5 Realtime and alerts | SignalR authorization, reconnect and alerts | Not started |
-| 6 Configuration | Profiles, SCF, native batching, durable jobs and uncertainty | Not started |
+| 6 Configuration | Profiles, SCF, native batching, durable jobs and uncertainty | Tenant-scoped SCF upload/catalog, reusable multi-location assignments and location-default registration are implemented in source; validating in CI |
 | 7 Advanced device management | Readback, diagnostics, firmware visibility and gated actions | Not started |
 | 8 Reporting and audit maturity | Exports, reporting and audit retention | Not started |
 | 9 Billing | Plans, entitlements and verified billing events | Not started |
@@ -19,4 +19,4 @@
 
 ## Current work package
 
-The expanded tenant foundation and initial Phase 2/3 device work are in PR #1. GitHub Actions run #17 passed PostgreSQL initialization, API integration tests, and the production web build, including migration 0004 and tenant-scoped registration sessions. Next, configure an OIDC provider and Star test credentials. Do not send unapproved live mutations to Star services.
+The expanded tenant foundation and initial Phase 2/3 device work are in PR #1. The first Phase 6 slice now adds tenant-owned SCF metadata, operator-managed multi-location assignment, a per-location default, and registration-time configuration IDs. GitHub Actions must validate migration 0005, tenant/RLS behavior, the new API test, and the web build. Do not send live configuration uploads or printer mutations except through an explicit customer test action.

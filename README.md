@@ -26,11 +26,12 @@ The current execution workspace does not have .NET, Docker or PostgreSQL install
 
 ## Run locally
 
-1. Start a fresh local database: `docker compose up -d postgres`. The four SQL bootstrap files run only when the database volume is first created. If you already have a volume from the initial slice, apply the new migrations from the repository root:
+1. Start a fresh local database: `docker compose up -d postgres`. The five SQL bootstrap files run only when the database volume is first created. If you already have a volume from an earlier slice, apply the missing migrations from the repository root:
    ```sh
    docker compose exec -T postgres psql -U starfleet_admin -d starfleet < db/migrations/0002_team_invitations.sql
    docker compose exec -T postgres psql -U starfleet_admin -d starfleet < db/migrations/0003_managed_devices.sql
    docker compose exec -T postgres psql -U starfleet_admin -d starfleet < db/migrations/0004_device_registration.sql
+   docker compose exec -T postgres psql -U starfleet_admin -d starfleet < db/migrations/0005_organization_configurations.sql
    ```
 2. Run the API: `dotnet run --project src/StarFleet.Api`.
 3. In another terminal, run the UI:
@@ -53,7 +54,9 @@ Organization owners and admins invite teammates from the Team panel. The first v
 
 The platform-owner screen uses `PlatformAdmin__Issuer` and `PlatformAdmin__Subject` in the API environment. These must match the platform owner's validated OIDC `iss` and `sub`; they are never taken from a client-supplied organization header. In Development only, the local development identity is treated as platform owner.
 
-The platform owner can view account-level Star inventory and assign a device to one organization. Customer pages show only their mapped devices and let organization owners/admins put them at a location or remove the mapping. They can also start a durable Star Easy Deployment registration session; a background worker starts the provider flow, polls every two seconds, and adds the device to that organization only after Star authorizes it. This requires server-side `Star__EasyDeployment__ApiKey`; no API key or live Star request is included. Printer Manager inventory still uses a server-only `Star__PrinterManager__AccessToken` and has no refresh lifecycle. Both credentials belong only in API server configuration, never in Vite `.env` or browser code. Registration uses the documented cover open/close flow and times out if the printer does not complete authorization. Customer and platform actions are written to separate append-only audit streams; the platform audit endpoint is platform-owner-only. Live status/configuration and Printer Manager OAuth refresh remain future work.
+The platform owner can view account-level Star inventory and assign a device to one organization. Customer pages show only their mapped devices and let organization owners/admins put them at a location or remove the mapping. They can also start a durable Star Easy Deployment registration session; a background worker starts the provider flow, polls every two seconds, and adds the device to that organization only after Star authorizes it. This requires server-side `Star__EasyDeployment__ApiKey`; no API key or live Star request is included. Printer Manager inventory still uses a server-only `Star__PrinterManager__AccessToken` and has no refresh lifecycle. Both credentials belong only in API server configuration, never in Vite `.env` or browser code. Registration uses the documented cover open/close flow and times out if the printer does not complete authorization.
+
+Organizations can upload a Star Configuration File (SCF) JSON file to the shared Star account, name it in Star Fleet, and assign that saved configuration to multiple organization locations. A location can have one default configuration; registering a printer at that location passes the default configuration ID to Easy Deployment. Operators can create configurations and edit their location assignments; owners/admins can do the same; Viewers can read the catalog. The raw SCF JSON is sent to the API and Star, then discarded by Star Fleet because an SCF can contain Wi-Fi keys and printer passwords. The API checks valid JSON plus the required `title` and `version` values; Star validates the remaining model-specific settings. Customer and platform actions are written to separate append-only audit streams; the platform audit endpoint is platform-owner-only. Live status/configuration and Printer Manager OAuth refresh remain future work.
 
 The local PostgreSQL script uses fixed development-only passwords. Replace them before using any shared environment. It is a bootstrap migration, not a production secret-management pattern.
 
@@ -70,6 +73,8 @@ The local PostgreSQL script uses fixed development-only passwords. Replace them 
 - `POST /api/v1/organizations/{organizationId}/invitations` and `/invitations/accept`
 - `GET /api/v1/organizations/{organizationId}/devices`
 - `GET` / `POST /api/v1/organizations/{organizationId}/device-registrations`
+- `GET` / `POST` `/api/v1/organizations/{organizationId}/configurations`
+- `PUT` `/api/v1/organizations/{organizationId}/configurations/{configurationId}/locations`
 - `GET /api/v1/organizations/{organizationId}/audit-events`
 - `GET /api/v1/platform/overview`, `/platform/devices/upstream`, `/platform/audit-events`
 - OpenAPI document: `/openapi/v1.json`

@@ -83,6 +83,7 @@ public sealed class OrganizationAccessService(StarFleetDbContext db)
         OrganizationPermission.Read => true,
         OrganizationPermission.ManageLocations => role is OrganizationRole.OrgOwner or OrganizationRole.OrgAdmin,
         OrganizationPermission.ManageMembers => role is OrganizationRole.OrgOwner or OrganizationRole.OrgAdmin,
+        OrganizationPermission.ManageConfigurations => role is OrganizationRole.OrgOwner or OrganizationRole.OrgAdmin or OrganizationRole.OrgOperator,
         OrganizationPermission.ManageBilling => role is OrganizationRole.OrgOwner,
         _ => false
     };

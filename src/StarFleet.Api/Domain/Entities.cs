@@ -104,6 +104,7 @@ public sealed class DeviceRegistrationSession
     public required string CreatedByIssuer { get; set; }
     public required string CreatedBySubject { get; set; }
     public Guid? LocationId { get; set; }
+    public string? StarConfigId { get; set; }
     public int? Step { get; set; }
     public string? Prompt { get; set; }
     public Guid? ManagedDeviceId { get; set; }
@@ -114,8 +115,29 @@ public sealed class DeviceRegistrationSession
     public DateTimeOffset NextPollAt { get; set; } = DateTimeOffset.UtcNow;
 }
 
+public sealed class OrganizationConfiguration
+{
+    public Guid OrganizationId { get; set; }
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public required string Name { get; set; }
+    public required string FileName { get; set; }
+    public required string StarConfigId { get; set; }
+    public required string CreatedByIssuer { get; set; }
+    public required string CreatedBySubject { get; set; }
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+}
+
+public sealed class LocationConfiguration
+{
+    public Guid OrganizationId { get; set; }
+    public Guid LocationId { get; set; }
+    public Guid ConfigurationId { get; set; }
+    public bool IsDefault { get; set; }
+    public DateTimeOffset AssignedAt { get; set; } = DateTimeOffset.UtcNow;
+}
+
 public enum OrganizationRole { OrgOwner, OrgAdmin, OrgOperator, OrgViewer }
 public enum MembershipStatus { Invited, Active, Suspended }
 public enum DeviceRegistrationStatus { Starting, Pending, Completed, Failed, TimedOut }
 
-public enum OrganizationPermission { Read, ManageLocations, ManageMembers, ManageBilling }
+public enum OrganizationPermission { Read, ManageLocations, ManageMembers, ManageConfigurations, ManageBilling }

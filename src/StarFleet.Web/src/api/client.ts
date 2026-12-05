@@ -8,7 +8,8 @@ export type AuditEvent = { id: string; actorUserId: string; action: string; targ
 export type OrganizationMember = { userId: string; isCurrentUser: boolean; name: string | null; email: string | null; role: string; status: string; joinedAt: string };
 export type Invitation = { id: string; email: string; role: string; createdAt: string; expiresAt: string };
 export type ManagedDevice = { id: string; starDeviceId: string; serialNumber: string | null; deviceName: string | null; productType: string | null; productName: string | null; locationId: string | null; assignedAt: string };
-export type DeviceRegistration = { id: string; serialNumber: string; status: 'Starting' | 'Pending' | 'Completed' | 'Failed' | 'TimedOut'; step: number | null; prompt: string | null; error: string | null; managedDeviceId: string | null; createdAt: string; updatedAt: string };
+export type DeviceRegistration = { id: string; serialNumber: string; status: 'Starting' | 'Pending' | 'Completed' | 'Failed' | 'TimedOut'; step: number | null; prompt: string | null; error: string | null; managedDeviceId: string | null; starConfigId: string | null; createdAt: string; updatedAt: string };
+export type StarConfiguration = { id: string; name: string; fileName: string; starConfigId: string; createdAt: string; locations: Array<{ id: string; name: string; isDefault: boolean }> };
 export type UpstreamDevice = { deviceId: string; deviceName: string | null; serialNumber: string | null; productType: string | null; productName: string | null; owned: boolean; active: boolean; assignedOrganizationId: string | null; assignedOrganizationName: string | null };
 export type PlatformOverview = { organizationCount: number; organizations: Array<{ id: string; name: string; createdAt: string; memberCount: number; locationCount: number }> };
 
@@ -60,6 +61,11 @@ export const api = {
     `/organizations/${organizationId}/ownership/transfer`, { method: 'POST', body: JSON.stringify({ newOwnerUserId }) }),
   devices: (organizationId: string) => request<ManagedDevice[]>(`/organizations/${organizationId}/devices`),
   deviceRegistrations: (organizationId: string) => request<DeviceRegistration[]>(`/organizations/${organizationId}/device-registrations`),
+  configurations: (organizationId: string) => request<StarConfiguration[]>(`/organizations/${organizationId}/configurations`),
+  createConfiguration: (organizationId: string, name: string, fileName: string, starConfigurationFormat: string) => request<StarConfiguration>(
+    `/organizations/${organizationId}/configurations`, { method: 'POST', body: JSON.stringify({ name, fileName, starConfigurationFormat }) }),
+  setConfigurationLocations: (organizationId: string, configurationId: string, locationIds: string[], defaultLocationIds: string[]) => request<void>(
+    `/organizations/${organizationId}/configurations/${configurationId}/locations`, { method: 'PUT', body: JSON.stringify({ locationIds, defaultLocationIds }) }),
   startDeviceRegistration: (organizationId: string, serialNumber: string, locationId: string | null) => request<Pick<DeviceRegistration, 'id' | 'serialNumber' | 'status' | 'createdAt'>>(
     `/organizations/${organizationId}/device-registrations`, { method: 'POST', body: JSON.stringify({ serialNumber, locationId }) }),
   setDeviceLocation: (organizationId: string, deviceId: string, locationId: string | null) => request<void>(

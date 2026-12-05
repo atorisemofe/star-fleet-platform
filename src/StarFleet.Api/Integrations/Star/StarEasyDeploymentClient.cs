@@ -6,7 +6,8 @@ namespace StarFleet.Api.Integrations.Star;
 
 public interface IStarEasyDeploymentClient
 {
-    Task StartRegistrationAsync(string serialNumber, CancellationToken ct);
+    Task<string> UploadConfigurationAsync(string fileName, string configurationJson, CancellationToken ct);
+    Task StartRegistrationAsync(string serialNumber, string? starConfigId, CancellationToken ct);
     Task<StarRegistrationPoll> PollRegistrationAsync(string serialNumber, CancellationToken ct);
 }
 
@@ -15,11 +16,24 @@ public sealed class StarEasyDeploymentNotConfiguredException()
 
 public sealed class StarEasyDeploymentClient(HttpClient http, IConfiguration configuration) : IStarEasyDeploymentClient
 {
-    public async Task StartRegistrationAsync(string serialNumber, CancellationToken ct)
+    public async Task<string> UploadConfigurationAsync(string fileName, string configurationJson, CancellationToken ct)
+    {
+        ConfigureClient();
+        using var response = await http.PostAsJsonAsync("configurations/upload",
+            new UploadConfigurationRequest(fileName, configurationJson), ct);
+        if (!response.IsSuccessStatusCode)
+            throw new HttpRequestException("Star Easy Deployment could not upload the configuration.", null, response.StatusCode);
+        var payload = await response.Content.ReadFromJsonAsync<UploadConfigurationResponse>(cancellationToken: ct);
+        if (string.IsNullOrWhiteSpace(payload?.Id))
+            throw new HttpRequestException("Star Easy Deployment returned no configuration ID.");
+        return payload.Id;
+    }
+
+    public async Task StartRegistrationAsync(string serialNumber, string? starConfigId, CancellationToken ct)
     {
         ConfigureClient();
         using var response = await http.PostAsJsonAsync("accounts/device-operation/start",
-            new StartRegistrationRequest(serialNumber), ct);
+            new StartRegistrationRequest(serialNumber, starConfigId), ct);
         if (!response.IsSuccessStatusCode)
             throw new HttpRequestException("Star Easy Deployment could not start registration.", null, response.StatusCode);
     }
@@ -46,8 +60,16 @@ public sealed class StarEasyDeploymentClient(HttpClient http, IConfiguration con
         http.DefaultRequestHeaders.Add("X-Api-Key", key);
     }
 
+    private sealed record UploadConfigurationRequest(
+        [property: JsonPropertyName("file_name")] string FileName,
+        [property: JsonPropertyName("star_configuration_format")] string StarConfigurationFormat);
+
+    private sealed record UploadConfigurationResponse([property: JsonPropertyName("id")] string? Id);
+
     private sealed record StartRegistrationRequest(
-        [property: JsonPropertyName("serial_number")] string SerialNumber);
+        [property: JsonPropertyName("serial_number")] string SerialNumber,
+        [property: JsonPropertyName("star_config_id")]
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? StarConfigId);
 
     private sealed record RegistrationResponse(
         [property: JsonPropertyName("authorize")] bool Authorize,

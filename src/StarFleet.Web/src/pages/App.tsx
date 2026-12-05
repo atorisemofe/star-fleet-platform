@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { api, type AuditEvent, type DeviceRegistration, type Invitation, type Location, type ManagedDevice, type Organization, type OrganizationMember, type PlatformOverview, type UpstreamDevice } from '../api/client';
+import { api, type AuditEvent, type DeviceRegistration, type Invitation, type Location, type ManagedDevice, type Organization, type OrganizationMember, type PlatformOverview, type StarConfiguration, type UpstreamDevice } from '../api/client';
 import { useAuth } from '../auth/AuthProvider';
 
 function initials(name: string) { return name.split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase(); }
@@ -12,6 +12,7 @@ export default function App() {
   const [auditEvents, setAuditEvents] = useState<AuditEvent[]>([]);
   const [devices, setDevices] = useState<ManagedDevice[]>([]);
   const [registrations, setRegistrations] = useState<DeviceRegistration[]>([]);
+  const [configurations, setConfigurations] = useState<StarConfiguration[]>([]);
   const [members, setMembers] = useState<OrganizationMember[]>([]);
   const [invitations, setInvitations] = useState<Invitation[]>([]);
   const [orgName, setOrgName] = useState('');
@@ -19,6 +20,10 @@ export default function App() {
   const [timeZone, setTimeZone] = useState('');
   const [deviceSerialNumber, setDeviceSerialNumber] = useState('');
   const [registrationLocation, setRegistrationLocation] = useState('');
+  const [configurationName, setConfigurationName] = useState('');
+  const [configurationFile, setConfigurationFile] = useState<File | null>(null);
+  const [configurationLocationSelections, setConfigurationLocationSelections] = useState<Record<string, string[]>>({});
+  const [configurationDefaultSelections, setConfigurationDefaultSelections] = useState<Record<string, string[]>>({});
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteRole, setInviteRole] = useState('OrgOperator');
   const [inviteLink, setInviteLink] = useState('');
@@ -61,6 +66,11 @@ export default function App() {
   useEffect(() => {
     if (!selected || (auth.configured && !auth.user)) { setRegistrations([]); return; }
     api.deviceRegistrations(selected).then(setRegistrations).catch(err => setError(err.message));
+  }, [auth.configured, auth.user, selected]);
+
+  useEffect(() => {
+    if (!selected || (auth.configured && !auth.user)) { setConfigurations([]); return; }
+    api.configurations(selected).then(setConfigurations).catch(err => setError(err.message));
   }, [auth.configured, auth.user, selected]);
 
   const hasActiveRegistration = registrations.some(x => x.status === 'Starting' || x.status === 'Pending');
@@ -163,6 +173,59 @@ export default function App() {
     finally { setBusy(false); }
   }
 
+  async function createConfiguration(event: FormEvent) {
+    event.preventDefault(); if (!selected || !configurationFile) return;
+    setBusy(true); setError('');
+    try {
+      const saved = await api.createConfiguration(selected, configurationName, configurationFile.name, await configurationFile.text());
+      const locationIds = configurationLocationSelections.new || [];
+      const defaultLocationIds = (configurationDefaultSelections.new || []).filter(id => locationIds.includes(id));
+      setConfigurationName(''); setConfigurationFile(null); setConfigurationLocationSelections(current => ({ ...current, new: [] }));
+      setConfigurationDefaultSelections(current => ({ ...current, new: [] }));
+      const input = document.getElementById('configuration-file') as HTMLInputElement | null;
+      if (input) input.value = '';
+      if (locationIds.length) {
+        try { await api.setConfigurationLocations(selected, saved.id, locationIds, defaultLocationIds); }
+        catch (assignmentError) {
+          setConfigurations(await api.configurations(selected));
+          throw new Error(`The configuration was uploaded to Star, but its location assignments did not save: ${(assignmentError as Error).message}`);
+        }
+      }
+      setConfigurations(await api.configurations(selected));
+    } catch (err) { setError((err as Error).message); }
+    finally { setBusy(false); }
+  }
+
+  async function saveConfigurationLocations(configuration: StarConfiguration) {
+    if (!selected) return;
+    setBusy(true); setError('');
+    try {
+      await api.setConfigurationLocations(selected, configuration.id,
+        configurationLocationSelections[configuration.id] ?? configuration.locations.map(x => x.id),
+        configurationDefaultSelections[configuration.id] ?? configuration.locations.filter(x => x.isDefault).map(x => x.id));
+      setConfigurations(await api.configurations(selected));
+      setConfigurationLocationSelections({}); setConfigurationDefaultSelections({});
+    } catch (err) { setError((err as Error).message); }
+    finally { setBusy(false); }
+  }
+
+  function toggleLocationSelection(configurationId: string, locationId: string, isDefault: boolean) {
+    const configuration = configurations.find(x => x.id === configurationId);
+    const assigned = configurationLocationSelections[configurationId] ?? (configurationId === 'new' ? [] : configuration?.locations.map(x => x.id) ?? []);
+    const defaults = configurationDefaultSelections[configurationId] ?? (configurationId === 'new' ? [] : configuration?.locations.filter(x => x.isDefault).map(x => x.id) ?? []);
+    if (isDefault) {
+      const nextDefaults = defaults.includes(locationId) ? defaults.filter(x => x !== locationId) : [...defaults, locationId];
+      setConfigurationDefaultSelections(current => ({ ...current, [configurationId]: nextDefaults }));
+      if (!defaults.includes(locationId) && !assigned.includes(locationId))
+        setConfigurationLocationSelections(current => ({ ...current, [configurationId]: [...assigned, locationId] }));
+      return;
+    }
+    const nextAssigned = assigned.includes(locationId) ? assigned.filter(x => x !== locationId) : [...assigned, locationId];
+    setConfigurationLocationSelections(current => ({ ...current, [configurationId]: nextAssigned }));
+    if (!nextAssigned.includes(locationId) && defaults.includes(locationId))
+      setConfigurationDefaultSelections(current => ({ ...current, [configurationId]: defaults.filter(x => x !== locationId) }));
+  }
+
   async function inviteMember(event: FormEvent) {
     event.preventDefault(); if (!selected) return;
     setBusy(true); setError(''); setInviteLink('');
@@ -235,6 +298,7 @@ export default function App() {
       <nav aria-label="Main navigation">
         <a className="nav-item active" href="#organizations"><span className="nav-icon">▦</span>Organizations</a>
         <a className="nav-item" href="#locations"><span className="nav-icon">⌖</span>Locations</a>
+        <a className="nav-item" href="#configurations"><span className="nav-icon">⚙</span>Configurations</a>
         <a className="nav-item" href="#devices"><span className="nav-icon">▣</span>Devices</a>
         <a className="nav-item" href="#team"><span className="nav-icon">♧</span>Team</a>
         {isPlatformAdmin && <button className="nav-item" onClick={() => setPlatformView(true)}><span className="nav-icon">⚙</span>Platform owner</button>}
@@ -270,10 +334,20 @@ export default function App() {
             {invitations.length > 0 && <div className="pending-invites"><h3>Pending invitations</h3>{invitations.map(invite => <div className="invite-row" key={invite.id}><span>{invite.email}<small>{invite.role.replace('Org','')} · expires {new Date(invite.expiresAt).toLocaleDateString()}</small></span><button className="link-button danger" onClick={() => void revokeInvitation(invite.id)}>Revoke</button></div>)}</div>}
           </>}
         </section>
+        <section className="panel team-panel" id="configurations">
+          <div className="panel-heading"><div><h2>Star Configurations</h2><p>{current ? `Reusable printer setup profiles for ${current.name}.` : 'Select an organization to manage its printer configurations.'}</p></div><span className="count-pill">{configurations.length}</span></div>
+          {!current ? <div className="state">Choose an organization to view its configurations.</div> : configurations.length === 0 ? <div className="empty-state compact"><div className="empty-art">⚙</div><h3>No configurations saved</h3><p>Upload a Star Configuration File (JSON) to the shared Star account, then assign it to locations.</p></div> : <div className="admin-device-list">{configurations.map(configuration => {
+            const assigned = configurationLocationSelections[configuration.id] ?? configuration.locations.map(x => x.id);
+            const defaults = configurationDefaultSelections[configuration.id] ?? configuration.locations.filter(x => x.isDefault).map(x => x.id);
+            const canManageConfigurations = current.role === 'OrgOwner' || current.role === 'OrgAdmin' || current.role === 'OrgOperator';
+            return <div className="configuration-row" key={configuration.id}><div className="configuration-summary"><strong>{configuration.name}</strong><small>{configuration.fileName} · {configuration.locations.length} assigned locations</small><small>{configuration.locations.map(location => `${location.name}${location.isDefault ? ' (default)' : ''}`).join(', ') || 'Not assigned to a location'}</small></div>{canManageConfigurations && <div className="configuration-assignment"><strong>Assign to locations</strong>{locations.map(location => <div className="configuration-location" key={location.id}><label><input type="checkbox" checked={assigned.includes(location.id)} onChange={() => toggleLocationSelection(configuration.id, location.id, false)} />{location.name}</label><label><input type="checkbox" aria-label={`Use ${configuration.name} as the default for ${location.name}`} checked={defaults.includes(location.id)} onChange={() => toggleLocationSelection(configuration.id, location.id, true)} /> Default</label></div>)}<button className="secondary-button" disabled={busy} onClick={() => void saveConfigurationLocations(configuration)}>Save assignments</button></div>}</div>;
+          })}</div>}
+          {current && (current.role === 'OrgOwner' || current.role === 'OrgAdmin' || current.role === 'OrgOperator') && <form className="create-form configuration-form" onSubmit={createConfiguration}><label htmlFor="configuration-name">Add a configuration</label><div className="field-row"><input id="configuration-name" value={configurationName} onChange={e => setConfigurationName(e.target.value)} placeholder="e.g. Store Wi-Fi and CloudPRNT" maxLength={120} required /><input id="configuration-file" type="file" accept=".json,.scf,application/json" onChange={e => setConfigurationFile(e.target.files?.[0] ?? null)} required /><button className="primary-button" disabled={busy || !configurationFile}>Upload</button></div><small>Upload the SCF JSON file. It is sent to Star and not stored in Star Fleet because it may contain Wi-Fi or printer passwords.</small>{locations.length > 0 && <div className="configuration-location-pickers"><strong>Assign this configuration</strong>{locations.map(location => <div className="configuration-location" key={location.id}><label><input type="checkbox" checked={(configurationLocationSelections.new ?? []).includes(location.id)} onChange={() => toggleLocationSelection('new', location.id, false)} />{location.name}</label><label><input type="checkbox" aria-label={`Use new configuration as default for ${location.name}`} checked={(configurationDefaultSelections.new ?? []).includes(location.id)} onChange={() => toggleLocationSelection('new', location.id, true)} /> Default</label></div>)}</div>}</form>}
+        </section>
         <section className="panel team-panel" id="devices">
           <div className="panel-heading"><div><h2>Devices</h2><p>{current ? `Star printers assigned to ${current.name}.` : 'Select an organization to view its devices.'}</p></div><span className="count-pill">{devices.length}</span></div>
           {!current ? <div className="state">Choose an organization to view its devices.</div> : devices.length === 0 ? <div className="empty-state compact"><div className="empty-art">▣</div><h3>No devices assigned</h3><p>Your organization will see devices assigned by the platform owner or completed through device registration.</p></div> : <div className="admin-device-list">{devices.map(device => <div className="admin-device-row" key={device.id}><div><strong>{device.deviceName || device.productName || device.serialNumber || 'Star device'}</strong><small>{device.serialNumber || 'Serial unavailable'} · {device.productType || device.productName || 'Star printer'}</small></div>{(current.role === 'OrgOwner' || current.role === 'OrgAdmin') ? <><select aria-label={`Location for ${device.deviceName || device.serialNumber || 'device'}`} value={device.locationId || ''} onChange={e => void changeDeviceLocation(device, e.target.value)}><option value="">No location</option>{locations.map(location => <option key={location.id} value={location.id}>{location.name}</option>)}</select><button className="link-button danger" onClick={() => void removeManagedDevice(device)}>Remove</button></> : <span className="role-pill">{locations.find(x => x.id === device.locationId)?.name || 'Unassigned'}</span>}</div>)}</div>}
-          {current && (current.role === 'OrgOwner' || current.role === 'OrgAdmin') && <form className="create-form" onSubmit={startDeviceRegistration}><label htmlFor="device-serial">Register a Star printer</label><div className="field-row"><input id="device-serial" value={deviceSerialNumber} onChange={e => setDeviceSerialNumber(e.target.value)} placeholder="Serial number on the printer" maxLength={100} required /><select aria-label="Assign registration to location" value={registrationLocation} onChange={e => setRegistrationLocation(e.target.value)}><option value="">No location</option>{locations.map(location => <option key={location.id} value={location.id}>{location.name}</option>)}</select><button className="primary-button" disabled={busy}>Start registration</button></div><small>After starting, follow the printer cover prompts within 30 seconds.</small></form>}
+          {current && (current.role === 'OrgOwner' || current.role === 'OrgAdmin') && <form className="create-form" onSubmit={startDeviceRegistration}><label htmlFor="device-serial">Register a Star printer</label><div className="field-row"><input id="device-serial" value={deviceSerialNumber} onChange={e => setDeviceSerialNumber(e.target.value)} placeholder="Serial number on the printer" maxLength={100} required /><select aria-label="Assign registration to location" value={registrationLocation} onChange={e => setRegistrationLocation(e.target.value)}><option value="">No location</option>{locations.map(location => <option key={location.id} value={location.id}>{location.name}{configurations.some(configuration => configuration.locations.some(item => item.id === location.id && item.isDefault)) ? ' · configuration applied' : ''}</option>)}</select><button className="primary-button" disabled={busy}>Start registration</button></div><small>Registration uses the location’s default Star Configuration when one is assigned. Follow the printer cover prompts within 30 seconds.</small></form>}
           {registrations.length > 0 && <div className="pending-invites"><h3>Registration activity</h3>{registrations.map(registration => <div className="invite-row" key={registration.id}><span><strong>{registration.serialNumber}</strong><small>{registration.status}{registration.prompt ? ` · ${registration.prompt}` : ''}{registration.error ? ` · ${registration.error}` : ''}</small></span>{registration.status === 'Pending' && <span className="role-pill">Waiting for printer</span>}</div>)}</div>}
         </section>
         <section className="panel team-panel" id="activity">

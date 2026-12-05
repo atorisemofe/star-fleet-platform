@@ -23,7 +23,7 @@ public static class DeviceRegistrationEndpoints
             var sessions = await db.DeviceRegistrationSessions.AsNoTracking()
                 .Where(x => x.OrganizationId == organizationId)
                 .OrderByDescending(x => x.CreatedAt).Take(20)
-                .Select(x => new { x.Id, x.SerialNumber, status = x.Status.ToString(), x.Step, x.Prompt, x.Error, x.ManagedDeviceId, x.CreatedAt, x.UpdatedAt })
+                .Select(x => new { x.Id, x.SerialNumber, status = x.Status.ToString(), x.Step, x.Prompt, x.Error, x.ManagedDeviceId, x.StarConfigId, x.CreatedAt, x.UpdatedAt })
                 .ToListAsync(ct);
             await tx.CommitAsync(ct);
             return Results.Ok(sessions);
@@ -54,6 +54,16 @@ public static class DeviceRegistrationEndpoints
                 x.OrganizationId == organizationId && x.Id == request.LocationId, ct))
                 return Results.ValidationProblem(new Dictionary<string, string[]> { ["locationId"] = ["The location does not belong to this organization."] });
 
+            string? starConfigId = null;
+            if (request.LocationId is not null)
+            {
+                starConfigId = await db.LocationConfigurations.AsNoTracking()
+                    .Where(x => x.OrganizationId == organizationId && x.LocationId == request.LocationId && x.IsDefault)
+                    .Join(db.OrganizationConfigurations.AsNoTracking(), assignment => new { assignment.OrganizationId, assignment.ConfigurationId },
+                        config => new { config.OrganizationId, ConfigurationId = config.Id }, (_, config) => config.StarConfigId)
+                    .SingleOrDefaultAsync(ct);
+            }
+
             var now = DateTimeOffset.UtcNow;
             var session = new DeviceRegistrationSession
             {
@@ -64,6 +74,7 @@ public static class DeviceRegistrationEndpoints
                 CreatedByIssuer = identity.Issuer,
                 CreatedBySubject = identity.Subject,
                 LocationId = request.LocationId,
+                StarConfigId = starConfigId,
                 CreatedAt = now,
                 UpdatedAt = now,
                 ExpiresAt = now.AddSeconds(60),
@@ -74,7 +85,7 @@ public static class DeviceRegistrationEndpoints
             await db.SaveChangesAsync(ct);
             await tx.CommitAsync(ct);
             return Results.Accepted($"/api/v1/organizations/{organizationId}/device-registrations", new
-            { session.Id, session.SerialNumber, status = session.Status.ToString(), session.CreatedAt });
+            { session.Id, session.SerialNumber, status = session.Status.ToString(), session.StarConfigId, session.CreatedAt });
         });
         return api;
     }

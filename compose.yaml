@@ -13,6 +13,7 @@ services:
       - ./db/migrations/0002_team_invitations.sql:/docker-entrypoint-initdb.d/002-team-invitations.sql:ro
       - ./db/migrations/0003_managed_devices.sql:/docker-entrypoint-initdb.d/003-managed-devices.sql:ro
       - ./db/migrations/0004_device_registration.sql:/docker-entrypoint-initdb.d/004-device-registration.sql:ro
+      - ./db/migrations/0005_organization_configurations.sql:/docker-entrypoint-initdb.d/005-organization-configurations.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U starfleet_admin -d starfleet"]
       interval: 5s
