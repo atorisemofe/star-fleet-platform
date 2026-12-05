@@ -48,6 +48,18 @@ public sealed class StarEasyDeploymentClient(HttpClient http, IConfiguration con
             await using var stream = await response.Content.ReadAsStreamAsync(ct);
             using var document = await JsonDocument.ParseAsync(stream, cancellationToken: ct);
             if (document.RootElement.ValueKind != JsonValueKind.Object) return null;
+            if (document.RootElement.TryGetProperty("errors", out var errors)
+                && errors.ValueKind == JsonValueKind.Object)
+            {
+                var fields = errors.EnumerateObject()
+                    .Select(property => property.Name)
+                    .Where(name => name is "file_name" or "star_configuration_format")
+                    .Distinct(StringComparer.Ordinal)
+                    .OrderBy(name => name, StringComparer.Ordinal)
+                    .ToArray();
+                if (fields.Length > 0)
+                    return $"Validation failed for field(s): {string.Join(", ", fields)}";
+            }
             foreach (var propertyName in new[] { "detail", "title" })
             {
                 if (document.RootElement.TryGetProperty(propertyName, out var property)
