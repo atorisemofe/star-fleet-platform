@@ -19,4 +19,4 @@
 
 ## Current work package
 
-The expanded tenant foundation and initial Phase 2/3 device work are in PR #1. The first Phase 6 slice now adds tenant-owned SCF metadata, operator-managed multi-location assignment, a per-location default, and registration-time configuration IDs. GitHub Actions must validate migration 0005, tenant/RLS behavior, the new API test, and the web build. Do not send live configuration uploads or printer mutations except through an explicit customer test action.
+The expanded tenant foundation and initial Phase 2/3 device work are in PR #1. The first Phase 6 slice adds tenant-owned SCF metadata, operator-managed multi-location assignment, a per-location default, and registration-time configuration IDs. GitHub Actions run #20 passed migration 0005 initialization, tenant/API integration tests, and the web build. Do not send live configuration uploads or printer mutations except through an explicit customer test action.
