@@ -61,6 +61,7 @@ public static class ConfigurationEndpoints
                 return Validation("fileName", "A file name up to 255 characters is required.");
             if (string.IsNullOrWhiteSpace(configurationJson) || Encoding.UTF8.GetByteCount(configurationJson) > 1_000_000)
                 return Validation("starConfigurationFormat", "Configuration JSON is required and must be at most 1 MB.");
+            string compactConfigurationJson;
             try
             {
                 using var document = JsonDocument.Parse(configurationJson);
@@ -70,6 +71,9 @@ public static class ConfigurationEndpoints
                     || !document.RootElement.TryGetProperty("version", out var version)
                     || version.ValueKind != JsonValueKind.String || string.IsNullOrWhiteSpace(version.GetString()))
                     return Validation("starConfigurationFormat", "The JSON must include title: \"star_configuration\" and a version string.");
+                // Easy Deployment reports a missing title for otherwise valid pretty-printed
+                // SCF. Send canonical compact JSON so its string validator sees the title token.
+                compactConfigurationJson = JsonSerializer.Serialize(document.RootElement);
             }
             catch (JsonException)
             {
@@ -85,7 +89,7 @@ public static class ConfigurationEndpoints
             }
 
             string starConfigId;
-            try { starConfigId = await star.UploadConfigurationAsync(fileName, configurationJson, ct); }
+            try { starConfigId = await star.UploadConfigurationAsync(fileName, compactConfigurationJson, ct); }
             catch (StarEasyDeploymentNotConfiguredException)
             { return Results.Problem("Star Easy Deployment is not configured on the server.", statusCode: 503); }
             catch (StarEasyDeploymentUploadException ex)

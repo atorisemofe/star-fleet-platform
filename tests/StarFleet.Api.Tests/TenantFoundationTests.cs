@@ -142,10 +142,19 @@ public sealed class TenantFoundationTests
         Assert.Equal(HttpStatusCode.OK, (await operatorClient.PostAsJsonAsync($"/api/v1/organizations/{organization.Id}/invitations/accept",
             new { token = invitation!.InviteToken })).StatusCode);
 
-        const string scf = "{\"title\":\"star_configuration\",\"version\":\"1.4.0\",\"configurations\":[]}";
+        const string scf = """
+            {
+              "title": "star_configuration",
+              "version": "1.4.0",
+              "configurations": []
+            }
+            """;
         var configurationResponse = await operatorClient.PostAsJsonAsync($"/api/v1/organizations/{organization.Id}/configurations",
             new { name = "Standard store setup", fileName = "store.json", starConfigurationFormat = scf });
         Assert.Equal(HttpStatusCode.Created, configurationResponse.StatusCode);
+        var fakeStar = Assert.IsType<FakeStarEasyDeploymentClient>(factory.Services.GetRequiredService<IStarEasyDeploymentClient>());
+        Assert.Equal("{\"title\":\"star_configuration\",\"version\":\"1.4.0\",\"configurations\":[]}",
+            fakeStar.LastUploadedConfigurationJson);
         var configuration = await configurationResponse.Content.ReadFromJsonAsync<ConfigurationResponse>();
         Assert.NotNull(configuration);
 
@@ -184,8 +193,12 @@ public sealed class TenantFoundationTests
 
     private sealed class FakeStarEasyDeploymentClient : IStarEasyDeploymentClient
     {
-        public Task<string> UploadConfigurationAsync(string fileName, string configurationJson, CancellationToken ct) =>
-            Task.FromResult(Guid.NewGuid().ToString("N"));
+        public string? LastUploadedConfigurationJson { get; private set; }
+        public Task<string> UploadConfigurationAsync(string fileName, string configurationJson, CancellationToken ct)
+        {
+            LastUploadedConfigurationJson = configurationJson;
+            return Task.FromResult(Guid.NewGuid().ToString("N"));
+        }
         public Task StartRegistrationAsync(string serialNumber, string? starConfigId, CancellationToken ct) => Task.CompletedTask;
         public Task<StarRegistrationPoll> PollRegistrationAsync(string serialNumber, CancellationToken ct) =>
             Task.FromResult(StarRegistrationPoll.Pending);
