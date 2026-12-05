@@ -54,8 +54,8 @@ public sealed class StarEasyDeploymentClient(HttpClient http, IConfiguration con
                     && property.ValueKind == JsonValueKind.String)
                 {
                     var value = property.GetString()?.Trim();
-                    if (!string.IsNullOrWhiteSpace(value))
-                        return value.Length <= 240 ? value : value[..240];
+                    if (value is "Validation failed" or "One or more validation errors occurred")
+                        return value;
                 }
             }
         }
