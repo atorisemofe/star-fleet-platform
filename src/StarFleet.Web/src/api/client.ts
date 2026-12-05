@@ -7,18 +7,16 @@ export type Location = { id: string; name: string; timeZone: string | null; crea
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const token = await accessTokenProvider?.();
-  const developmentHeaders = import.meta.env.DEV ? {
-    'X-Dev-Subject': 'local-operator',
-    'X-Dev-Name': 'Local workspace user'
-  } : {};
+  const headers = new Headers(init?.headers);
+  headers.set('Content-Type', 'application/json');
+  if (import.meta.env.DEV) {
+    headers.set('X-Dev-Subject', 'local-operator');
+    headers.set('X-Dev-Name', 'Local workspace user');
+  }
+  if (token) headers.set('Authorization', `Bearer ${token}`);
   const response = await fetch(`${apiBase}${path}`, {
     ...init,
-    headers: {
-      'Content-Type': 'application/json',
-      ...developmentHeaders,
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...init?.headers
-    }
+    headers
   });
   if (!response.ok) {
     const body = await response.json().catch(() => null);
