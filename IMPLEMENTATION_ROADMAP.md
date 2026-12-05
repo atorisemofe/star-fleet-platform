@@ -2,9 +2,9 @@
 
 | Phase | Scope | Status |
 |---|---|---|
-| 0 Foundation | Isolated repo, API/web structure, PostgreSQL setup, docs, CI, test harness | In progress; local DB/CI validation blocked by missing runtime tools |
-| 1 Tenant foundation | OIDC, organizations, roles, locations, RLS, invitations, audit, UI | Implemented in source: self-service onboarding, tenant-scoped views, verified-email invites, team roles and platform-owner access; provider setup and CI validation remain |
-| 2 Star integration | Platform account and credentials, two service clients, synthetic Star transport | In progress: read-only Printer Manager inventory adapter and owner-controlled tenant mapping; OAuth lifecycle and Easy Deployment client pending |
+| 0 Foundation | Isolated repo, API/web structure, PostgreSQL setup, docs, CI, test harness | Implemented; GitHub Actions validates PostgreSQL setup, API tests and web build |
+| 1 Tenant foundation | OIDC, organizations, roles, locations, RLS, invitations, audit, UI | Implemented in source; end-to-end OIDC still needs provider configuration |
+| 2 Star integration | Platform account and credentials, two service clients, synthetic Star transport | Initial read-only Printer Manager inventory and platform-owner device mapping are implemented; token lifecycle and Easy Deployment client remain |
 | 3 Registration | Durable registration sessions, ownership and registration UI | Not started |
 | 4 Monitoring | Batch status, observations/history, dashboard | Not started |
 | 5 Realtime and alerts | SignalR authorization, reconnect and alerts | Not started |
@@ -19,4 +19,4 @@
 
 ## Current work package
 
-Phase 1 tenant foundation and initial Phase 2 Star inventory work. Next validate the updated migrations, team invitation lifecycle, platform-owner mapping path, and React build in GitHub Actions; then configure real OIDC and Star test credentials before registration and live integration work.
+The expanded tenant foundation and initial Phase 2 inventory work are in PR #1. GitHub Actions run #13 passed the database initialization, API tests, and production web build. Next, configure an OIDC provider and Star test credentials before implementing durable printer registration and live integration behavior. Do not send unapproved live mutations to Star services.
