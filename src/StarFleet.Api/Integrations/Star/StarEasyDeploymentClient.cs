@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace StarFleet.Api.Integrations.Star;
@@ -14,6 +15,12 @@ public interface IStarEasyDeploymentClient
 public sealed class StarEasyDeploymentNotConfiguredException()
     : Exception("Star Easy Deployment access is not configured.");
 
+public sealed class StarEasyDeploymentUploadException(HttpStatusCode statusCode, string? providerDetail)
+    : HttpRequestException("Star Easy Deployment configuration upload failed.", null, statusCode)
+{
+    public string? ProviderDetail { get; } = providerDetail;
+}
+
 public sealed class StarEasyDeploymentClient(HttpClient http, IConfiguration configuration) : IStarEasyDeploymentClient
 {
     public async Task<string> UploadConfigurationAsync(string fileName, string configurationJson, CancellationToken ct)
@@ -22,11 +29,39 @@ public sealed class StarEasyDeploymentClient(HttpClient http, IConfiguration con
         using var response = await http.PostAsJsonAsync("configurations/upload",
             new UploadConfigurationRequest(fileName, configurationJson), ct);
         if (!response.IsSuccessStatusCode)
-            throw new HttpRequestException("Star Easy Deployment could not upload the configuration.", null, response.StatusCode);
+        {
+            var providerDetail = await ReadSafeProviderDetailAsync(response, ct);
+            throw new StarEasyDeploymentUploadException(response.StatusCode, providerDetail);
+        }
         var payload = await response.Content.ReadFromJsonAsync<UploadConfigurationResponse>(cancellationToken: ct);
         if (string.IsNullOrWhiteSpace(payload?.Id))
             throw new HttpRequestException("Star Easy Deployment returned no configuration ID.");
         return payload.Id;
+    }
+
+    private static async Task<string?> ReadSafeProviderDetailAsync(HttpResponseMessage response, CancellationToken ct)
+    {
+        // Only surface the provider's short validation summary. Never return its raw body,
+        // which could echo submitted configuration values or other sensitive data.
+        try
+        {
+            await using var stream = await response.Content.ReadAsStreamAsync(ct);
+            using var document = await JsonDocument.ParseAsync(stream, cancellationToken: ct);
+            if (document.RootElement.ValueKind != JsonValueKind.Object) return null;
+            foreach (var propertyName in new[] { "detail", "title" })
+            {
+                if (document.RootElement.TryGetProperty(propertyName, out var property)
+                    && property.ValueKind == JsonValueKind.String)
+                {
+                    var value = property.GetString()?.Trim();
+                    if (!string.IsNullOrWhiteSpace(value))
+                        return value.Length <= 240 ? value : value[..240];
+                }
+            }
+        }
+        catch (JsonException) { }
+        catch (IOException) { }
+        return null;
     }
 
     public async Task StartRegistrationAsync(string serialNumber, string? starConfigId, CancellationToken ct)

@@ -88,8 +88,23 @@ public static class ConfigurationEndpoints
             try { starConfigId = await star.UploadConfigurationAsync(fileName, configurationJson, ct); }
             catch (StarEasyDeploymentNotConfiguredException)
             { return Results.Problem("Star Easy Deployment is not configured on the server.", statusCode: 503); }
+            catch (StarEasyDeploymentUploadException ex)
+            {
+                var detail = ex.StatusCode switch
+                {
+                    System.Net.HttpStatusCode.Unauthorized or System.Net.HttpStatusCode.Forbidden =>
+                        "The Star Easy Deployment server credential was rejected or lacks permission.",
+                    System.Net.HttpStatusCode.BadRequest or System.Net.HttpStatusCode.UnprocessableEntity =>
+                        "Star Easy Deployment rejected the configuration. Check the SCF fields and format.",
+                    _ => "Star Easy Deployment could not accept the configuration."
+                };
+                if (!string.IsNullOrWhiteSpace(ex.ProviderDetail)) detail += $" Provider: {ex.ProviderDetail}";
+                return Results.Problem(
+                    detail: $"{detail} (HTTP {(int?)ex.StatusCode ?? 502}).",
+                    title: "Configuration upload failed", statusCode: 502);
+            }
             catch (HttpRequestException)
-            { return Results.Problem("Star Easy Deployment could not upload the configuration. Check the server credential and JSON format.", statusCode: 502); }
+            { return Results.Problem("Star Easy Deployment upload failed before a response was received. Check the API server logs and network connection.", statusCode: 502); }
 
             await using (var tx = await db.Database.BeginTransactionAsync(ct))
             {
