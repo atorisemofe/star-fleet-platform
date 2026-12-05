@@ -4,6 +4,7 @@ using System.Text;
 using Microsoft.EntityFrameworkCore;
 using StarFleet.Api.Data;
 using StarFleet.Api.Domain;
+using StarFleet.Api.Features.Locations;
 using StarFleet.Api.Features.Organizations;
 using StarFleet.Api.Integrations.Star;
 
