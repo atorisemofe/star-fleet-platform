@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using StarFleet.Api.Data;
+using StarFleet.Api.Domain;
 using StarFleet.Api.Features.Organizations;
 
 namespace StarFleet.Api.Features.Platform;
