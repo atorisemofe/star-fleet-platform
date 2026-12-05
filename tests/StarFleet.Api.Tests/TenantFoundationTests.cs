@@ -29,12 +29,30 @@ public sealed class TenantFoundationTests
         Assert.NotNull(location);
         Assert.Equal(HttpStatusCode.OK, (await owner.GetAsync($"/api/v1/organizations/{organization.Id}/locations/{location.Id}")).StatusCode);
 
+        var updateResponse = await owner.PatchAsJsonAsync($"/api/v1/organizations/{organization.Id}/locations/{location.Id}",
+            new { name = "Store renamed", timeZone = "America/Chicago" });
+        Assert.Equal(HttpStatusCode.OK, updateResponse.StatusCode);
+        var updatedLocation = await updateResponse.Content.ReadFromJsonAsync<LocationResponse>();
+        Assert.NotNull(updatedLocation);
+        Assert.Equal("Store renamed", updatedLocation.Name);
+        Assert.Equal("America/Chicago", updatedLocation.TimeZone);
+        var auditResponse = await owner.GetAsync($"/api/v1/organizations/{organization.Id}/audit-events");
+        Assert.Equal(HttpStatusCode.OK, auditResponse.StatusCode);
+        var auditEvents = await auditResponse.Content.ReadFromJsonAsync<AuditEventResponse[]>();
+        Assert.Contains(auditEvents!, x => x.Action == "location.created");
+        Assert.Contains(auditEvents!, x => x.Action == "location.updated");
+
         using var otherUser = factory.CreateClient();
         otherUser.DefaultRequestHeaders.Add("X-Dev-Subject", $"outsider-{Guid.NewGuid():N}");
         var crossTenantRead = await otherUser.GetAsync($"/api/v1/organizations/{organization.Id}/locations");
         Assert.Equal(HttpStatusCode.NotFound, crossTenantRead.StatusCode);
         var crossTenantById = await otherUser.GetAsync($"/api/v1/organizations/{organization.Id}/locations/{location.Id}");
         Assert.Equal(HttpStatusCode.NotFound, crossTenantById.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await otherUser.GetAsync($"/api/v1/organizations/{organization.Id}/audit-events")).StatusCode);
+
+        Assert.Equal(HttpStatusCode.NoContent, (await owner.DeleteAsync($"/api/v1/organizations/{organization.Id}/locations/{location.Id}")).StatusCode);
+        var finalAudit = await (await owner.GetAsync($"/api/v1/organizations/{organization.Id}/audit-events")).Content.ReadFromJsonAsync<AuditEventResponse[]>();
+        Assert.Contains(finalAudit!, x => x.Action == "location.deleted");
     }
 
     [Fact]
@@ -97,4 +115,5 @@ public sealed class TenantFoundationTests
     private sealed record LocationResponse(Guid Id, string Name, string? TimeZone, DateTimeOffset CreatedAt);
     private sealed record InvitationResponse(Guid Id, string Email, string Role, string InviteToken);
     private sealed record MemberResponse(Guid UserId, string? Name, string? Email, string Role, string Status);
+    private sealed record AuditEventResponse(Guid Id, string Action, string TargetType, Guid? TargetId, DateTimeOffset OccurredAt);
 }
