@@ -11,5 +11,8 @@ public static class TenantSqlContext
         db.Database.ExecuteSqlInterpolatedAsync($"SELECT set_config('app.organization_id', {organizationId.ToString()}, true), set_config('app.user_id', {userId.ToString()}, true), set_config('app.invitation_token_hash', {tokenHash}, true)", ct);
 
     public static Task SetPlatformAdminAsync(DbContext db, CancellationToken ct) =>
-        db.Database.ExecuteSqlRawAsync("SELECT set_config('app.is_platform_admin', 'true', true)", ct);
+        SetPlatformAdminAsync(db, true, ct);
+
+    public static Task SetPlatformAdminAsync(DbContext db, bool enabled, CancellationToken ct) =>
+        db.Database.ExecuteSqlInterpolatedAsync($"SELECT set_config('app.is_platform_admin', {enabled ? "true" : "false"}, true)", ct);
 }

@@ -22,6 +22,9 @@ builder.Services.AddScoped<OrganizationAccessService>();
 builder.Services.AddScoped<AuditWriter>();
 builder.Services.AddSingleton<PlatformAdminAccess>();
 builder.Services.AddHttpClient<IStarPrinterManagerClient, StarPrinterManagerClient>();
+builder.Services.AddHttpClient<IStarEasyDeploymentClient, StarEasyDeploymentClient>();
+builder.Services.AddScoped<DeviceRegistrationProcessor>();
+builder.Services.AddHostedService<DeviceRegistrationWorker>();
 
 if (builder.Environment.IsDevelopment())
 {
@@ -83,6 +86,7 @@ api.MapOrganizationTeamEndpoints();
 api.MapLocationEndpoints();
 api.MapPlatformEndpoints();
 api.MapDeviceEndpoints();
+api.MapDeviceRegistrationEndpoints();
 api.MapAuditEndpoints();
 
 app.Run();

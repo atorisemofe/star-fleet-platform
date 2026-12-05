@@ -13,6 +13,7 @@ public sealed class StarFleetDbContext(DbContextOptions<StarFleetDbContext> opti
     public DbSet<ManagedDevice> ManagedDevices => Set<ManagedDevice>();
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
     public DbSet<PlatformAuditEvent> PlatformAuditEvents => Set<PlatformAuditEvent>();
+    public DbSet<DeviceRegistrationSession> DeviceRegistrationSessions => Set<DeviceRegistrationSession>();
 
     protected override void OnModelCreating(ModelBuilder model)
     {
@@ -130,6 +131,31 @@ public sealed class StarFleetDbContext(DbContextOptions<StarFleetDbContext> opti
             b.Property(x => x.DetailsJson).HasColumnName("details_json").HasColumnType("jsonb");
             b.Property(x => x.OccurredAt).HasColumnName("occurred_at");
             b.HasIndex(x => new { x.OrganizationId, x.OccurredAt });
+        });
+        model.Entity<DeviceRegistrationSession>(b =>
+        {
+            b.ToTable("device_registration_sessions");
+            b.HasKey(x => new { x.OrganizationId, x.Id });
+            b.Property(x => x.OrganizationId).HasColumnName("organization_id");
+            b.Property(x => x.Id).HasColumnName("id");
+            b.Property(x => x.SerialNumber).HasColumnName("serial_number").HasMaxLength(100).IsRequired();
+            b.Property(x => x.Status).HasColumnName("status").HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.CreatedByUserId).HasColumnName("created_by_user_id");
+            b.Property(x => x.CreatedByIssuer).HasColumnName("created_by_issuer").HasMaxLength(500).IsRequired();
+            b.Property(x => x.CreatedBySubject).HasColumnName("created_by_subject").HasMaxLength(300).IsRequired();
+            b.Property(x => x.LocationId).HasColumnName("location_id");
+            b.Property(x => x.Step).HasColumnName("step");
+            b.Property(x => x.Prompt).HasColumnName("prompt").HasMaxLength(200);
+            b.Property(x => x.ManagedDeviceId).HasColumnName("managed_device_id");
+            b.Property(x => x.Error).HasColumnName("error").HasMaxLength(300);
+            b.Property(x => x.CreatedAt).HasColumnName("created_at");
+            b.Property(x => x.UpdatedAt).HasColumnName("updated_at");
+            b.Property(x => x.ExpiresAt).HasColumnName("expires_at");
+            b.Property(x => x.NextPollAt).HasColumnName("next_poll_at");
+            b.HasOne<Organization>().WithMany().HasForeignKey(x => x.OrganizationId);
+            b.HasOne<ApplicationUser>().WithMany().HasForeignKey(x => x.CreatedByUserId);
+            b.HasOne<Location>().WithMany().HasForeignKey(x => new { x.OrganizationId, x.LocationId });
+            b.HasIndex(x => new { x.Status, x.NextPollAt });
         });
     }
 }

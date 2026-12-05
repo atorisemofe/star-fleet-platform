@@ -1,0 +1,83 @@
+using Microsoft.EntityFrameworkCore;
+using StarFleet.Api.Data;
+using StarFleet.Api.Domain;
+using StarFleet.Api.Features.Locations;
+using StarFleet.Api.Features.Organizations;
+
+namespace StarFleet.Api.Features.Devices;
+
+public static class DeviceRegistrationEndpoints
+{
+    public static RouteGroupBuilder MapDeviceRegistrationEndpoints(this RouteGroupBuilder api)
+    {
+        var group = api.MapGroup("/organizations/{organizationId:guid}/device-registrations");
+        group.MapGet("", async (Guid organizationId, System.Security.Claims.ClaimsPrincipal principal,
+            OrganizationAccessService access, StarFleetDbContext db, CancellationToken ct) =>
+        {
+            var identity = OrganizationAccessService.From(principal);
+            if (identity is null) return Results.Unauthorized();
+            var allowed = await access.CheckAsync(identity, organizationId, OrganizationPermission.Read, ct);
+            if (allowed is null) return Results.NotFound();
+            await using var tx = await db.Database.BeginTransactionAsync(ct);
+            await TenantSqlContext.SetAsync(db, organizationId, allowed.UserId, ct);
+            var sessions = await db.DeviceRegistrationSessions.AsNoTracking()
+                .Where(x => x.OrganizationId == organizationId)
+                .OrderByDescending(x => x.CreatedAt).Take(20)
+                .Select(x => new { x.Id, x.SerialNumber, status = x.Status.ToString(), x.Step, x.Prompt, x.Error, x.ManagedDeviceId, x.CreatedAt, x.UpdatedAt })
+                .ToListAsync(ct);
+            await tx.CommitAsync(ct);
+            return Results.Ok(sessions);
+        });
+
+        group.MapPost("", async (Guid organizationId, StartRegistrationRequest request,
+            System.Security.Claims.ClaimsPrincipal principal, OrganizationAccessService access,
+            StarFleetDbContext db, AuditWriter audit, CancellationToken ct) =>
+        {
+            var identity = OrganizationAccessService.From(principal);
+            if (identity is null) return Results.Unauthorized();
+            var allowed = await access.CheckAsync(identity, organizationId, OrganizationPermission.ManageLocations, ct);
+            if (allowed is null) return Results.NotFound();
+            var serialNumber = request.SerialNumber?.Trim();
+            if (string.IsNullOrWhiteSpace(serialNumber) || serialNumber.Length > 100)
+                return Results.ValidationProblem(new Dictionary<string, string[]> { ["serialNumber"] = ["Enter a printer serial number up to 100 characters."] });
+
+            await using var tx = await db.Database.BeginTransactionAsync(ct);
+            await TenantSqlContext.SetPlatformAdminAsync(db, ct);
+            if (await db.ManagedDevices.AnyAsync(x => x.SerialNumber == serialNumber, ct))
+                return Results.Conflict(new { error = "This printer is already assigned to a Star Fleet workspace." });
+            if (await db.DeviceRegistrationSessions.AnyAsync(x => x.SerialNumber == serialNumber &&
+                (x.Status == DeviceRegistrationStatus.Starting || x.Status == DeviceRegistrationStatus.Pending), ct))
+                return Results.Conflict(new { error = "A registration for this printer is already in progress." });
+            await TenantSqlContext.SetPlatformAdminAsync(db, false, ct);
+            await TenantSqlContext.SetAsync(db, organizationId, allowed.UserId, ct);
+            if (request.LocationId is not null && !await db.Locations.AnyAsync(x =>
+                x.OrganizationId == organizationId && x.Id == request.LocationId, ct))
+                return Results.ValidationProblem(new Dictionary<string, string[]> { ["locationId"] = ["The location does not belong to this organization."] });
+
+            var now = DateTimeOffset.UtcNow;
+            var session = new DeviceRegistrationSession
+            {
+                OrganizationId = organizationId,
+                SerialNumber = serialNumber,
+                Status = DeviceRegistrationStatus.Starting,
+                CreatedByUserId = allowed.UserId,
+                CreatedByIssuer = identity.Issuer,
+                CreatedBySubject = identity.Subject,
+                LocationId = request.LocationId,
+                CreatedAt = now,
+                UpdatedAt = now,
+                ExpiresAt = now.AddSeconds(60),
+                NextPollAt = now
+            };
+            db.DeviceRegistrationSessions.Add(session);
+            audit.Add(organizationId, allowed.UserId, "device.registration_started", "device-registration", session.Id);
+            await db.SaveChangesAsync(ct);
+            await tx.CommitAsync(ct);
+            return Results.Accepted($"/api/v1/organizations/{organizationId}/device-registrations", new
+            { session.Id, session.SerialNumber, status = session.Status.ToString(), session.CreatedAt });
+        });
+        return api;
+    }
+
+    public sealed record StartRegistrationRequest(string? SerialNumber, Guid? LocationId);
+}

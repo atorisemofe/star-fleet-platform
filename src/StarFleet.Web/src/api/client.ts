@@ -8,6 +8,7 @@ export type AuditEvent = { id: string; actorUserId: string; action: string; targ
 export type OrganizationMember = { userId: string; isCurrentUser: boolean; name: string | null; email: string | null; role: string; status: string; joinedAt: string };
 export type Invitation = { id: string; email: string; role: string; createdAt: string; expiresAt: string };
 export type ManagedDevice = { id: string; starDeviceId: string; serialNumber: string | null; deviceName: string | null; productType: string | null; productName: string | null; locationId: string | null; assignedAt: string };
+export type DeviceRegistration = { id: string; serialNumber: string; status: 'Starting' | 'Pending' | 'Completed' | 'Failed' | 'TimedOut'; step: number | null; prompt: string | null; error: string | null; managedDeviceId: string | null; createdAt: string; updatedAt: string };
 export type UpstreamDevice = { deviceId: string; deviceName: string | null; serialNumber: string | null; productType: string | null; productName: string | null; owned: boolean; active: boolean; assignedOrganizationId: string | null; assignedOrganizationName: string | null };
 export type PlatformOverview = { organizationCount: number; organizations: Array<{ id: string; name: string; createdAt: string; memberCount: number; locationCount: number }> };
 
@@ -58,6 +59,9 @@ export const api = {
   transferOwnership: (organizationId: string, newOwnerUserId: string) => request<void>(
     `/organizations/${organizationId}/ownership/transfer`, { method: 'POST', body: JSON.stringify({ newOwnerUserId }) }),
   devices: (organizationId: string) => request<ManagedDevice[]>(`/organizations/${organizationId}/devices`),
+  deviceRegistrations: (organizationId: string) => request<DeviceRegistration[]>(`/organizations/${organizationId}/device-registrations`),
+  startDeviceRegistration: (organizationId: string, serialNumber: string, locationId: string | null) => request<Pick<DeviceRegistration, 'id' | 'serialNumber' | 'status' | 'createdAt'>>(
+    `/organizations/${organizationId}/device-registrations`, { method: 'POST', body: JSON.stringify({ serialNumber, locationId }) }),
   setDeviceLocation: (organizationId: string, deviceId: string, locationId: string | null) => request<void>(
     `/organizations/${organizationId}/devices/${deviceId}/location`, { method: 'PATCH', body: JSON.stringify({ locationId }) }),
   removeDevice: (organizationId: string, deviceId: string) => request<void>(

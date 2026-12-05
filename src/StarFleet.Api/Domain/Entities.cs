@@ -94,7 +94,28 @@ public sealed class PlatformAuditEvent
     public DateTimeOffset OccurredAt { get; set; } = DateTimeOffset.UtcNow;
 }
 
+public sealed class DeviceRegistrationSession
+{
+    public Guid OrganizationId { get; set; }
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public required string SerialNumber { get; set; }
+    public DeviceRegistrationStatus Status { get; set; } = DeviceRegistrationStatus.Starting;
+    public Guid CreatedByUserId { get; set; }
+    public required string CreatedByIssuer { get; set; }
+    public required string CreatedBySubject { get; set; }
+    public Guid? LocationId { get; set; }
+    public int? Step { get; set; }
+    public string? Prompt { get; set; }
+    public Guid? ManagedDeviceId { get; set; }
+    public string? Error { get; set; }
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public DateTimeOffset ExpiresAt { get; set; }
+    public DateTimeOffset NextPollAt { get; set; } = DateTimeOffset.UtcNow;
+}
+
 public enum OrganizationRole { OrgOwner, OrgAdmin, OrgOperator, OrgViewer }
 public enum MembershipStatus { Invited, Active, Suspended }
+public enum DeviceRegistrationStatus { Starting, Pending, Completed, Failed, TimedOut }
 
 public enum OrganizationPermission { Read, ManageLocations, ManageMembers, ManageBilling }

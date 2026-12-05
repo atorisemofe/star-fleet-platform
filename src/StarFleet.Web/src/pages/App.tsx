@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { api, type AuditEvent, type Invitation, type Location, type ManagedDevice, type Organization, type OrganizationMember, type PlatformOverview, type UpstreamDevice } from '../api/client';
+import { api, type AuditEvent, type DeviceRegistration, type Invitation, type Location, type ManagedDevice, type Organization, type OrganizationMember, type PlatformOverview, type UpstreamDevice } from '../api/client';
 import { useAuth } from '../auth/AuthProvider';
 
 function initials(name: string) { return name.split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase(); }
@@ -11,11 +11,14 @@ export default function App() {
   const [locations, setLocations] = useState<Location[]>([]);
   const [auditEvents, setAuditEvents] = useState<AuditEvent[]>([]);
   const [devices, setDevices] = useState<ManagedDevice[]>([]);
+  const [registrations, setRegistrations] = useState<DeviceRegistration[]>([]);
   const [members, setMembers] = useState<OrganizationMember[]>([]);
   const [invitations, setInvitations] = useState<Invitation[]>([]);
   const [orgName, setOrgName] = useState('');
   const [locationName, setLocationName] = useState('');
   const [timeZone, setTimeZone] = useState('');
+  const [deviceSerialNumber, setDeviceSerialNumber] = useState('');
+  const [registrationLocation, setRegistrationLocation] = useState('');
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteRole, setInviteRole] = useState('OrgOperator');
   const [inviteLink, setInviteLink] = useState('');
@@ -54,6 +57,21 @@ export default function App() {
     if (!selected || (auth.configured && !auth.user)) { setDevices([]); return; }
     api.devices(selected).then(setDevices).catch(err => setError(err.message));
   }, [auth.configured, auth.user, selected]);
+
+  useEffect(() => {
+    if (!selected || (auth.configured && !auth.user)) { setRegistrations([]); return; }
+    api.deviceRegistrations(selected).then(setRegistrations).catch(err => setError(err.message));
+  }, [auth.configured, auth.user, selected]);
+
+  const hasActiveRegistration = registrations.some(x => x.status === 'Starting' || x.status === 'Pending');
+  useEffect(() => {
+    if (!selected || !hasActiveRegistration || (auth.configured && !auth.user)) return;
+    const timer = window.setInterval(() => {
+      api.deviceRegistrations(selected).then(setRegistrations).catch(err => setError(err.message));
+      api.devices(selected).then(setDevices).catch(err => setError(err.message));
+    }, 2500);
+    return () => window.clearInterval(timer);
+  }, [auth.configured, auth.user, hasActiveRegistration, selected]);
 
   useEffect(() => {
     if (!auth.ready || (auth.configured && !auth.user)) { setIsPlatformAdmin(false); return; }
@@ -132,6 +150,17 @@ export default function App() {
       setLocations(items => items.filter(item => item.id !== location.id));
       setAuditEvents(await api.auditEvents(selected));
     } catch (err) { setError((err as Error).message); }
+  }
+
+  async function startDeviceRegistration(event: FormEvent) {
+    event.preventDefault(); if (!selected) return;
+    setBusy(true); setError('');
+    try {
+      await api.startDeviceRegistration(selected, deviceSerialNumber, registrationLocation || null);
+      setDeviceSerialNumber('');
+      setRegistrations(await api.deviceRegistrations(selected));
+    } catch (err) { setError((err as Error).message); }
+    finally { setBusy(false); }
   }
 
   async function inviteMember(event: FormEvent) {
@@ -244,6 +273,8 @@ export default function App() {
         <section className="panel team-panel" id="devices">
           <div className="panel-heading"><div><h2>Devices</h2><p>{current ? `Star printers assigned to ${current.name}.` : 'Select an organization to view its devices.'}</p></div><span className="count-pill">{devices.length}</span></div>
           {!current ? <div className="state">Choose an organization to view its devices.</div> : devices.length === 0 ? <div className="empty-state compact"><div className="empty-art">▣</div><h3>No devices assigned</h3><p>Your organization will see devices assigned by the platform owner or completed through device registration.</p></div> : <div className="admin-device-list">{devices.map(device => <div className="admin-device-row" key={device.id}><div><strong>{device.deviceName || device.productName || device.serialNumber || 'Star device'}</strong><small>{device.serialNumber || 'Serial unavailable'} · {device.productType || device.productName || 'Star printer'}</small></div>{(current.role === 'OrgOwner' || current.role === 'OrgAdmin') ? <><select aria-label={`Location for ${device.deviceName || device.serialNumber || 'device'}`} value={device.locationId || ''} onChange={e => void changeDeviceLocation(device, e.target.value)}><option value="">No location</option>{locations.map(location => <option key={location.id} value={location.id}>{location.name}</option>)}</select><button className="link-button danger" onClick={() => void removeManagedDevice(device)}>Remove</button></> : <span className="role-pill">{locations.find(x => x.id === device.locationId)?.name || 'Unassigned'}</span>}</div>)}</div>}
+          {current && (current.role === 'OrgOwner' || current.role === 'OrgAdmin') && <form className="create-form" onSubmit={startDeviceRegistration}><label htmlFor="device-serial">Register a Star printer</label><div className="field-row"><input id="device-serial" value={deviceSerialNumber} onChange={e => setDeviceSerialNumber(e.target.value)} placeholder="Serial number on the printer" maxLength={100} required /><select aria-label="Assign registration to location" value={registrationLocation} onChange={e => setRegistrationLocation(e.target.value)}><option value="">No location</option>{locations.map(location => <option key={location.id} value={location.id}>{location.name}</option>)}</select><button className="primary-button" disabled={busy}>Start registration</button></div><small>After starting, follow the printer cover prompts within 30 seconds.</small></form>}
+          {registrations.length > 0 && <div className="pending-invites"><h3>Registration activity</h3>{registrations.map(registration => <div className="invite-row" key={registration.id}><span><strong>{registration.serialNumber}</strong><small>{registration.status}{registration.prompt ? ` · ${registration.prompt}` : ''}{registration.error ? ` · ${registration.error}` : ''}</small></span>{registration.status === 'Pending' && <span className="role-pill">Waiting for printer</span>}</div>)}</div>}
         </section>
         <section className="panel team-panel" id="activity">
           <div className="panel-heading"><div><h2>Recent activity</h2><p>Latest recorded changes in this organization.</p></div><span className="count-pill">{auditEvents.length}</span></div>
