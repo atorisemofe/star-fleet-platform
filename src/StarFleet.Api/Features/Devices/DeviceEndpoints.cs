@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using StarFleet.Api.Data;
 using StarFleet.Api.Domain;
 using StarFleet.Api.Features.Organizations;
+using StarFleet.Api.Features.Locations;
 using StarFleet.Api.Features.Platform;
 using StarFleet.Api.Integrations.Star;
 
@@ -31,7 +32,7 @@ public static class DeviceEndpoints
 
         organizationGroup.MapDelete("/{deviceId:guid}", async (Guid organizationId, Guid deviceId,
             System.Security.Claims.ClaimsPrincipal principal, OrganizationAccessService access,
-            StarFleetDbContext db, CancellationToken ct) =>
+            StarFleetDbContext db, AuditWriter audit, CancellationToken ct) =>
         {
             var identity = OrganizationAccessService.From(principal);
             if (identity is null) return Results.Unauthorized();
@@ -42,6 +43,7 @@ public static class DeviceEndpoints
             var device = await db.ManagedDevices.SingleOrDefaultAsync(x => x.OrganizationId == organizationId && x.Id == deviceId, ct);
             if (device is null) return Results.NotFound();
             db.ManagedDevices.Remove(device);
+            audit.Add(organizationId, allowed.UserId, "device.unassigned", "device", deviceId);
             await db.SaveChangesAsync(ct);
             await tx.CommitAsync(ct);
             return Results.NoContent();
@@ -49,7 +51,7 @@ public static class DeviceEndpoints
 
         organizationGroup.MapPatch("/{deviceId:guid}/location", async (Guid organizationId, Guid deviceId,
             UpdateDeviceLocationRequest request, System.Security.Claims.ClaimsPrincipal principal,
-            OrganizationAccessService access, StarFleetDbContext db, CancellationToken ct) =>
+            OrganizationAccessService access, StarFleetDbContext db, AuditWriter audit, CancellationToken ct) =>
         {
             var identity = OrganizationAccessService.From(principal);
             if (identity is null) return Results.Unauthorized();
@@ -61,8 +63,12 @@ public static class DeviceEndpoints
             if (device is null) return Results.NotFound();
             if (request.LocationId is not null && !await db.Locations.AnyAsync(x => x.OrganizationId == organizationId && x.Id == request.LocationId, ct))
                 return Results.ValidationProblem(new Dictionary<string, string[]> { ["locationId"] = ["The location does not belong to this organization."] });
-            device.LocationId = request.LocationId;
-            await db.SaveChangesAsync(ct);
+            if (device.LocationId != request.LocationId)
+            {
+                device.LocationId = request.LocationId;
+                audit.Add(organizationId, allowed.UserId, "device.location_changed", "device", deviceId);
+                await db.SaveChangesAsync(ct);
+            }
             await tx.CommitAsync(ct);
             return Results.Ok(new { device.Id, device.LocationId });
         });
@@ -134,6 +140,16 @@ public static class DeviceEndpoints
                 AssignedByIssuer = identity!.Issuer, AssignedBySubject = identity.Subject
             };
             db.ManagedDevices.Add(managed);
+            db.PlatformAuditEvents.Add(new PlatformAuditEvent
+            {
+                ActorIssuer = identity!.Issuer,
+                ActorSubject = identity.Subject,
+                OrganizationId = organizationId,
+                Action = "device.assigned",
+                TargetType = "device",
+                TargetId = managed.Id,
+                DetailsJson = System.Text.Json.JsonSerializer.Serialize(new { starDeviceId }),
+            });
             await db.SaveChangesAsync(ct);
             await tx.CommitAsync(ct);
             return Results.Created($"/api/v1/organizations/{organizationId}/devices/{managed.Id}", new

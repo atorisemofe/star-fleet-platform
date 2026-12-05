@@ -48,11 +48,11 @@ OIDC provider configuration is not present in the repository. Until one is confi
 
 ## Team, platform owner and devices
 
-Organization owners and admins invite teammates from the Team panel. The first version displays a one-time invite link for the admin to share; the invited person must sign in with the same verified email address. Owners can grant Admin, Operator or Viewer access, transfer ownership, and remove non-owners. Admins can invite Operators and Viewers. Email delivery is not configured yet.
+Organization owners and admins invite teammates from the Team panel. The first version displays a one-time invite link for the admin to share; the invited person must sign in with the same verified email address. Owners can grant Admin, Operator or Viewer access, transfer ownership, and remove non-owners. Admins can invite Operators and Viewers. Email delivery is not configured yet. Owners and admins can also edit and delete locations; a location with assigned devices cannot be deleted until those devices are moved. The Recent activity panel shows the latest 100 tenant audit events.
 
 The platform-owner screen uses `PlatformAdmin__Issuer` and `PlatformAdmin__Subject` in the API environment. These must match the platform owner's validated OIDC `iss` and `sub`; they are never taken from a client-supplied organization header. In Development only, the local development identity is treated as platform owner.
 
-The platform owner can view account-level Star inventory and assign a device to one organization. Customer pages show only their mapped devices and let organization owners/admins put them at a location or remove the mapping. The initial Star adapter calls only `GET /api/v1/devices` on Printer Manager and requires a server-only `Star__PrinterManager__AccessToken`. Do not put this token in Vite `.env` or browser code. The adapter does not refresh tokens, register devices, query status, or change printer settings; it needs an approved OAuth token lifecycle before production use. No Star credentials or live Star calls were used for this build.
+The platform owner can view account-level Star inventory and assign a device to one organization. Customer pages show only their mapped devices and let organization owners/admins put them at a location or remove the mapping. Customer and platform actions are written to separate append-only audit streams; the platform audit endpoint is platform-owner-only. The initial Star adapter calls only `GET /api/v1/devices` on Printer Manager and requires a server-only `Star__PrinterManager__AccessToken`. Do not put this token in Vite `.env` or browser code. The adapter does not refresh tokens, register devices, query status, or change printer settings; it needs an approved OAuth token lifecycle before production use. No Star credentials or live Star calls were used for this build.
 
 The local PostgreSQL script uses fixed development-only passwords. Replace them before using any shared environment. It is a bootstrap migration, not a production secret-management pattern.
 
@@ -64,6 +64,12 @@ The local PostgreSQL script uses fixed development-only passwords. Replace them 
 - `POST /api/v1/organizations`
 - `GET /api/v1/organizations/{organizationId}/locations`
 - `POST /api/v1/organizations/{organizationId}/locations`
+- `PATCH` / `DELETE /api/v1/organizations/{organizationId}/locations/{locationId}`
+- `GET /api/v1/organizations/{organizationId}/members`
+- `POST /api/v1/organizations/{organizationId}/invitations` and `/invitations/accept`
+- `GET /api/v1/organizations/{organizationId}/devices`
+- `GET /api/v1/organizations/{organizationId}/audit-events`
+- `GET /api/v1/platform/overview`, `/platform/devices/upstream`, `/platform/audit-events`
 - OpenAPI document: `/openapi/v1.json`
 
 Production token validation expects `Authentication:Issuer` and `Authentication:Audience`. The direct SPA vs BFF decision remains open; the UI authentication path must not be treated as complete.

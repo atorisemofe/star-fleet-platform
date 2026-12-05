@@ -4,6 +4,7 @@ export function setAccessTokenProvider(provider: () => Promise<string | null>) {
 
 export type Organization = { id: string; name: string; role: string };
 export type Location = { id: string; name: string; timeZone: string | null; createdAt: string };
+export type AuditEvent = { id: string; actorUserId: string; action: string; targetType: string; targetId: string | null; detailsJson: string | null; occurredAt: string };
 export type OrganizationMember = { userId: string; isCurrentUser: boolean; name: string | null; email: string | null; role: string; status: string; joinedAt: string };
 export type Invitation = { id: string; email: string; role: string; createdAt: string; expiresAt: string };
 export type ManagedDevice = { id: string; starDeviceId: string; serialNumber: string | null; deviceName: string | null; productType: string | null; productName: string | null; locationId: string | null; assignedAt: string };
@@ -37,6 +38,11 @@ export const api = {
   locations: (organizationId: string) => request<Location[]>(`/organizations/${organizationId}/locations`),
   createLocation: (organizationId: string, name: string, timeZone: string) =>
     request<Location>(`/organizations/${organizationId}/locations`, { method: 'POST', body: JSON.stringify({ name, timeZone: timeZone || null }) }),
+  updateLocation: (organizationId: string, locationId: string, name: string, timeZone: string | null) =>
+    request<Location>(`/organizations/${organizationId}/locations/${locationId}`, { method: 'PATCH', body: JSON.stringify({ name, timeZone }) }),
+  deleteLocation: (organizationId: string, locationId: string) =>
+    request<void>(`/organizations/${organizationId}/locations/${locationId}`, { method: 'DELETE' }),
+  auditEvents: (organizationId: string) => request<AuditEvent[]>(`/organizations/${organizationId}/audit-events`),
   members: (organizationId: string) => request<OrganizationMember[]>(`/organizations/${organizationId}/members`),
   invitations: (organizationId: string) => request<Invitation[]>(`/organizations/${organizationId}/invitations`),
   inviteMember: (organizationId: string, email: string, role: string) => request<Invitation & { inviteToken: string }>(

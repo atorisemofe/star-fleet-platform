@@ -12,6 +12,7 @@ public sealed class StarFleetDbContext(DbContextOptions<StarFleetDbContext> opti
     public DbSet<Location> Locations => Set<Location>();
     public DbSet<ManagedDevice> ManagedDevices => Set<ManagedDevice>();
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
+    public DbSet<PlatformAuditEvent> PlatformAuditEvents => Set<PlatformAuditEvent>();
 
     protected override void OnModelCreating(ModelBuilder model)
     {
@@ -114,6 +115,21 @@ public sealed class StarFleetDbContext(DbContextOptions<StarFleetDbContext> opti
             b.HasIndex(x => new { x.OrganizationId, x.OccurredAt });
             b.HasOne<ApplicationUser>().WithMany().HasForeignKey(x => x.ActorUserId);
             b.HasOne<Organization>().WithMany().HasForeignKey(x => x.OrganizationId);
+        });
+        model.Entity<PlatformAuditEvent>(b =>
+        {
+            b.ToTable("platform_audit_events");
+            b.HasKey(x => x.Id);
+            b.Property(x => x.Id).HasColumnName("id");
+            b.Property(x => x.ActorIssuer).HasColumnName("actor_issuer").HasMaxLength(500).IsRequired();
+            b.Property(x => x.ActorSubject).HasColumnName("actor_subject").HasMaxLength(300).IsRequired();
+            b.Property(x => x.OrganizationId).HasColumnName("organization_id");
+            b.Property(x => x.Action).HasColumnName("action").HasMaxLength(80).IsRequired();
+            b.Property(x => x.TargetType).HasColumnName("target_type").HasMaxLength(80).IsRequired();
+            b.Property(x => x.TargetId).HasColumnName("target_id");
+            b.Property(x => x.DetailsJson).HasColumnName("details_json").HasColumnType("jsonb");
+            b.Property(x => x.OccurredAt).HasColumnName("occurred_at");
+            b.HasIndex(x => new { x.OrganizationId, x.OccurredAt });
         });
     }
 }

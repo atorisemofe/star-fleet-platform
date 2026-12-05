@@ -46,3 +46,25 @@ CREATE POLICY managed_devices_tenant_policy ON managed_devices
     );
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON managed_devices TO starfleet_app;
+
+-- Platform-owner actions are recorded separately from customer-initiated events.
+CREATE TABLE platform_audit_events (
+    id uuid PRIMARY KEY,
+    actor_issuer varchar(500) NOT NULL,
+    actor_subject varchar(300) NOT NULL,
+    organization_id uuid NOT NULL REFERENCES organizations(id),
+    action varchar(80) NOT NULL,
+    target_type varchar(80) NOT NULL,
+    target_id uuid,
+    details_json jsonb,
+    occurred_at timestamptz NOT NULL
+);
+CREATE INDEX ix_platform_audit_events_organization_time
+    ON platform_audit_events(organization_id, occurred_at);
+
+ALTER TABLE platform_audit_events ENABLE ROW LEVEL SECURITY;
+ALTER TABLE platform_audit_events FORCE ROW LEVEL SECURITY;
+CREATE POLICY platform_audit_events_admin_only ON platform_audit_events
+    USING (current_setting('app.is_platform_admin', true) = 'true')
+    WITH CHECK (current_setting('app.is_platform_admin', true) = 'true');
+GRANT SELECT, INSERT ON platform_audit_events TO starfleet_app;

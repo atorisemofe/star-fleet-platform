@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { api, type Invitation, type Location, type ManagedDevice, type Organization, type OrganizationMember, type PlatformOverview, type UpstreamDevice } from '../api/client';
+import { api, type AuditEvent, type Invitation, type Location, type ManagedDevice, type Organization, type OrganizationMember, type PlatformOverview, type UpstreamDevice } from '../api/client';
 import { useAuth } from '../auth/AuthProvider';
 
 function initials(name: string) { return name.split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase(); }
@@ -9,6 +9,7 @@ export default function App() {
   const [organizations, setOrganizations] = useState<Organization[]>([]);
   const [selected, setSelected] = useState('');
   const [locations, setLocations] = useState<Location[]>([]);
+  const [auditEvents, setAuditEvents] = useState<AuditEvent[]>([]);
   const [devices, setDevices] = useState<ManagedDevice[]>([]);
   const [members, setMembers] = useState<OrganizationMember[]>([]);
   const [invitations, setInvitations] = useState<Invitation[]>([]);
@@ -43,9 +44,10 @@ export default function App() {
   }, [auth.ready, auth.configured, auth.user, refreshOrganizations]);
 
   useEffect(() => {
-    if (auth.configured && !auth.user) { setLocations([]); return; }
-    if (!selected) { setLocations([]); return; }
+    if (auth.configured && !auth.user) { setLocations([]); setAuditEvents([]); return; }
+    if (!selected) { setLocations([]); setAuditEvents([]); return; }
     api.locations(selected).then(setLocations).catch(err => setError(err.message));
+    api.auditEvents(selected).then(setAuditEvents).catch(err => setError(err.message));
   }, [auth.configured, auth.user, selected]);
 
   useEffect(() => {
@@ -104,9 +106,32 @@ export default function App() {
     try {
       const created = await api.createLocation(selected, locationName, timeZone);
       setLocations(items => [...items, created].sort((a, b) => a.name.localeCompare(b.name)));
+      setAuditEvents(await api.auditEvents(selected));
       setLocationName(''); setTimeZone('');
     } catch (err) { setError((err as Error).message); }
     finally { setBusy(false); }
+  }
+
+  async function editLocation(location: Location) {
+    if (!selected) return;
+    const name = window.prompt('Location name', location.name);
+    if (name === null) return;
+    const timeZoneValue = window.prompt('Time zone (leave blank to clear)', location.timeZone || '');
+    if (timeZoneValue === null) return;
+    try {
+      const updated = await api.updateLocation(selected, location.id, name, timeZoneValue.trim() || null);
+      setLocations(items => items.map(item => item.id === updated.id ? updated : item).sort((a, b) => a.name.localeCompare(b.name)));
+      setAuditEvents(await api.auditEvents(selected));
+    } catch (err) { setError((err as Error).message); }
+  }
+
+  async function deleteLocation(location: Location) {
+    if (!selected || !window.confirm(`Delete ${location.name}? Devices assigned there must be moved first.`)) return;
+    try {
+      await api.deleteLocation(selected, location.id);
+      setLocations(items => items.filter(item => item.id !== location.id));
+      setAuditEvents(await api.auditEvents(selected));
+    } catch (err) { setError((err as Error).message); }
   }
 
   async function inviteMember(event: FormEvent) {
@@ -205,7 +230,7 @@ export default function App() {
         </section>
         <section className="panel location-panel" id="locations">
           <div className="panel-heading"><div><h2>Locations</h2><p>{current ? `Physical sites managed by ${current.name}.` : 'Select an organization to view its sites.'}</p></div><span className="count-pill">{locations.length}</span></div>
-          {!current ? <div className="state">Choose an organization to get started.</div> : locations.length === 0 ? <div className="empty-state compact"><div className="empty-art pin">⌖</div><h3>No locations yet</h3><p>Add a store, office, or service site to organize your fleet.</p></div> : <div className="location-list">{locations.map(location => <div className="location-row" key={location.id}><span className="location-icon">⌖</span><div><strong>{location.name}</strong><small>{location.timeZone || 'Time zone not set'}</small></div></div>)}</div>}
+      {!current ? <div className="state">Choose an organization to get started.</div> : locations.length === 0 ? <div className="empty-state compact"><div className="empty-art pin">⌖</div><h3>No locations yet</h3><p>Add a store, office, or service site to organize your fleet.</p></div> : <div className="location-list">{locations.map(location => <div className="location-row" key={location.id}><span className="location-icon">⌖</span><div><strong>{location.name}</strong><small>{location.timeZone || 'Time zone not set'}</small></div>{(current.role === 'OrgOwner' || current.role === 'OrgAdmin') && <><button className="link-button" onClick={() => void editLocation(location)}>Edit</button><button className="link-button danger" onClick={() => void deleteLocation(location)}>Delete</button></>}</div>)}</div>}
           <form className="create-form" onSubmit={createLocation}><label htmlFor="location-name">Add a location</label><div className="field-row"><input id="location-name" value={locationName} onChange={e => setLocationName(e.target.value)} placeholder="Location name" maxLength={120} required disabled={!current} /><button className="secondary-button" disabled={busy || !current}>Add location</button></div><input className="timezone-input" value={timeZone} onChange={e => setTimeZone(e.target.value)} placeholder="Time zone (optional), e.g. America/New_York" disabled={!current} /></form>
         </section>
         <section className="panel team-panel" id="team">
@@ -219,6 +244,10 @@ export default function App() {
         <section className="panel team-panel" id="devices">
           <div className="panel-heading"><div><h2>Devices</h2><p>{current ? `Star printers assigned to ${current.name}.` : 'Select an organization to view its devices.'}</p></div><span className="count-pill">{devices.length}</span></div>
           {!current ? <div className="state">Choose an organization to view its devices.</div> : devices.length === 0 ? <div className="empty-state compact"><div className="empty-art">▣</div><h3>No devices assigned</h3><p>Your organization will see devices assigned by the platform owner or completed through device registration.</p></div> : <div className="admin-device-list">{devices.map(device => <div className="admin-device-row" key={device.id}><div><strong>{device.deviceName || device.productName || device.serialNumber || 'Star device'}</strong><small>{device.serialNumber || 'Serial unavailable'} · {device.productType || device.productName || 'Star printer'}</small></div>{(current.role === 'OrgOwner' || current.role === 'OrgAdmin') ? <><select aria-label={`Location for ${device.deviceName || device.serialNumber || 'device'}`} value={device.locationId || ''} onChange={e => void changeDeviceLocation(device, e.target.value)}><option value="">No location</option>{locations.map(location => <option key={location.id} value={location.id}>{location.name}</option>)}</select><button className="link-button danger" onClick={() => void removeManagedDevice(device)}>Remove</button></> : <span className="role-pill">{locations.find(x => x.id === device.locationId)?.name || 'Unassigned'}</span>}</div>)}</div>}
+        </section>
+        <section className="panel team-panel" id="activity">
+          <div className="panel-heading"><div><h2>Recent activity</h2><p>Latest recorded changes in this organization.</p></div><span className="count-pill">{auditEvents.length}</span></div>
+          {!current ? <div className="state">Choose an organization to view its activity.</div> : auditEvents.length === 0 ? <div className="state">No recorded activity yet.</div> : <div className="member-list">{auditEvents.map(event => <div className="member-row" key={event.id}><div className="member-avatar">✓</div><div className="member-copy"><strong>{event.action.replaceAll('.', ' ')}</strong><small>{event.targetType}{event.targetId ? ` · ${event.targetId.slice(0, 8)}` : ''} · {new Date(event.occurredAt).toLocaleString()}</small></div></div>)}</div>}
         </section>
       </div>
       <footer className="footer"><span>Star Fleet <span className="dot">·</span> Tenant foundation</span><span>Changes are recorded in the organization audit history.</span></footer>

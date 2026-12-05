@@ -83,6 +83,7 @@ api.MapOrganizationTeamEndpoints();
 api.MapLocationEndpoints();
 api.MapPlatformEndpoints();
 api.MapDeviceEndpoints();
+api.MapAuditEndpoints();
 
 app.Run();
 

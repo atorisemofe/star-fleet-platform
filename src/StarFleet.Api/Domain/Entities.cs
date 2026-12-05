@@ -81,6 +81,19 @@ public sealed class AuditEvent
     public DateTimeOffset OccurredAt { get; set; } = DateTimeOffset.UtcNow;
 }
 
+public sealed class PlatformAuditEvent
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public required string ActorIssuer { get; set; }
+    public required string ActorSubject { get; set; }
+    public Guid OrganizationId { get; set; }
+    public required string Action { get; set; }
+    public required string TargetType { get; set; }
+    public Guid? TargetId { get; set; }
+    public string? DetailsJson { get; set; }
+    public DateTimeOffset OccurredAt { get; set; } = DateTimeOffset.UtcNow;
+}
+
 public enum OrganizationRole { OrgOwner, OrgAdmin, OrgOperator, OrgViewer }
 public enum MembershipStatus { Invited, Active, Suspended }
 
