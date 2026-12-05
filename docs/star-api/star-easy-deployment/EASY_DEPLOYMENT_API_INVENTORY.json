@@ -1,0 +1,1407 @@
+{
+  "title": "Star Easy Deployment API — rendered-reference extraction",
+  "base_url": "https://easy-deployment.smcs.io/api/v1",
+  "reference_url": "https://easy-deployment.smcs.site/api",
+  "authentication": "X-Api-Key",
+  "operation_count": 5,
+  "source": "User-supplied 1205-line rendered reference; source-line numbering retained. Not official OpenAPI.",
+  "limitations": [
+    "No live requests performed.",
+    "Missing quote delimiters in some rendered schema descriptions repaired only for JSON parsing; original schema text retained for those repairs.",
+    "Webhook specification, cross-service ID equivalence, idempotency, quotas, registration transfer and full SCF model compatibility not established."
+  ],
+  "operations": [
+    {
+      "method": "POST",
+      "path": "/accounts/device-operation/start",
+      "source_line": 26,
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Api-Key": "<secret>"
+      },
+      "path_parameters": [],
+      "request": {
+        "example_source_lines": [
+          42,
+          45
+        ],
+        "example": {
+          "serial_number": "xxxxxxxxxxxxxxxx",
+          "star_config_id": "null"
+        },
+        "schema_source_lines": [
+          47,
+          63
+        ],
+        "schema_rendered_source": "{\n  \"$schema\": \"http://json-schema.org/draft-04/schema#\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"serial_number\": {\n      \"type\": \"string\",\n      \"description\": Printer serial number\n    },\n    \"star_config_id\": {\n      \"type\": \"string\",\n      \"description\": \"The Star Configuration ID for which the initial setup will be performed. If not specified, the commonly specified Star Configuration ID will be selected, but if not specified, the initial setup will not be performed.\n    }\n  },\n  \"required\": [\n    \"serial_number\"\n  ]\n}",
+        "schema": {
+          "$schema": "http://json-schema.org/draft-04/schema#",
+          "type": "object",
+          "properties": {
+            "serial_number": {
+              "type": "string",
+              "description": "Printer serial number"
+            },
+            "star_config_id": {
+              "type": "string",
+              "description": "The Star Configuration ID for which the initial setup will be performed. If not specified, the commonly specified Star Configuration ID will be selected, but if not specified, the initial setup will not be performed."
+            }
+          },
+          "required": [
+            "serial_number"
+          ]
+        },
+        "schema_syntax_repair_lines": [
+          53,
+          57
+        ]
+      },
+      "responses": {
+        "200": {
+          "status": 200,
+          "source_line": 64
+        },
+        "400": {
+          "status": 400,
+          "source_line": 67,
+          "example_source_lines": [
+            71,
+            80
+          ],
+          "example": {
+            "title": "One or more validation errors occurred",
+            "status": 400,
+            "detail": "Validation failed",
+            "errors": {
+              "serial_number": [
+                "The serial_number is required."
+              ]
+            }
+          },
+          "schema_source_lines": [
+            82,
+            120
+          ],
+          "schema": {
+            "$schema": "http://json-schema.org/draft-04/schema#",
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "Error Title"
+              },
+              "status": {
+                "type": "number",
+                "description": "Error Code"
+              },
+              "detail": {
+                "type": "string",
+                "description": "Error Description"
+              },
+              "errors": {
+                "type": "object",
+                "properties": {
+                  "serial_number": {
+                    "type": "array",
+                    "description": "Error Details for the Error Parameter"
+                  }
+                },
+                "required": [
+                  "serial_number"
+                ],
+                "additionalProperties": false,
+                "description": "Error Details"
+              }
+            },
+            "required": [
+              "title",
+              "status",
+              "detail",
+              "errors"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "401": {
+          "status": 401,
+          "source_line": 121,
+          "example_source_lines": [
+            125,
+            129
+          ],
+          "example": {
+            "title": "External Service Error",
+            "status": 401,
+            "detail": "Authentication failed."
+          },
+          "schema_source_lines": [
+            131,
+            154
+          ],
+          "schema": {
+            "$schema": "http://json-schema.org/draft-04/schema#",
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "Error Title"
+              },
+              "status": {
+                "type": "number",
+                "description": "Error Code"
+              },
+              "detail": {
+                "type": "string",
+                "description": "Error Description"
+              }
+            },
+            "required": [
+              "title",
+              "status",
+              "detail"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "500": {
+          "status": 500,
+          "source_line": 155,
+          "example_source_lines": [
+            159,
+            163
+          ],
+          "example": {
+            "title": "Internal server error",
+            "status": 500,
+            "detail": "Exception Message."
+          },
+          "schema_source_lines": [
+            165,
+            188
+          ],
+          "schema": {
+            "$schema": "http://json-schema.org/draft-04/schema#",
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "Error Title"
+              },
+              "status": {
+                "type": "number",
+                "description": "Error Code"
+              },
+              "detail": {
+                "type": "string",
+                "description": "Error Description"
+              }
+            },
+            "required": [
+              "title",
+              "status",
+              "detail"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "503": {
+          "status": 503,
+          "source_line": 189,
+          "example_source_lines": [
+            193,
+            197
+          ],
+          "example": {
+            "title": "External Service Error",
+            "status": 503,
+            "detail": "Failed to start awaiting user actions for serial number xxxxxxxxxxxxxxxx. Status code: InternalServerError"
+          },
+          "schema_source_lines": [
+            199,
+            222
+          ],
+          "schema": {
+            "$schema": "http://json-schema.org/draft-04/schema#",
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "Error Title"
+              },
+              "status": {
+                "type": "number",
+                "description": "Error Code"
+              },
+              "detail": {
+                "type": "string",
+                "description": "Error Description"
+              }
+            },
+            "required": [
+              "title",
+              "status",
+              "detail"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "documented_behavior": [
+        "Start a registration/authentication operation.",
+        "The reference says repeat start returns 503 until the process succeeds or fails.",
+        "star_config_id optional; omitted value may select a common configuration. Example uses string \"null\"; explicit no-configuration semantics unverified."
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/accounts/device-operation/{serialNumber}",
+      "source_line": 224,
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Api-Key": "<secret>"
+      },
+      "path_parameters": [
+        {
+          "name": "serialNumber",
+          "type": "string",
+          "required": true,
+          "description": "Printer serial number",
+          "source_line": 240
+        }
+      ],
+      "request": {},
+      "responses": {
+        "200": {
+          "status": 200,
+          "source_line": 248,
+          "example_source_lines": [
+            252,
+            281
+          ],
+          "example": {
+            "serial_number": "xxxxxxxxxxxxxxxx",
+            "runtime_status": "Running",
+            "created_time": "2025-09-12T05:48:48.3411267+00:00",
+            "last_updated_time": "2025-09-12T05:48:50.6572583+00:00",
+            "device_id": "xxxxxxxxxxxx",
+            "step": 1,
+            "prompt": "Cover Open",
+            "authorize": true,
+            "device_profile": {
+              "device_id": "xxxxxxxxxxxx",
+              "serial_number": "xxxxxxxxxxxxxxxx",
+              "mac_address": "00:1A:2B:3C:4D:5E",
+              "created_at": "2025-06-24T07:57:05.565Z",
+              "updated_at": "2025-10-14T00:21:17.192Z",
+              "hw_version": "2.0",
+              "model_name": "TSP100IV",
+              "model": "TSP143IV-UE SK",
+              "main_version": "3.0",
+              "boot_version": "3.0",
+              "font_file_version": "1.0",
+              "product_type": "TSP100IV",
+              "product_name": "TSP143IV-UE SK",
+              "body_color": "GY",
+              "image_url": "https://stsmcsprod.blob.core.windows.net/printers/img/tsp100IV/black.png"
+            },
+            "apply_star_configuration": {
+              "id": "xxxxxxxxxxx-3-xxxxxxxxxxxx"
+            }
+          },
+          "schema_source_lines": [
+            283,
+            425
+          ],
+          "schema": {
+            "$schema": "http://json-schema.org/draft-04/schema#",
+            "type": "object",
+            "properties": {
+              "serial_number": {
+                "type": "string",
+                "description": "Printer serial number"
+              },
+              "runtime_status": {
+                "type": "string",
+                "description": "Runtime status of an operation or process"
+              },
+              "created_time": {
+                "type": "string",
+                "description": "The timestamp indicating when the object was created (UTC)"
+              },
+              "last_updated_time": {
+                "type": "string",
+                "description": "Last update timestamp"
+              },
+              "device_id": {
+                "type": "string",
+                "description": "Printer device ID managed by Star Micronics Cloud Service"
+              },
+              "step": {
+                "type": "number",
+                "description": "The current step in the process"
+              },
+              "prompt": {
+                "type": "string",
+                "description": "The action associated with the current step"
+              },
+              "authorize": {
+                "type": "boolean",
+                "description": "Indicates whether the process has been approved"
+              },
+              "device_profile": {
+                "type": "object",
+                "properties": {
+                  "device_id": {
+                    "type": "string",
+                    "description": "Printer device ID managed by Star Micronics Cloud Service"
+                  },
+                  "serial_number": {
+                    "type": "string",
+                    "description": "Printer serial number"
+                  },
+                  "mac_address": {
+                    "type": "string",
+                    "description": "Printer's MAC address"
+                  },
+                  "created_at": {
+                    "type": "string",
+                    "description": "Date and time (UTC) when the printer was registered (device ID was assigned)"
+                  },
+                  "updated_at": {
+                    "type": "string",
+                    "description": "Date and time (UTC) when the printer was last updated"
+                  },
+                  "hw_version": {
+                    "type": "string",
+                    "description": "Printer hardware version"
+                  },
+                  "model_name": {
+                    "type": "string",
+                    "description": "Printer model name"
+                  },
+                  "model": {
+                    "type": "string",
+                    "description": "Printer model"
+                  },
+                  "main_version": {
+                    "type": "string",
+                    "description": "Printer firmware main version"
+                  },
+                  "boot_version": {
+                    "type": "string",
+                    "description": "Printer firmware boot version"
+                  },
+                  "font_file_version": {
+                    "type": "string",
+                    "description": "Printer firmware font version"
+                  },
+                  "product_type": {
+                    "type": "string",
+                    "description": "Printer product type"
+                  },
+                  "product_name": {
+                    "type": "string",
+                    "description": "Printer product name"
+                  },
+                  "body_color": {
+                    "type": "string",
+                    "description": "Printer body color"
+                  },
+                  "image_url": {
+                    "type": "string",
+                    "description": "Printer image"
+                  }
+                },
+                "required": [
+                  "device_id",
+                  "serial_number",
+                  "mac_address",
+                  "created_at",
+                  "updated_at",
+                  "hw_version",
+                  "model_name",
+                  "model",
+                  "main_version",
+                  "boot_version",
+                  "font_file_version",
+                  "product_type",
+                  "product_name",
+                  "body_color",
+                  "image_url"
+                ],
+                "additionalProperties": false,
+                "description": "Registered printer details (available once the authentication process is complete)"
+              },
+              "apply_star_configuration": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "Initial setup request ID"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "additionalProperties": false,
+                "description": "Detailed information about the initial setup for the printer (can be obtained when the initial setup is successful)"
+              }
+            },
+            "required": [
+              "serial_number",
+              "runtime_status",
+              "created_time",
+              "last_updated_time",
+              "device_id"
+            ]
+          }
+        },
+        "400": {
+          "status": 400,
+          "source_line": 426,
+          "example_source_lines": [
+            430,
+            434
+          ],
+          "example": {
+            "title": "Invalid request parameter",
+            "status": 400,
+            "detail": "No user activity has been detected for 30 seconds. Please try again after some time."
+          },
+          "schema_source_lines": [
+            436,
+            459
+          ],
+          "schema": {
+            "$schema": "http://json-schema.org/draft-04/schema#",
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "Error Title"
+              },
+              "status": {
+                "type": "number",
+                "description": "Error Code"
+              },
+              "detail": {
+                "type": "string",
+                "description": "Error Description"
+              }
+            },
+            "required": [
+              "title",
+              "status",
+              "detail"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "401": {
+          "status": 401,
+          "source_line": 460,
+          "example_source_lines": [
+            464,
+            468
+          ],
+          "example": {
+            "title": "External Service Error",
+            "status": 401,
+            "detail": "Authentication failed."
+          },
+          "schema_source_lines": [
+            470,
+            493
+          ],
+          "schema": {
+            "$schema": "http://json-schema.org/draft-04/schema#",
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "Error Title"
+              },
+              "status": {
+                "type": "number",
+                "description": "Error Code"
+              },
+              "detail": {
+                "type": "string",
+                "description": "Error Description"
+              }
+            },
+            "required": [
+              "title",
+              "status",
+              "detail"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "429": {
+          "status": 429,
+          "source_line": 494,
+          "example_source_lines": [
+            498,
+            502
+          ],
+          "example": {
+            "title": "Too many requests",
+            "status": 429,
+            "detail": "TooManyRequests"
+          },
+          "schema_source_lines": [
+            504,
+            527
+          ],
+          "schema": {
+            "$schema": "http://json-schema.org/draft-04/schema#",
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "Error Title"
+              },
+              "status": {
+                "type": "number",
+                "description": "Error Code"
+              },
+              "detail": {
+                "type": "string",
+                "description": "Error Description"
+              }
+            },
+            "required": [
+              "title",
+              "status",
+              "detail"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "500": {
+          "status": 500,
+          "source_line": 528,
+          "example_source_lines": [
+            532,
+            536
+          ],
+          "example": {
+            "title": "Internal server error",
+            "status": 500,
+            "detail": "Exception Message."
+          },
+          "schema_source_lines": [
+            538,
+            561
+          ],
+          "schema": {
+            "$schema": "http://json-schema.org/draft-04/schema#",
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "Error Title"
+              },
+              "status": {
+                "type": "number",
+                "description": "Error Code"
+              },
+              "detail": {
+                "type": "string",
+                "description": "Error Description"
+              }
+            },
+            "required": [
+              "title",
+              "status",
+              "detail"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "503": {
+          "status": 503,
+          "source_line": 562,
+          "example_source_lines": [
+            566,
+            570
+          ],
+          "example": {
+            "title": "External Service Error",
+            "status": 503,
+            "detail": "Failed to start awaiting user actions for serial number xxxxxxxxxxxxxxxx. Status code: InternalServerError"
+          },
+          "schema_source_lines": [
+            572,
+            595
+          ],
+          "schema": {
+            "$schema": "http://json-schema.org/draft-04/schema#",
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "Error Title"
+              },
+              "status": {
+                "type": "number",
+                "description": "Error Code"
+              },
+              "detail": {
+                "type": "string",
+                "description": "Error Description"
+              }
+            },
+            "required": [
+              "title",
+              "status",
+              "detail"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "documented_behavior": [
+        "Poll every two seconds (recommended).",
+        "30 seconds without required cover action can produce error.",
+        "Stop polling when authorize=true or apply_star_configuration.id is present, per source. Confirm exact conditions when initial setup is requested.",
+        "Printer setup webhook is mentioned; no payload or authentication spec supplied."
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/configurations/upload",
+      "source_line": 598,
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Api-Key": "<secret>"
+      },
+      "path_parameters": [],
+      "request": {
+        "example_source_lines": [
+          608,
+          611
+        ],
+        "example": {
+          "file_name": "xxxxxxxxxxxxxxxx",
+          "star_configuration_format": "Specify the JSON string of the Star Configuration File as is."
+        },
+        "schema_source_lines": [
+          613,
+          630
+        ],
+        "schema": {
+          "$schema": "http://json-schema.org/draft-04/schema#",
+          "type": "object",
+          "properties": {
+            "file_name": {
+              "type": "string",
+              "description": "File Name."
+            },
+            "star_configuration_format": {
+              "type": "string",
+              "description": "Specify the JSON string of the Star Configuration File as is."
+            }
+          },
+          "required": [
+            "file_name",
+            "star_configuration_format"
+          ]
+        }
+      },
+      "responses": {
+        "200": {
+          "status": 200,
+          "source_line": 631,
+          "example_source_lines": [
+            635,
+            637
+          ],
+          "example": {
+            "id": "xxxxxxxxxxxx"
+          },
+          "schema_source_lines": [
+            639,
+            651
+          ],
+          "schema": {
+            "$schema": "http://json-schema.org/draft-04/schema#",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Setting change request ID"
+              }
+            },
+            "required": [
+              "id"
+            ]
+          }
+        },
+        "400": {
+          "status": 400,
+          "source_line": 652,
+          "example_source_lines": [
+            656,
+            668
+          ],
+          "example": {
+            "title": "One or more validation errors occurred",
+            "status": 400,
+            "detail": "Validation failed",
+            "errors": {
+              "file_name": [
+                "The file_name is required."
+              ],
+              "star_configuration_format": [
+                "The star_configuration_format must contain the key 'title' with the value 'star_configuration'."
+              ]
+            }
+          },
+          "schema_source_lines": [
+            670,
+            713
+          ],
+          "schema": {
+            "$schema": "http://json-schema.org/draft-04/schema#",
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "Error Title"
+              },
+              "status": {
+                "type": "number",
+                "description": "Error Code"
+              },
+              "detail": {
+                "type": "string",
+                "description": "Error Description"
+              },
+              "errors": {
+                "type": "object",
+                "properties": {
+                  "file_name": {
+                    "type": "array",
+                    "description": "Error Details for the Error Parameter"
+                  },
+                  "star_configuration_format": {
+                    "type": "array",
+                    "description": "Error Details for the Error Parameter"
+                  }
+                },
+                "required": [
+                  "file_name",
+                  "star_configuration_format"
+                ],
+                "additionalProperties": false,
+                "description": "Error Details"
+              }
+            },
+            "required": [
+              "title",
+              "status",
+              "detail",
+              "errors"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "401": {
+          "status": 401,
+          "source_line": 714,
+          "example_source_lines": [
+            718,
+            722
+          ],
+          "example": {
+            "title": "External Service Error",
+            "status": 401,
+            "detail": "Authentication failed."
+          },
+          "schema_source_lines": [
+            724,
+            747
+          ],
+          "schema": {
+            "$schema": "http://json-schema.org/draft-04/schema#",
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "Error Title"
+              },
+              "status": {
+                "type": "number",
+                "description": "Error Code"
+              },
+              "detail": {
+                "type": "string",
+                "description": "Error Description"
+              }
+            },
+            "required": [
+              "title",
+              "status",
+              "detail"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "500": {
+          "status": 500,
+          "source_line": 748,
+          "example_source_lines": [
+            752,
+            756
+          ],
+          "example": {
+            "title": "Internal server error",
+            "status": 500,
+            "detail": "Exception Message."
+          },
+          "schema_source_lines": [
+            758,
+            781
+          ],
+          "schema": {
+            "$schema": "http://json-schema.org/draft-04/schema#",
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "Error Title"
+              },
+              "status": {
+                "type": "number",
+                "description": "Error Code"
+              },
+              "detail": {
+                "type": "string",
+                "description": "Error Description"
+              }
+            },
+            "required": [
+              "title",
+              "status",
+              "detail"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "documented_behavior": [
+        "Upload a reusable SCF file as a JSON string inside an outer JSON object.",
+        "Response id is used as configuration ID in subsequent requests; source describes it as setting change request ID."
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/star-configurations",
+      "source_line": 784,
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Api-Key": "<secret>"
+      },
+      "path_parameters": [],
+      "request": {
+        "example_source_lines": [
+          799,
+          803
+        ],
+        "example": {
+          "serial_number": "xxxxxxxxxxxxxxxx",
+          "device_id": "xxxxxxxxxxxx",
+          "star_config_id": "xxxxxxxxxxxx"
+        },
+        "schema_source_lines": [
+          805,
+          827
+        ],
+        "schema": {
+          "$schema": "http://json-schema.org/draft-04/schema#",
+          "type": "object",
+          "properties": {
+            "serial_number": {
+              "type": "string",
+              "description": "Printer serial number"
+            },
+            "device_id": {
+              "type": "string",
+              "description": "Printer device ID managed by Star Micronics Cloud Service"
+            },
+            "star_config_id": {
+              "type": "string",
+              "description": "Star Configuration ID"
+            }
+          },
+          "required": [
+            "serial_number",
+            "device_id",
+            "star_config_id"
+          ]
+        }
+      },
+      "responses": {
+        "200": {
+          "status": 200,
+          "source_line": 828,
+          "example_source_lines": [
+            832,
+            836
+          ],
+          "example": {
+            "device_id": "xxxxxxxxxxxx",
+            "id": "xxxxxxxxxxx-3-xxxxxxxxxxxx",
+            "star_config_id": "xxxxxxxxxxxx"
+          },
+          "schema_source_lines": [
+            838,
+            860
+          ],
+          "schema": {
+            "$schema": "http://json-schema.org/draft-04/schema#",
+            "type": "object",
+            "properties": {
+              "device_id": {
+                "type": "string",
+                "description": "Printer device ID managed by Star Micronics Cloud Service"
+              },
+              "id": {
+                "type": "string",
+                "description": "Setting change request ID"
+              },
+              "star_config_id": {
+                "type": "string",
+                "description": "Star Configuration ID"
+              }
+            },
+            "required": [
+              "device_id",
+              "id",
+              "star_config_id"
+            ]
+          }
+        },
+        "400": {
+          "status": 400,
+          "source_line": 861,
+          "example_source_lines": [
+            865,
+            874
+          ],
+          "example": {
+            "title": "One or more validation errors occurred",
+            "status": 400,
+            "detail": "Validation failed",
+            "errors": {
+              "serial_number": [
+                "The serial_number is required."
+              ]
+            }
+          },
+          "schema_source_lines": [
+            876,
+            914
+          ],
+          "schema": {
+            "$schema": "http://json-schema.org/draft-04/schema#",
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "Error Title"
+              },
+              "status": {
+                "type": "number",
+                "description": "Error Code"
+              },
+              "detail": {
+                "type": "string",
+                "description": "Error Description"
+              },
+              "errors": {
+                "type": "object",
+                "properties": {
+                  "serial_number": {
+                    "type": "array",
+                    "description": "Error Details for the Error Parameter"
+                  }
+                },
+                "required": [
+                  "serial_number"
+                ],
+                "additionalProperties": false,
+                "description": "Error Details"
+              }
+            },
+            "required": [
+              "title",
+              "status",
+              "detail",
+              "errors"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "401": {
+          "status": 401,
+          "source_line": 915,
+          "example_source_lines": [
+            919,
+            923
+          ],
+          "example": {
+            "title": "External Service Error",
+            "status": 401,
+            "detail": "Authentication failed."
+          },
+          "schema_source_lines": [
+            925,
+            948
+          ],
+          "schema": {
+            "$schema": "http://json-schema.org/draft-04/schema#",
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "Error Title"
+              },
+              "status": {
+                "type": "number",
+                "description": "Error Code"
+              },
+              "detail": {
+                "type": "string",
+                "description": "Error Description"
+              }
+            },
+            "required": [
+              "title",
+              "status",
+              "detail"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "500": {
+          "status": 500,
+          "source_line": 949,
+          "example_source_lines": [
+            953,
+            957
+          ],
+          "example": {
+            "title": "Internal server error",
+            "status": 500,
+            "detail": "Exception Message."
+          },
+          "schema_source_lines": [
+            959,
+            982
+          ],
+          "schema": {
+            "$schema": "http://json-schema.org/draft-04/schema#",
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "Error Title"
+              },
+              "status": {
+                "type": "number",
+                "description": "Error Code"
+              },
+              "detail": {
+                "type": "string",
+                "description": "Error Description"
+              }
+            },
+            "required": [
+              "title",
+              "status",
+              "detail"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "503": {
+          "status": 503,
+          "source_line": 983,
+          "example_source_lines": [
+            987,
+            991
+          ],
+          "example": {
+            "title": "External Service Error",
+            "status": 503,
+            "detail": "Failed to start awaiting user actions for serial number xxxxxxxxxxxxxxxx. Status code: InternalServerError"
+          },
+          "schema_source_lines": [
+            993,
+            1016
+          ],
+          "schema": {
+            "$schema": "http://json-schema.org/draft-04/schema#",
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "Error Title"
+              },
+              "status": {
+                "type": "number",
+                "description": "Error Code"
+              },
+              "detail": {
+                "type": "string",
+                "description": "Error Description"
+              }
+            },
+            "required": [
+              "title",
+              "status",
+              "detail"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "documented_behavior": [
+        "Applies a stored SCF to one printer.",
+        "Response id is the setting change request ID; star_config_id is the saved configuration ID."
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/star-configurations/{id}",
+      "source_line": 1018,
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Api-Key": "<secret>"
+      },
+      "path_parameters": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "Setting change request ID",
+          "source_line": 1028
+        }
+      ],
+      "request": {},
+      "responses": {
+        "200": {
+          "status": 200,
+          "source_line": 1036,
+          "example_source_lines": [
+            1040,
+            1044
+          ],
+          "example": {
+            "requested_at": "2025-10-24T09:23:41.397",
+            "retrieved_at": "2025-10-24T09:23:41.397",
+            "completed_at": "2025-10-24T09:23:41.397"
+          },
+          "schema_source_lines": [
+            1046,
+            1068
+          ],
+          "schema": {
+            "$schema": "http://json-schema.org/draft-04/schema#",
+            "type": "object",
+            "properties": {
+              "requested_at": {
+                "type": "string",
+                "description": "Requested date and time of configuration change (UTC)"
+              },
+              "retrieved_at": {
+                "type": "string",
+                "description": "Date and time (UTC) when the printer received the setting request"
+              },
+              "completed_at": {
+                "type": "string",
+                "description": "Date and time (UTC) when the printer completed the setting request"
+              }
+            },
+            "required": [
+              "requested_at",
+              "retrieved_at",
+              "completed_at"
+            ]
+          }
+        },
+        "400": {
+          "status": 400,
+          "source_line": 1069,
+          "example_source_lines": [
+            1073,
+            1077
+          ],
+          "example": {
+            "title": "Invalid operation",
+            "status": 400,
+            "detail": "Failed to deserialize get config response."
+          },
+          "schema_source_lines": [
+            1079,
+            1102
+          ],
+          "schema": {
+            "$schema": "http://json-schema.org/draft-04/schema#",
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "Error Title"
+              },
+              "status": {
+                "type": "number",
+                "description": "Error Code"
+              },
+              "detail": {
+                "type": "string",
+                "description": "Error Description"
+              }
+            },
+            "required": [
+              "title",
+              "status",
+              "detail"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "401": {
+          "status": 401,
+          "source_line": 1103,
+          "example_source_lines": [
+            1107,
+            1111
+          ],
+          "example": {
+            "title": "External Service Error",
+            "status": 401,
+            "detail": "Authentication failed."
+          },
+          "schema_source_lines": [
+            1113,
+            1136
+          ],
+          "schema": {
+            "$schema": "http://json-schema.org/draft-04/schema#",
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "Error Title"
+              },
+              "status": {
+                "type": "number",
+                "description": "Error Code"
+              },
+              "detail": {
+                "type": "string",
+                "description": "Error Description"
+              }
+            },
+            "required": [
+              "title",
+              "status",
+              "detail"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "500": {
+          "status": 500,
+          "source_line": 1137,
+          "example_source_lines": [
+            1141,
+            1145
+          ],
+          "example": {
+            "title": "Internal server error",
+            "status": 500,
+            "detail": "Exception Message."
+          },
+          "schema_source_lines": [
+            1147,
+            1170
+          ],
+          "schema": {
+            "$schema": "http://json-schema.org/draft-04/schema#",
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "Error Title"
+              },
+              "status": {
+                "type": "number",
+                "description": "Error Code"
+              },
+              "detail": {
+                "type": "string",
+                "description": "Error Description"
+              }
+            },
+            "required": [
+              "title",
+              "status",
+              "detail"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "503": {
+          "status": 503,
+          "source_line": 1171,
+          "example_source_lines": [
+            1175,
+            1179
+          ],
+          "example": {
+            "title": "External Service Error",
+            "status": 503,
+            "detail": "Failed to retrieve configuration for config ID xxxxxxxxxxx"
+          },
+          "schema_source_lines": [
+            1181,
+            1204
+          ],
+          "schema": {
+            "$schema": "http://json-schema.org/draft-04/schema#",
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "Error Title"
+              },
+              "status": {
+                "type": "number",
+                "description": "Error Code"
+              },
+              "detail": {
+                "type": "string",
+                "description": "3-xxxxxxxxxxxx. Status code: NotFound (string, required) - Error Description"
+              }
+            },
+            "required": [
+              "title",
+              "status",
+              "detail"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "documented_behavior": [
+        "Progress timestamps only; no explicit success/failure state.",
+        "Source schema declares all three timestamps required strings; incomplete response nullability/omission is unverified."
+      ]
+    }
+  ]
+}

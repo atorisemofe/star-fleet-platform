@@ -1,0 +1,401 @@
+﻿method,endpoint,name,location,type,required_marked,source_line,description,allowed_values
+GET,/api/v1/devices/{id}/firmwares/standard,id,path,string,True,109,Device ID,
+GET,/api/v1/devices/{id}/firmwares/{custom},id,path,string,True,135,Device ID,
+GET,/api/v1/devices/{id}/firmwares/{custom},custom,path,string,True,139,Custom firmware password,
+GET,/api/v1/devices/{id}/receipts,id,path,string,True,169,Device ID,
+GET,/api/v1/devices/{id}/receipts,from,query,date-time,False,174,"2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/receipts,to,query,date-time,False,180,"2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/receipts,data_type,query,enum,False,186,Specifies the receipt image acquisition method.,"[""none"", ""data"", ""url""]"
+GET,/api/v1/devices/{id}/receipts/{receipt_id},id,path,string,True,226,Device ID,
+GET,/api/v1/devices/{id}/receipts/{receipt_id},receipt_id,path,string,True,230,Receipt ID,
+POST,/api/v1/star-configurations,device_id,query,array of string,False,260,Specifies the device ID of the printer for transmission.,
+POST,/api/v1/star-configurations,sticky,query,boolean,False,265,"If set to true, this request will be stored on the server, and the device will apply it each time it starts up.
+Detail
+Note： If the new_password key or the cloudprnt key is included under the password_protected_settings key, please set this to false.","[""true"", ""false""]"
+POST,/api/v1/star-configurations,immediacy,query,boolean,False,273,Enables immediate execution.,"[""true"", ""false""]"
+GET,/api/v1/star-configurations/{id},id,path,string,True,2683,Setting ID obtained as a result of Star Configuration Format transmission,
+DELETE,/api/v1/star-configurations/{id},id,path,string,True,2723,Setting ID obtained as a result of Star Configuration Format transmission,
+GET,/api/v1/devices/star-configurations,device_id,query,array of string,False,2747,Specifies a single or multiple device ID(s).,
+GET,/api/v1/devices/star-configurations,password_protected_settings,query,boolean,False,2752,Specifies true when including the value of the Password Protected Settings setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/star-configurations,cloudprnt,query,boolean,False,2757,Specifies true when including the value of the CloudPRNT setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/star-configurations,dns,query,boolean,False,2762,Specifies true when including the value of the DNS setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/star-configurations,wlan,query,boolean,False,2767,Specifies true when including the value of the WLAN setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/star-configurations,printer_control,query,boolean,False,2772,Specifies true when including the value of the Printer Control setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/star-configurations,printer_status,query,boolean,False,2777,Specifies true when including the value of the Printer Status setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/star-configurations,asb,query,boolean,False,2782,Specifies true when including the value of the ASB setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/star-configurations,nsb,query,boolean,False,2787,Specifies true when including the value of the NSB setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/star-configurations,printer_button,query,boolean,False,2792,Specifies true when including the value of the Printer Button setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/star-configurations,one_touch_label,query,boolean,False,2797,Specifies true when including the value of the One Touch Label setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/star-configurations,printer_sensor,query,boolean,False,2802,Specifies true when including the value of the Printer Sensor setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/star-configurations,top_search,query,boolean,False,2807,Specifies true when including the value of the Top Search setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/star-configurations,black_mark,query,boolean,False,2812,Specifies true when including the value of the Black Mark setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/star-configurations,paper_taken,query,boolean,False,2817,Specifies true when including the value of the Hold Print setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/star-configurations,reduced_printing,query,boolean,False,2822,Specifies true when including the value of the Reduced Printing setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/star-configurations,interface,query,boolean,False,2827,Specifies true when including the value of the Interface setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/star-configurations,general,query,boolean,False,2832,Specifies true when including the value of the General setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/star-configurations,bluetooth,query,boolean,False,2837,Specifies true when including the value of the Bluetooth setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/star-configurations,ble,query,boolean,False,2842,Specifies true when including the value of the Bluetooth Low Energy setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/star-configurations,network,query,boolean,False,2847,Specifies true when including the value of the Network setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/star-configurations,dynamic,query,boolean,False,2852,Specifies true when including the value of the Dynamic setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/star-configurations,static,query,boolean,False,2857,Specifies true when including the value of the Static setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/star-configurations,system_configurations,query,boolean,False,2862,Specifies true when including the value of the System Configurations setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/star-configurations,usb,query,boolean,False,2867,Specifies true when including the value of the USB setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/star-configurations,character,query,boolean,False,2872,Specifies true when including the value of the Character setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/star-configurations,printer_server_tls,query,boolean,False,2877,Specifies true when including the value of the Server Tls setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/star-configurations,steadylan,query,boolean,False,2882,Specifies true when including the value of the SteadyLAN setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/star-configurations,tetherlan,query,boolean,False,2887,Specifies true when including the value of the TetherLAN setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/star-configurations,maintenance,query,boolean,False,2892,Specifies true when including the value of the Maintenance setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/star-configurations,password,query,string,True,2897,Specifies a current password.,
+GET,/api/v1/devices/{id}/star-configurations,id,path,string,True,2923,Specifies a single device ID.,
+GET,/api/v1/devices/{id}/star-configurations,password_protected_settings,query,boolean,False,2928,Specifies true when including the value of the Password Protected Settings setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/{id}/star-configurations,cloudprnt,query,boolean,False,2933,Specifies true when including the value of the CloudPRNT setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/{id}/star-configurations,dns,query,boolean,False,2938,Specifies true when including the value of the DNS setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/{id}/star-configurations,wlan,query,boolean,False,2943,Specifies true when including the value of the WLAN setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/{id}/star-configurations,printer_control,query,boolean,False,2948,Specifies true when including the value of the Printer Control setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/{id}/star-configurations,printer_status,query,boolean,False,2953,Specifies true when including the value of the Printer Status setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/{id}/star-configurations,asb,query,boolean,False,2958,Specifies true when including the value of the ASB setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/{id}/star-configurations,nsb,query,boolean,False,2963,Specifies true when including the value of the NSB setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/{id}/star-configurations,printer_button,query,boolean,False,2968,Specifies true when including the value of the Printer Button setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/{id}/star-configurations,one_touch_label,query,boolean,False,2973,Specifies true when including the value of the One Touch Label setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/{id}/star-configurations,printer_sensor,query,boolean,False,2978,Specifies true when including the value of the Printer Sensor setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/{id}/star-configurations,top_search,query,boolean,False,2983,Specifies true when including the value of the Top Search setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/{id}/star-configurations,black_mark,query,boolean,False,2988,Specifies true when including the value of the Black Mark setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/{id}/star-configurations,paper_taken,query,boolean,False,2993,Specifies true when including the value of the Hold Print setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/{id}/star-configurations,reduced_printing,query,boolean,False,2998,Specifies true when including the value of the Reduced Printing setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/{id}/star-configurations,interface,query,boolean,False,3003,Specifies true when including the value of the Interface setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/{id}/star-configurations,general,query,boolean,False,3008,Specifies true when including the value of the General setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/{id}/star-configurations,bluetooth,query,boolean,False,3013,Specifies true when including the value of the Bluetooth setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/{id}/star-configurations,ble,query,boolean,False,3018,Specifies true when including the value of the Bluetooth Low Energy setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/{id}/star-configurations,network,query,boolean,False,3023,Specifies true when including the value of the Network setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/{id}/star-configurations,dynamic,query,boolean,False,3028,Specifies true when including the value of the Dynamic setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/{id}/star-configurations,static,query,boolean,False,3033,Specifies true when including the value of the Static setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/{id}/star-configurations,system_configurations,query,boolean,False,3038,Specifies true when including the value of the System Configurations setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/{id}/star-configurations,usb,query,boolean,False,3043,Specifies true when including the value of the USB setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/{id}/star-configurations,character,query,boolean,False,3048,Specifies true when including the value of the Character setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/{id}/star-configurations,printer_server_tls,query,boolean,False,3053,Specifies true when including the value of the Server Tls setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/{id}/star-configurations,steadylan,query,boolean,False,3058,Specifies true when including the value of the SteadyLAN setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/{id}/star-configurations,tetherlan,query,boolean,False,3063,Specifies true when including the value of the TetherLAN setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/{id}/star-configurations,maintenance,query,boolean,False,3068,Specifies true when including the value of the Maintenance setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/{id}/star-configurations,password,query,string,True,3073,Specifies a current password.,
+GET,/api/v1/devices/{id}/star-configurations/password-protected-settings,id,path,string,True,3099,Specifies a device ID.,
+GET,/api/v1/devices/{id}/star-configurations/password-protected-settings,from,query,date-time,False,3104,"2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/password-protected-settings,to,query,date-time,False,3110,"2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/password-protected-settings,password,query,string,True,3116,Specifies a current password.,
+GET,/api/v1/devices/{id}/star-configurations/password-protected-settings,nested_members,query,boolean,False,3120,Specifies false when not including nested members.,"[""true"", ""false""]"
+GET,/api/v1/devices/{id}/star-configurations/cloudprnt,id,path,string,True,3222,Specifies a device ID.,
+GET,/api/v1/devices/{id}/star-configurations/cloudprnt,from,query,date-time,False,3227,"2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/cloudprnt,to,query,date-time,False,3233,"2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/cloudprnt,password,query,string,True,3239,Specifies a current password.,
+GET,/api/v1/devices/{id}/star-configurations/dns,id,path,string,True,3307,Specifies a device ID.,
+GET,/api/v1/devices/{id}/star-configurations/dns,from,query,date-time,False,3312,"2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/dns,to,query,date-time,False,3318,"2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/dns,password,query,string,True,3324,Specifies a current password.,
+GET,/api/v1/devices/{id}/star-configurations/wlan,id,path,string,True,3359,Specifies a device ID.,
+GET,/api/v1/devices/{id}/star-configurations/wlan,from,query,date-time,False,3364,"2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/wlan,to,query,date-time,False,3370,"2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/wlan,password,query,string,True,3376,Specifies a current password.,
+GET,/api/v1/devices/{id}/star-configurations/printer-control,id,path,string,True,3420,Specifies a device ID.,
+GET,/api/v1/devices/{id}/star-configurations/printer-control,from,query,date-time,False,3425,"2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/printer-control,to,query,date-time,False,3431,"2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/printer-status,id,path,string,True,3498,Specifies a device ID.,
+GET,/api/v1/devices/{id}/star-configurations/printer-status,from,query,date-time,False,3503,"2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/printer-status,to,query,date-time,False,3509,"2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/printer-status,nested_members,query,boolean,False,3515,Specifies false when not including nested members.,"[""true"", ""false""]"
+GET,/api/v1/devices/{id}/star-configurations/asb,id,path,string,True,3573,Specifies a device ID.,
+GET,/api/v1/devices/{id}/star-configurations/asb,from,query,date-time,False,3578,"2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/asb,to,query,date-time,False,3584,"2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/nsb,id,path,string,True,3630,Specifies a device ID.,
+GET,/api/v1/devices/{id}/star-configurations/nsb,from,query,date-time,False,3635,"2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/nsb,to,query,date-time,False,3641,"2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/printer-button,id,path,string,True,3681,Specifies a device ID.,
+GET,/api/v1/devices/{id}/star-configurations/printer-button,from,query,date-time,False,3686,"2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/printer-button,to,query,date-time,False,3692,"2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/printer-button,nested_members,query,boolean,False,3698,Specifies false when not including nested members.,"[""true"", ""false""]"
+GET,/api/v1/devices/{id}/star-configurations/one-touch-label,id,path,string,True,3750,Specifies a device ID.,
+GET,/api/v1/devices/{id}/star-configurations/one-touch-label,from,query,date-time,False,3755,"2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/one-touch-label,to,query,date-time,False,3761,"2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/printer-sensor,id,path,string,True,3801,Specifies a device ID.,
+GET,/api/v1/devices/{id}/star-configurations/printer-sensor,from,query,date-time,False,3806,"2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/printer-sensor,to,query,date-time,False,3812,"2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/printer-sensor,nested_members,query,boolean,False,3818,Specifies false when not including nested members.,"[""true"", ""false""]"
+GET,/api/v1/devices/{id}/star-configurations/top-search,id,path,string,True,3892,Specifies a device ID.,
+GET,/api/v1/devices/{id}/star-configurations/top-search,from,query,date-time,False,3897,"2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/top-search,to,query,date-time,False,3903,"2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/top-search,nested_members,query,boolean,False,3909,Specifies false when not including nested members.,"[""true"", ""false""]"
+GET,/api/v1/devices/{id}/star-configurations/black-mark,id,path,string,True,3959,Specifies a device ID.,
+GET,/api/v1/devices/{id}/star-configurations/black-mark,from,query,date-time,False,3964,"2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/black-mark,to,query,date-time,False,3970,"2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/paper-taken,id,path,string,True,4007,Specifies a device ID.,
+GET,/api/v1/devices/{id}/star-configurations/paper-taken,from,query,date-time,False,4012,"2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/paper-taken,to,query,date-time,False,4018,"2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/reduced-printing,id,path,string,True,4064,Specifies a device ID.,
+GET,/api/v1/devices/{id}/star-configurations/reduced-printing,from,query,date-time,False,4069,"2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/reduced-printing,to,query,date-time,False,4075,"2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/interface,id,path,string,True,4121,Specifies a device ID.,
+GET,/api/v1/devices/{id}/star-configurations/interface,from,query,date-time,False,4126,"2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/interface,to,query,date-time,False,4132,"2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/interface,nested_members,query,boolean,False,4138,Specifies false when not including nested members.,"[""true"", ""false""]"
+GET,/api/v1/devices/{id}/star-configurations/general,id,path,string,True,4267,Specifies a device ID.,
+GET,/api/v1/devices/{id}/star-configurations/general,from,query,date-time,False,4272,"2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/general,to,query,date-time,False,4278,"2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/bluetooth,id,path,string,True,4315,Specifies a device ID.,
+GET,/api/v1/devices/{id}/star-configurations/bluetooth,from,query,date-time,False,4320,"2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/bluetooth,to,query,date-time,False,4326,"2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/ble,id,path,string,True,4372,Specifies a device ID.,
+GET,/api/v1/devices/{id}/star-configurations/ble,from,query,date-time,False,4377,"2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/ble,to,query,date-time,False,4383,"2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/network,id,path,string,True,4417,Specifies a device ID.,
+GET,/api/v1/devices/{id}/star-configurations/network,from,query,date-time,False,4422,"2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/network,to,query,date-time,False,4428,"2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/dynamic,id,path,string,True,4513,Specifies a device ID.,
+GET,/api/v1/devices/{id}/star-configurations/dynamic,from,query,date-time,False,4518,"2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/dynamic,to,query,date-time,False,4524,"2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/static,id,path,string,True,4558,Specifies a device ID.,
+GET,/api/v1/devices/{id}/star-configurations/static,from,query,date-time,False,4563,"2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/static,to,query,date-time,False,4569,"2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/system-configurations,id,path,string,True,4609,Specifies a device ID.,
+GET,/api/v1/devices/{id}/star-configurations/system-configurations,from,query,date-time,False,4614,"2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/system-configurations,to,query,date-time,False,4620,"2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/usb,id,path,string,True,4681,Specifies a device ID.,
+GET,/api/v1/devices/{id}/star-configurations/usb,from,query,date-time,False,4686,"2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/usb,to,query,date-time,False,4692,"2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/character,id,path,string,True,4732,Specifies a device ID.,
+GET,/api/v1/devices/{id}/star-configurations/character,from,query,date-time,False,4737,"2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/character,to,query,date-time,False,4743,"2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/printer-server-tls,id,path,string,True,4798,Specifies a device ID.,
+GET,/api/v1/devices/{id}/star-configurations/printer-server-tls,from,query,date-time,False,4803,"2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/printer-server-tls,to,query,date-time,False,4809,"2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/steadylan,id,path,string,True,4843,Specifies a device ID.,
+GET,/api/v1/devices/{id}/star-configurations/steadylan,from,query,date-time,False,4848,"2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/steadylan,to,query,date-time,False,4854,"2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/tetherlan,id,path,string,True,4891,Specifies a device ID.,
+GET,/api/v1/devices/{id}/star-configurations/tetherlan,from,query,date-time,False,4896,"2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/tetherlan,to,query,date-time,False,4902,"2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/maintenance,id,path,string,True,4936,Specifies a device ID.,
+GET,/api/v1/devices/{id}/star-configurations/maintenance,from,query,date-time,False,4941,"2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/star-configurations/maintenance,to,query,date-time,False,4947,"2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT",
+GET,/api/v1/devices/status,device_id,query,array of string,False,4999,Specifies a single or multiple device ID(s).,
+GET,/api/v1/devices/status,asb,query,boolean,False,5004,Specifies true when including the ASB value.,"[""true"", ""false""]"
+GET,/api/v1/devices/status,logo,query,boolean,False,5009,Specifies true when including the logo value.,"[""true"", ""false""]"
+GET,/api/v1/devices/status,melody_speaker,query,boolean,False,5014,Specifies true when including the melody speaker value.,"[""true"", ""false""]"
+GET,/api/v1/devices/status,sbcs_font_version,query,boolean,False,5019,Specifies true when including the value of the font version of a single-byte character set.,"[""true"", ""false""]"
+GET,/api/v1/devices/status,mbcs_font_version,query,boolean,False,5024,Specifies true when including the value of the font version of a multi-byte character set.,"[""true"", ""false""]"
+GET,/api/v1/devices/status,msw_factory,query,boolean,False,5029,Specifies true when including the factory default value of the memory switch.,"[""true"", ""false""]"
+GET,/api/v1/devices/status,msw,query,boolean,False,5034,Specifies true when including the value of the memory switch.,"[""true"", ""false""]"
+GET,/api/v1/devices/status,bluetooth,query,boolean,False,5039,Specifies true when including the value of the Bluetooth setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/status,network,query,boolean,False,5044,Specifies true when including the value of the network setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/status,printer_server_tls,query,boolean,False,5049,Specifies true when including the value of the TLS setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/status,promoprnt,query,boolean,False,5054,Specifies true when including the value of the PromoPRNT setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/status,cloudprnt,query,boolean,False,5059,Specifies true when including the value of the CloudPRNT setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/status,usb_peripheral,query,boolean,False,5064,Specifies true when including the value of the USB peripheral connection status.,"[""true"", ""false""]"
+GET,/api/v1/devices/{id}/status,id,path,string,True,5091,Specifies a single device ID.,
+GET,/api/v1/devices/{id}/status,asb,query,boolean,False,5096,Specifies true when including the ASB value.,"[""true"", ""false""]"
+GET,/api/v1/devices/{id}/status,logo,query,boolean,False,5101,Specifies true when including the logo value.,"[""true"", ""false""]"
+GET,/api/v1/devices/{id}/status,melody_speaker,query,boolean,False,5106,Specifies true when including the melody speaker value.,"[""true"", ""false""]"
+GET,/api/v1/devices/{id}/status,sbcs_font_version,query,boolean,False,5111,Specifies true when including the value of the font version of a single-byte character set.,"[""true"", ""false""]"
+GET,/api/v1/devices/{id}/status,mbcs_font_version,query,boolean,False,5116,Specifies true when including the value of the font version of a multi-byte character set.,"[""true"", ""false""]"
+GET,/api/v1/devices/{id}/status,msw_factory,query,boolean,False,5121,Specifies true when including the factory default value of the memory switch.,"[""true"", ""false""]"
+GET,/api/v1/devices/{id}/status,msw,query,boolean,False,5126,Specifies true when including the value of the memory switch.,"[""true"", ""false""]"
+GET,/api/v1/devices/{id}/status,bluetooth,query,boolean,False,5131,Specifies true when including the value of the Bluetooth setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/{id}/status,network,query,boolean,False,5136,Specifies true when including the value of the network setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/{id}/status,printer_server_tls,query,boolean,False,5141,Specifies true when including the value of the TLS setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/{id}/status,promoprnt,query,boolean,False,5146,Specifies true when including the value of the PromoPRNT setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/{id}/status,cloudprnt,query,boolean,False,5151,Specifies true when including the value of the CloudPRNT setting.,"[""true"", ""false""]"
+GET,/api/v1/devices/{id}/status,usb_peripheral,query,boolean,False,5156,Specifies true when including the value of the USB peripheral connection status.,"[""true"", ""false""]"
+GET,/api/v1/devices/{id}/status/asb,id,path,string,True,5183,Specifies a device ID.,
+GET,/api/v1/devices/{id}/status/asb,from,query,date-time,False,5188,"2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/status/asb,to,query,date-time,False,5194,"2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/status/melody-speaker,id,path,string,True,5321,Specifies a device ID.,
+GET,/api/v1/devices/{id}/status/melody-speaker,from,query,date-time,False,5326,"2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/status/melody-speaker,to,query,date-time,False,5332,"2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/status/bluetooth,id,path,string,True,5372,Specifies a device ID.,
+GET,/api/v1/devices/{id}/status/bluetooth,from,query,date-time,False,5377,"2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/status/bluetooth,to,query,date-time,False,5383,"2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/status/cloudprnt,id,path,string,True,5430,Specifies a device ID.,
+GET,/api/v1/devices/{id}/status/cloudprnt,from,query,date-time,False,5435,"2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/status/cloudprnt,to,query,date-time,False,5441,"2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/status/logo,id,path,string,True,5505,Specifies a device ID.,
+GET,/api/v1/devices/{id}/status/logo,from,query,date-time,False,5510,"2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/status/logo,to,query,date-time,False,5516,"2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/status/sbcs-font-version,id,path,string,True,5557,Specifies a device ID.,
+GET,/api/v1/devices/{id}/status/sbcs-font-version,from,query,date-time,False,5562,"2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/status/sbcs-font-version,to,query,date-time,False,5568,"2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/status/mbcs-font-version,id,path,string,True,5612,Specifies a device ID.,
+GET,/api/v1/devices/{id}/status/mbcs-font-version,from,query,date-time,False,5617,"2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/status/mbcs-font-version,to,query,date-time,False,5623,"2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/status/msw,id,path,string,True,5667,Specifies a device ID.,
+GET,/api/v1/devices/{id}/status/msw,from,query,date-time,False,5672,"2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/status/msw,to,query,date-time,False,5678,"2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/status/network,id,path,string,True,5702,Specifies a device ID.,
+GET,/api/v1/devices/{id}/status/network,from,query,date-time,False,5707,"2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/status/network,to,query,date-time,False,5713,"2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/status/printer-server-tls,id,path,string,True,5765,Specifies a device ID.,
+GET,/api/v1/devices/{id}/status/printer-server-tls,from,query,date-time,False,5770,"2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/status/printer-server-tls,to,query,date-time,False,5776,"2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/status/usb-peripheral,id,path,string,True,5800,Specifies a device ID.,
+GET,/api/v1/devices/{id}/status/usb-peripheral,from,query,date-time,False,5805,"2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT",
+GET,/api/v1/devices/{id}/status/usb-peripheral,to,query,date-time,False,5811,"2026-12-05T04:03:05+00:00
+Specifies the date and time of end of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT",

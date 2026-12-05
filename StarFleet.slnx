@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/StarFleet.Api/StarFleet.Api.csproj" />
+  <Project Path="tests/StarFleet.Api.Tests/StarFleet.Api.Tests.csproj" />
+</Solution>

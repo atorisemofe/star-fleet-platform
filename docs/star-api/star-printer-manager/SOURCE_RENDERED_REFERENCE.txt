@@ -1,0 +1,5849 @@
+Printer Manager API Ver.2.1
+Email: info@starmicronicscloud.com
+Checks printer status and manages settings changes.
+Using Device Manager API allows you to check printer status and settings, acquire printed data, update firmware, and change various settings remotely.
+
+AUTHENTICATION
+No API key applied
+OAuth (SMCS)
+Performs authentication of SMCS account.
+
+Authorization Code Flow
+Auth URL https://account.starmicronicscloud.com/signin/oauth2/v2.0/authorize
+Token URL https://account.starmicronicscloud.com/signin/oauth2/v2.0/token
+Refresh URL https://account.starmicronicscloud.com/signin/oauth2/v2.0/token
+Scopes
+
+https://starmicronicscloud.com/printer-manager/configurations - Permits the application to change the firmware and settings of the owner printer.
+
+https://starmicronicscloud.com/printer-manager/devices - Permits the application to read printer information.
+
+https://starmicronicscloud.com/printer-manager/receipts - Permits the application to read the receipt image and receipt upload information.
+ Send Proof Key for Code Exchange (PKCE)
+client-id
+ 
+Authorization Header
+ 
+Expand all
+ | 
+Collapse all
+  sections
+Devices
+Operations on device information
+
+get
+/api/v1/devices
+Device basic information list acquisition
+Device basic information list acquisition
+Acquires the list of device basic information.
+
+OAuth (SMCS)
+
+REQUEST
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+200
+The list of device basic information
+
+SCHEMA
+EXAMPLE
+application/json
+array
+Multiline description
+[{
+device_id: string┃null
+Device ID
+
+device_name: string┃null
+Device name
+
+serial_number: string┃null
+Serial number
+
+mac_address: string┃null
+MAC address
+
+connected_date: date-time
+Date and time of registration
+
+product_type: string┃null
+Product type
+
+product_name: string┃null
+Product name
+
+image_url: uri┃null
+Product image URL
+
+receipt_upload: boolean┃null
+Receipt upload state
+
+time_zone_offset: number┃null
+Time zone offset
+
+time_zone_offset_name: string┃null
+Time zone offset name
+
+owned: boolean
+Possession state
+
+active: boolean
+Enabled state
+
+}]
+Firmwares
+Operations on firmware information
+
+get
+/api/v1/devices/{id}/firmwares/standard
+Latest standard firmware name acquisition
+Latest standard firmware name acquisition
+Acquires the name of the latest standard firmware for the model of a specified device.
+
+OAuth (SMCS)
+REQUEST
+PATH PARAMETERS
+*id
+string
+Device ID
+
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+Returns a list that includes only one name of the latest standard firmware.
+
+SCHEMA
+EXAMPLE
+application/json
+array
+Multiline description
+: [string]
+get
+/api/v1/devices/{id}/firmwares/{custom}
+Custom firmware name list acquisition
+Custom firmware name list acquisition
+Acquires the list of names of custom firmware for the model of a specified device.
+
+OAuth (SMCS)
+REQUEST
+PATH PARAMETERS
+*id
+string
+Device ID
+
+*custom
+string
+Custom firmware password
+
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+Returns the list of custom firmware names.
+
+SCHEMA
+EXAMPLE
+application/json
+array
+Multiline description
+: [string]
+Receipts
+Operations on receipt information
+
+get
+/api/v1/devices/{id}/receipts
+Receipt information list acquisition
+Receipt information list acquisition
+Acquires the list of receipt information of a specified device.
+
+OAuth (SMCS)
+
+REQUEST
+PATH PARAMETERS
+*id
+string
+Device ID
+
+QUERY-STRING PARAMETERS
+from
+date-time
+2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT
+to
+date-time
+2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT
+data_type
+enum
+Allowed: none ┃ data ┃ url
+Specifies the receipt image acquisition method.
+
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+The list of receipts
+
+SCHEMA
+EXAMPLE
+application/json
+array
+Multiline description
+array<Receipt information>
+
+[{
+id: string
+Receipt ID
+
+uploaded: date-time┃null
+Date and time of upload
+
+uri: string┃null
+Receipt image Uri
+
+}]
+get
+/api/v1/devices/{id}/receipts/{receipt_id}
+Receipt image acquisition
+Receipt image acquisition
+Acquires a specified receipt image.
+
+OAuth (SMCS)
+
+REQUEST
+PATH PARAMETERS
+*id
+string
+Device ID
+
+*receipt_id
+string
+Receipt ID
+
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+Receipt image file
+
+SCHEMA
+EXAMPLE
+image/png
+Multiline description
+Schema not found
+StarConfigurations
+Operations on device settings
+
+post
+/api/v1/star-configurations
+Star Configuration Format transmission
+Star Configuration Format transmission
+Star Configuration Format to the device. For details of the specification of Star Configuration Format, see here.
+And supported configuration keys vary depending on the device. For details, please refer to "2. Support status table by model" in the specifications.
+
+OAuth (SMCS)
+
+REQUEST
+QUERY-STRING PARAMETERS
+device_id
+array of string
+add-multiple ↩
+Specifies the device ID of the printer for transmission.
+
+sticky
+boolean
+Allowed: true ┃ false
+If set to true, this request will be stored on the server, and the device will apply it each time it starts up.
+
+Detail
+
+Note： If the new_password key or the cloudprnt key is included under the password_protected_settings key, please set this to false.
+immediacy
+boolean
+Allowed: true ┃ false
+Enables immediate execution.
+
+REQUEST BODY
+*
+application/json
+Star Configuration Format file
+
+SCHEMA
+EXAMPLE
+object
+Multiline description
+{
+title: enum
+Allowed: star_configuration
+Describe the fixed string of "star_configuration" which is the title of this file.
+
+version: string
+Star Configuration File Format Version.
+
+notification: enum
+Allowed: none┃all
+Sets whether to skip JSON Key and Value, and whether to print notification of error target expressions.
+
+print_when_completed_type: enum
+Allowed: none┃ascii
+Specifies how to print a notification before executing a firmware update.
+
+print_when_completed: string
+Content of notification print when firmware update or setting change is completed.
+
+firmwares: [{
+action: enum
+Allowed: upgrade┃force
+Specifies the firmware update operation.
+
+device_name: enum
+Allowed: TSP100IV┃mC-Print2┃mC-Print3┃mC-Print3(2ndGen)┃mC-Label2┃mC-Label3
+Specify the name of the target model for firmware update.
+
+path_type: enum
+Allowed: url┃cloud
+Specify how to obtain the firmware file.
+
+path: string
+Details of the acquisition method specified by "path_type" are specified.
+
+file_type: enum
+Allowed: firmware┃font
+Specifies the type of file specified by "path".
+
+print_type: enum
+Allowed: none┃ascii
+Specifies how to print a notification before executing a firmware update.
+
+print_before_writing: string
+Content of notification print before Firmware update.
+
+selftest_after_writing: enum
+Allowed: none┃all┃msw┃bluetooth┃network┃printer┃printer_diff┃version
+Specifies self-printing content after completion of firmware update.
+
+}]
+configurations: [{
+device_name: enum
+Allowed: all┃TSP100IV┃mC-Print2┃mC-Print3┃mC-Print3(2ndGen)┃mC-Label2┃mC-Label3
+Specify the name of the target model for configuration change.
+
+print_type: enum
+Allowed: none┃ascii
+Specifies how to print a notification before executing a firmware update.
+
+print_before_writing: string
+Content of notification print before setting change.
+
+reset_settings_to_default: enum
+Allowed: none┃all
+Apply factory default reset before executing configuration changes.
+
+selftest_after_writing: enum
+Allowed: none┃all┃msw┃bluetooth┃network┃printer┃printer_diff┃version
+Specifies self-printing content after completion of configuration changed.
+
+password_protected_settings: {
+current_password: string
+Login password for Web Configuration.
+
+new_password: string
+New login password for Web Configuration.
+
+cloudprnt: {
+service: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+server_url: string
+The CloudPRNT server URL. Choose from default/Specified URL
+
+polling_time: integer
+Specify the interval for inquiring to the CloudPRNT server. Choose from -1/1 ~ 7200
+
+user_name: string
+User name when the CloudPRNT server uses Basic authentication. Choose from default/Specified user name
+
+password: string
+Password when the CloudPRNT server uses Basic authentication. Choose from default/Specified password
+
+https_trust_level: enum
+Allowed: default┃list┃custom┃all
+Specify the root certificate used for HTTPS.
+
+https_trust_level_path_type: enum
+Allowed: url
+Describe how to get the CA certificate file.
+
+https_trust_level_path: string
+Describe the option for the method specified in "https_trust_level_path_type".
+
+ntp_server: enum
+Allowed: default┃star┃custom
+Specify the NTP server to use.
+
+ntp_server_option: string
+Enter the URL of the NTP server to use. Choose from default/Specified URL
+
+cipher_suites_encryption_level: enum
+Allowed: default┃high+medium┃medium
+Specifies the encryption level of the cipher suite.
+
+use_tls_13: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+http_response_timeout: enum
+Allowed: default┃10┃20┃30┃40┃50┃60
+Specify the HTTP Response Timeout from the CloudPRNT server.
+
+}
+interface: {
+network: [{
+target_device: string
+Specify the target device. Choose from eth0/wlan0.
+
+dns: {
+dns1: string
+IP Address of the first DNS server to be used. Choose from default/0.0.0.0 ~ 255.255.255.255
+
+dns2: string
+IP address of the DNS server to be used after dns1. Choose from default/0.0.0.0 ~ 255.255.255.255
+
+}
+wlan: {
+network_mode: enum
+Allowed: default┃access_point_mode┃infrastructure_mode
+Specify the WLAN network mode.
+
+ssid: string
+Specify the ssid to use in the mode specified by network_mode.
+
+security_type: enum
+Default: wpa2 Allowed: wpa┃wpa2┃wpa3┃open┃auto
+Specify the security type to use in the mode specified by network_mode.
+
+security_key: string
+Specify the security key to be used in the mode specified by network_mode.
+
+auto_reset: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+}
+}]
+}
+}
+printer_control: {
+media_type: enum
+Allowed: default┃linerless_label┃die_cut_label┃continuous_label┃receipt
+Specify the media type.
+
+print_width: string
+Specify the print width. Choose from default/120 ~ 576/276/406/420/15mm ~ 72mm/34.5mm/48.7mm/50.8mm/52.5mm/56.9mm.
+
+reverse_printing: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+print_startup_control: enum
+Allowed: default┃page┃line
+Print startup control.
+
+Print startup control in raster printing.
+
+print_speed: enum
+Allowed: default┃high┃medium┃low
+Set print speed.
+
+print_density: enum
+Allowed: default┃standard┃0┃+1┃+2┃+3┃+4┃-1┃-2┃-3
+Set print density.
+
+line_feed_amount: enum
+Allowed: default┃4mm┃3mm┃standard┃narrow
+Set amount of line feed.
+
+processing_after_error_recovery: enum
+Allowed: default┃discard┃reprint
+Processing of print data after error recovery. “discard”: Print data is discarded. “reprint”: Re-print.
+
+cutter_operation: enum
+Allowed: default┃enabled┃no_cut_with_feed_to_cutter
+Specify the cutter operation.
+
+cut_type: enum
+Allowed: default┃follow_command┃partial_cut┃full_cut
+Specify the cut type.
+
+top_margin: enum
+Allowed: default┃2mm┃3mm┃4mm┃5mm┃6mm┃7mm┃8mm┃9mm┃10mm┃11mm
+Set top margin. Unit is mm.
+
+spooler: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+automatic_external_device_drive: enum
+Allowed: default┃none┃buzzer_setting1┃buzzer_setting2┃buzzer_setting3
+Specify the automatic external device drive.
+
+}
+printer_status: {
+asb: {
+ethernet: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+bluetooth: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+usb_a: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+usb_b_c: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+wlan: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+}
+nsb: {
+ethernet: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+usb_b_c: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+wlan: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+}
+}
+printer_button: {
+multi_function_button: enum
+Allowed: default┃none┃feed_button┃one_touch_label
+Specify the multi function button.
+
+feed_button: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+one_touch_label: [{
+number: integer
+Specify the One Touch Label {N}.
+
+logo_keycode: string
+Specify the key code for logo to be printed in One Touch Label run. Choose from default/none/XX(Two-digit string)
+
+cut_type: enum
+Allowed: default┃none┃partial_cut┃full_cut┃tear_bar
+Specify the operation after logo printing.
+
+}]
+power_button: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+}
+printer_sensor: {
+near_end: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+top_search: {
+control: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+sensor: enum
+Allowed: default┃black_mark┃gap
+Specify the sensor used to detect the top of the paper.
+
+power_on: enum
+Allowed: default┃keep┃feed┃feed_cut
+Specify the operation at power-on during paper head detection control.
+
+cover_close: enum
+Allowed: default┃feed┃feed_cut
+Specify the operation when the cover is closed during paper head detection control.
+
+black_mark: {
+mark_length_adjust: enum
+Allowed: default┃0mm┃1mm┃2mm┃3mm┃4mm┃5mm┃6mm┃7mm┃8mm┃9mm┃10mm┃11mm┃12mm┃13mm┃14mm┃15mm
+Specify the black mark length correction amount during paper head detection control by the black mark sensor.
+
+stop_position_adjust: string
+Specify the cutting position correction amount during paper head detection control by the black mark sensor. Choose from default/0mm/-10.0mm ~ -0.5mm(In increments of 0.5 mm)/0.5mm ~ 1023.5mm(In increments of 0.5 mm)
+
+}
+}
+paper_taken: {
+Hold print sensor settings
+
+control: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+timeout: enum
+Allowed: default┃none┃5min┃10min┃30min
+Specify the paper hold time.
+
+alarm: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+status: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+led: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+}
+}
+reduced_printing: {
+horizontal_reduced_printing: enum
+Allowed: default┃disabled┃67%
+Set horizontal reduced printing function.
+
+vertical_reduced_printing: enum
+Allowed: default┃disabled┃50%┃75%
+Set vertical reduced printing function.
+
+barcode_reduced_printing: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+horizontal_paper_saving: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+vertical_paper_saving: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+}
+interface: {
+general: {
+interface_lock_timeout: enum
+Allowed: default┃1┃2┃3┃4┃5┃6┃7┃8┃9┃10
+Set interface change wait time.
+
+communication_detection: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+}
+bluetooth: {
+device_name: string
+Specify the device name. Choose from default/Specified device name
+
+ios_port_name: string
+Specify the port name. Choose from default/Specified port name
+
+new_pairing: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+auto_connection: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+control: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+}
+ble: {
+control: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+}
+network: [{
+target_device: string
+Specify the target device. Choose from eth0/wlan0.
+
+dynamic: {
+dhcp: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+dhcp_timeout: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+}
+static: {
+ip_address: string
+Set IP Address. Choose from default/0.0.0.0 ~ 255.255.255.255
+
+subnet_mask: string
+Set Subnet Mask. Choose from default/0.0.0.0 ~ 255.255.255.255
+
+default_gateway: string
+Set Default Gateway. Choose from default/0.0.0.0 ~ 255.255.255.255
+
+}
+control: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+system_configurations: {
+port9100: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+port9100_multi_session: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+port9100_data_timeout: enum
+Allowed: default┃0┃30┃40┃60┃120┃180┃300
+Specify the timeout time for printing on TCP/IP port 9100 (Unit is seconds).
+
+port9101: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+udp22222: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+lpr: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+telnet: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+port80: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+tcp22222: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+disconnect_message: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+}
+}]
+usb: {
+usb_c_function: enum
+Allowed: default┃power_communication┃power┃communication
+Specifies the USB Type C.
+
+serial_number: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+serial_number_data: string
+Specify the USB serial number. Choose from default/Register an 8-digit or 16-digit USB serial number (0 to 9 and A to Z).
+
+}
+}
+character: {
+character_code: enum
+Allowed: default┃none┃gb2312┃gb18030┃big5┃shift_jis
+Designates the multi-byte charecters.
+
+special_region: enum
+Allowed: default┃standard┃thai
+Designates the special destination characters.
+
+international_character: enum
+Allowed: default┃usa┃france┃germany┃uk┃denmark_1┃sweden┃italy┃spain_1┃japan┃norway┃denmark_2┃spain_2┃latin_america┃korea┃ireland┃legal
+Designats the international characters.
+
+large_font: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+code_page: enum
+Allowed: default┃normal┃katakana┃code_page_437┃code_page_737┃code_page_772┃code_page_774┃code_page_851┃code_page_852┃code_page_855┃code_page_858┃code_page_857┃code_page_860┃code_page_861┃code_page_862┃code_page_863┃code_page_864┃code_page_865┃code_page_866┃code_page_869┃code_page_874┃code_page_928┃code_page_1001┃code_page_1250┃code_page_1251┃code_page_1252┃code_page_2001┃code_page_3001┃code_page_3011┃code_page_3012┃code_page_3002┃code_page_3021┃code_page_3041┃code_page_3840┃code_page_3841┃code_page_3843┃code_page_3844┃code_page_3845┃code_page_3846┃code_page_3847┃code_page_3848┃thai_character_code_42┃thai_character_code_11┃thai_character_code_13┃thai_character_code_18┃utf-8┃user_setting
+Designates the code page.
+
+zero_style: enum
+Allowed: default┃normal┃slashed
+Designates the zero style.
+
+kanji_character_pitch: enum
+Allowed: default┃standard┃wide
+Designates the interval when printing single-byte characters.
+
+Designates the interval when printing Chinese character.
+
+ank_character_pitch: enum
+Allowed: default┃standard┃wide
+Designates the interval when printing single-byte characters.
+
+Designates the interval when printing Chinese character.
+
+}
+printer_server_tls: {
+certificate: enum
+Allowed: default┃self_signed┃ca_signed
+Specify the type of certificate.
+
+import_ca_signed_cert: {
+certificate: {
+path_type: enum
+Allowed: url
+Specify how to obtain the firmware file.
+
+path: string
+Specify the details of the acquisition method specified in path_type.
+
+}
+private_key: {
+path_type: enum
+Allowed: url
+Specify how to obtain the firmware file.
+
+path: string
+Specify the details of the acquisition method specified in path_type.
+
+}
+}
+}
+sound: {
+error_sound_playback_function: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+}
+steadylan: {
+control: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+mode: enum
+Allowed: default┃ios┃android┃windows┃all
+Specify the SteadyLAN mode.
+
+}
+tetherlan: {
+control: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+}
+maintenance: {
+cleaning_notification_led: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+cleaning_notification_print: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+cleaning_notification_status: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+replacement_notification_led: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+replacement_notification_print: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+replacement_notification_status: enum
+Allowed: default┃disabled┃enabled
+Designates the large font.
+
+Specify the DHCP setting.
+
+Specify the RARP setting.Only HIX supported.
+
+Specify the LRP setting. Only HIX supported.
+
+Specify port 9100 setting. Only HIX supported.
+
+Specify multi-session setting for port 9100.
+
+Specify the keep alive setting for TCP. Only HIX supported.
+
+Designates the USB serial number.
+
+Enable/disable the setting change function by USB flash drive.
+
+Enable/Disable cutter drive.
+
+When printing with high duty, the speed limit by divisional printing is selected.
+
+Selects the speed limit for ladder barcode printing or not.
+
+Set the paper sticking prevention function.
+
+180˚ inversion function.
+
+Specify whether near end sensor is enabled or disabled.
+
+When reducing, specify whether to reduce the barcode as well.
+
+Set horizontal paper saving function.
+
+Set vertical paper saving function.
+
+}
+}]
+}
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+200
+Success
+
+SCHEMA
+EXAMPLE
+application/json
+array
+Multiline description
+[{
+device_id: string┃null
+Device ID
+
+id: string┃null
+Setting ID
+
+}]
+get
+/api/v1/star-configurations/{id}
+Star Configuration Format status acquisition
+Star Configuration Format status acquisition
+Acquires the status of Star Configuration Format sent to the printer.
+
+OAuth (SMCS)
+
+REQUEST
+PATH PARAMETERS
+*id
+string
+Setting ID obtained as a result of Star Configuration Format transmission
+
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+Provides the status of Star Configuration Format.
+
+SCHEMA
+EXAMPLE
+application/json
+object
+Multiline description
+{
+request_time: date-time
+Date and time of setting
+
+getting_time: date-time┃null
+Date and time of acquisition
+
+completed_time: date-time┃null
+Date and time of completion
+
+is_sticky: boolean┃null
+Sticky
+
+}
+delete
+/api/v1/star-configurations/{id}
+Star Configuration Format deletion
+Star Configuration Format deletion
+Performs deletion (cancellation) of Star Configuration Format to be sent to the printer.* This is not a function to reset changed settings.
+
+OAuth (SMCS)
+
+REQUEST
+PATH PARAMETERS
+*id
+string
+Setting ID obtained as a result of Star Configuration Format transmission
+
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+Success
+
+Status For StarConfigurations
+Operations on device status for StarConfigurations
+
+get
+/api/v1/devices/star-configurations
+Latest status for StarConfigurations acquisition
+Latest status for StarConfigurations acquisition
+Acquires the latest status for StarConfigurations of a single or multiple devices specified.
+
+OAuth (SMCS)
+
+REQUEST
+QUERY-STRING PARAMETERS
+device_id
+array of string
+add-multiple ↩
+Specifies a single or multiple device ID(s).
+
+password_protected_settings
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the Password Protected Settings setting.
+
+cloudprnt
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the CloudPRNT setting.
+
+dns
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the DNS setting.
+
+wlan
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the WLAN setting.
+
+printer_control
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the Printer Control setting.
+
+printer_status
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the Printer Status setting.
+
+asb
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the ASB setting.
+
+nsb
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the NSB setting.
+
+printer_button
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the Printer Button setting.
+
+one_touch_label
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the One Touch Label setting.
+
+printer_sensor
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the Printer Sensor setting.
+
+top_search
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the Top Search setting.
+
+black_mark
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the Black Mark setting.
+
+paper_taken
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the Hold Print setting.
+
+reduced_printing
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the Reduced Printing setting.
+
+interface
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the Interface setting.
+
+general
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the General setting.
+
+bluetooth
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the Bluetooth setting.
+
+ble
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the Bluetooth Low Energy setting.
+
+network
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the Network setting.
+
+dynamic
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the Dynamic setting.
+
+static
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the Static setting.
+
+system_configurations
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the System Configurations setting.
+
+usb
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the USB setting.
+
+character
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the Character setting.
+
+printer_server_tls
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the Server Tls setting.
+
+steadylan
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the SteadyLAN setting.
+
+tetherlan
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the TetherLAN setting.
+
+maintenance
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the Maintenance setting.
+
+*password
+string
+Specifies a current password.
+
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+Latest status of a device
+
+SCHEMA
+EXAMPLE
+application/json
+Multiline description
+: any
+get
+/api/v1/devices/{id}/star-configurations
+Latest status for StarConfigurations acquisition
+Latest status for StarConfigurations acquisition
+Acquires the latest status for StarConfigurations of a single device specified.
+
+OAuth (SMCS)
+
+REQUEST
+PATH PARAMETERS
+*id
+string
+Specifies a single device ID.
+
+QUERY-STRING PARAMETERS
+password_protected_settings
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the Password Protected Settings setting.
+
+cloudprnt
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the CloudPRNT setting.
+
+dns
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the DNS setting.
+
+wlan
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the WLAN setting.
+
+printer_control
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the Printer Control setting.
+
+printer_status
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the Printer Status setting.
+
+asb
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the ASB setting.
+
+nsb
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the NSB setting.
+
+printer_button
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the Printer Button setting.
+
+one_touch_label
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the One Touch Label setting.
+
+printer_sensor
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the Printer Sensor setting.
+
+top_search
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the Top Search setting.
+
+black_mark
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the Black Mark setting.
+
+paper_taken
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the Hold Print setting.
+
+reduced_printing
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the Reduced Printing setting.
+
+interface
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the Interface setting.
+
+general
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the General setting.
+
+bluetooth
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the Bluetooth setting.
+
+ble
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the Bluetooth Low Energy setting.
+
+network
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the Network setting.
+
+dynamic
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the Dynamic setting.
+
+static
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the Static setting.
+
+system_configurations
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the System Configurations setting.
+
+usb
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the USB setting.
+
+character
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the Character setting.
+
+printer_server_tls
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the Server Tls setting.
+
+steadylan
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the SteadyLAN setting.
+
+tetherlan
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the TetherLAN setting.
+
+maintenance
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the Maintenance setting.
+
+*password
+string
+Specifies a current password.
+
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+Latest status of a device
+
+SCHEMA
+EXAMPLE
+application/json
+Multiline description
+: any
+get
+/api/v1/devices/{id}/star-configurations/password-protected-settings
+Password Protected Settings setting change history acquisition
+Password Protected Settings setting change history acquisition
+Acquires the change history of the Password Protected Settings setting of a specified device.
+
+OAuth (SMCS)
+
+REQUEST
+PATH PARAMETERS
+*id
+string
+Specifies a device ID.
+
+QUERY-STRING PARAMETERS
+from
+date-time
+2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT
+to
+date-time
+2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT
+*password
+string
+Specifies a current password.
+
+nested_members
+boolean
+Allowed: true ┃ false
+Specifies false when not including nested members.
+
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+200
+Password Protected Settings setting change history
+
+SCHEMA
+EXAMPLE
+application/json
+array
+Multiline description
+[{
+cloudprnt: {
+service: string
+Enabled/Disabled of service
+
+server_url: string
+Server URL
+
+polling_time: integer
+Polling time
+
+user_name: string
+Basic Authentication User Name
+
+password: string
+Basic Authentication Password
+
+https_trust_level: string
+CA certificate used for HTTPS server authentication
+
+https_trust_level_path_type: string
+How to obtain a certificate file when "custom" is specified in "https_trust_level"
+
+https_trust_level_path: string
+Details of the retrieval method specified in "https_trust_level_path_type"
+
+ntp_server: string
+NTP server URL
+
+ntp_server_option: string
+NTP server option
+
+cipher_suites_encryption_level: string
+Cipher Level of TLS1.2 Cipher Suites
+
+use_tls_13: string
+Enabled/Disabled of TLS1.3 for HTTPS communication
+
+http_response_timeout: string
+HTTP Response Timeout from CloudPRNT server
+
+}
+interface: {
+network: [{
+Network configuration list
+
+dns: {
+dns1: string
+IP Address of the first DNS server to be used
+
+dns2: string
+IP address of the DNS server to be used after dns1
+
+}
+wlan: {
+network_mode: string
+WLAN network mode
+
+ssid: string
+The ssid to use in the mode specified by network_mode
+
+security_type: string
+The security type to use in the mode specified by network_mode
+
+security_key: string
+The security key to be used in the mode specified by network_mode
+
+auto_reset: string
+Auto Reset Function
+
+}
+}]
+}
+}]
+get
+/api/v1/devices/{id}/star-configurations/cloudprnt
+CloudPRNT setting change history acquisition
+CloudPRNT setting change history acquisition
+Acquires the change history of the CloudPRNT setting of a specified device.
+
+OAuth (SMCS)
+
+REQUEST
+PATH PARAMETERS
+*id
+string
+Specifies a device ID.
+
+QUERY-STRING PARAMETERS
+from
+date-time
+2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT
+to
+date-time
+2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT
+*password
+string
+Specifies a current password.
+
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+200
+CloudPRNT setting change history
+
+SCHEMA
+EXAMPLE
+application/json
+array
+Multiline description
+[{
+service: string
+Enabled/Disabled of service
+
+server_url: string
+Server URL
+
+polling_time: integer
+Polling time
+
+user_name: string
+Basic Authentication User Name
+
+password: string
+Basic Authentication Password
+
+https_trust_level: string
+CA certificate used for HTTPS server authentication
+
+https_trust_level_path_type: string
+How to obtain a certificate file when "custom" is specified in "https_trust_level"
+
+https_trust_level_path: string
+Details of the retrieval method specified in "https_trust_level_path_type"
+
+ntp_server: string
+NTP server URL
+
+ntp_server_option: string
+NTP server option
+
+cipher_suites_encryption_level: string
+Cipher Level of TLS1.2 Cipher Suites
+
+use_tls_13: string
+Enabled/Disabled of TLS1.3 for HTTPS communication
+
+http_response_timeout: string
+HTTP Response Timeout from CloudPRNT server
+
+}]
+get
+/api/v1/devices/{id}/star-configurations/dns
+DNS setting change history acquisition
+DNS setting change history acquisition
+Acquires the change history of the DNS setting of a specified device.
+
+OAuth (SMCS)
+
+REQUEST
+PATH PARAMETERS
+*id
+string
+Specifies a device ID.
+
+QUERY-STRING PARAMETERS
+from
+date-time
+2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT
+to
+date-time
+2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT
+*password
+string
+Specifies a current password.
+
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+200
+DNS setting change history
+
+SCHEMA
+EXAMPLE
+application/json
+array
+Multiline description
+[{
+dns1: string
+IP Address of the first DNS server to be used
+
+dns2: string
+IP address of the DNS server to be used after dns1
+
+}]
+get
+/api/v1/devices/{id}/star-configurations/wlan
+WLAN setting change history acquisition
+WLAN setting change history acquisition
+Acquires the change history of the WLAN setting of a specified device.
+
+OAuth (SMCS)
+
+REQUEST
+PATH PARAMETERS
+*id
+string
+Specifies a device ID.
+
+QUERY-STRING PARAMETERS
+from
+date-time
+2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT
+to
+date-time
+2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT
+*password
+string
+Specifies a current password.
+
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+200
+WLAN setting change history
+
+SCHEMA
+EXAMPLE
+application/json
+array
+Multiline description
+[{
+network_mode: string
+WLAN network mode
+
+ssid: string
+The ssid to use in the mode specified by network_mode
+
+security_type: string
+The security type to use in the mode specified by network_mode
+
+security_key: string
+The security key to be used in the mode specified by network_mode
+
+auto_reset: string
+Auto Reset Function
+
+}]
+get
+/api/v1/devices/{id}/star-configurations/printer-control
+Printer Control setting change history acquisition
+Printer Control setting change history acquisition
+Acquires the change history of the Printer Control setting of a specified device.
+
+OAuth (SMCS)
+
+REQUEST
+PATH PARAMETERS
+*id
+string
+Specifies a device ID.
+
+QUERY-STRING PARAMETERS
+from
+date-time
+2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT
+to
+date-time
+2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+200
+Printer Control setting change history
+
+SCHEMA
+EXAMPLE
+application/json
+array
+Multiline description
+[{
+media_type: string
+Media Type Used
+
+print_width: string
+Print width
+
+reverse_printing: string
+Reverse printing
+
+print_startup_control: string
+Print startup control
+
+print_speed: string
+Print speed
+
+print_density: string
+Print density
+
+line_feed_amount: string
+Line feed amount
+
+processing_after_error_recovery: string
+Processing after error recovery
+
+cutter_operation: string
+Cutter operation
+
+cut_type: string
+Cut type
+
+top_margin: string
+Top margin
+
+spooler: string
+Spooler
+
+}]
+get
+/api/v1/devices/{id}/star-configurations/printer-status
+Printer Status setting change history acquisition
+Printer Status setting change history acquisition
+Acquires the change history of the Printer Status setting of a specified device.
+
+OAuth (SMCS)
+
+REQUEST
+PATH PARAMETERS
+*id
+string
+Specifies a device ID.
+
+QUERY-STRING PARAMETERS
+from
+date-time
+2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT
+to
+date-time
+2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT
+nested_members
+boolean
+Allowed: true ┃ false
+Specifies false when not including nested members.
+
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+200
+Printer Status setting change history
+
+SCHEMA
+EXAMPLE
+application/json
+array
+Multiline description
+[{
+asb: {
+ethernet: string
+Ethernet ASB
+
+bluetooth: string
+Bluetooth ASB
+
+usb_a: string
+USB-A ASB
+
+usb_b_c: string
+USB-B, USB-C ASB
+
+wlan: string
+WLAN ASB
+
+}
+nsb: {
+ethernet: string
+Ethernet NSB
+
+usb_b_c: string
+USB-B, USB-C NSB
+
+wlan: string
+WLAN ASB
+
+}
+}]
+get
+/api/v1/devices/{id}/star-configurations/asb
+ASB setting change history acquisition
+ASB setting change history acquisition
+Acquires the change history of the ASB setting of a specified device.
+
+OAuth (SMCS)
+
+REQUEST
+PATH PARAMETERS
+*id
+string
+Specifies a device ID.
+
+QUERY-STRING PARAMETERS
+from
+date-time
+2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT
+to
+date-time
+2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+200
+ASB setting change history
+
+SCHEMA
+EXAMPLE
+application/json
+array
+Multiline description
+[{
+ethernet: string
+Ethernet ASB
+
+bluetooth: string
+Bluetooth ASB
+
+usb_a: string
+USB-A ASB
+
+usb_b_c: string
+USB-B, USB-C ASB
+
+wlan: string
+WLAN ASB
+
+}]
+get
+/api/v1/devices/{id}/star-configurations/nsb
+NSB setting change history acquisition
+NSB setting change history acquisition
+Acquires the change history of the NSB setting of a specified device.
+
+OAuth (SMCS)
+
+REQUEST
+PATH PARAMETERS
+*id
+string
+Specifies a device ID.
+
+QUERY-STRING PARAMETERS
+from
+date-time
+2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT
+to
+date-time
+2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+200
+NSB setting change history
+
+SCHEMA
+EXAMPLE
+application/json
+array
+Multiline description
+[{
+ethernet: string
+Ethernet NSB
+
+usb_b_c: string
+USB-B, USB-C NSB
+
+wlan: string
+WLAN ASB
+
+}]
+get
+/api/v1/devices/{id}/star-configurations/printer-button
+Printer Button setting change history acquisition
+Printer Button setting change history acquisition
+Acquires the change history of the Printer Button setting of a specified device.
+
+OAuth (SMCS)
+
+REQUEST
+PATH PARAMETERS
+*id
+string
+Specifies a device ID.
+
+QUERY-STRING PARAMETERS
+from
+date-time
+2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT
+to
+date-time
+2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT
+nested_members
+boolean
+Allowed: true ┃ false
+Specifies false when not including nested members.
+
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+200
+Printer Button setting change history
+
+SCHEMA
+EXAMPLE
+application/json
+array
+Multiline description
+[{
+multi_function_button: string
+Function selection for multifunction button
+
+feed_button: string
+Paper feed by feed button
+
+one_touch_label: [{
+One Touch Label configuration list
+
+number: integer
+Specify the One Touch Label {N}.
+
+logo_keycode: string
+Specify the key code for logo to be printed in One Touch Label run.
+
+cut_type: string
+Cut type
+
+}]
+power_button: string
+Power off using the power button
+
+}]
+get
+/api/v1/devices/{id}/star-configurations/one-touch-label
+One Touch Label setting change history acquisition
+One Touch Label setting change history acquisition
+Acquires the change history of the One Touch Label setting of a specified device.
+
+OAuth (SMCS)
+
+REQUEST
+PATH PARAMETERS
+*id
+string
+Specifies a device ID.
+
+QUERY-STRING PARAMETERS
+from
+date-time
+2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT
+to
+date-time
+2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+200
+One Touch Label setting change history
+
+SCHEMA
+EXAMPLE
+application/json
+array
+Multiline description
+[{
+number: integer
+Specify the One Touch Label {N}.
+
+logo_keycode: string
+Specify the key code for logo to be printed in One Touch Label run.
+
+cut_type: string
+Cut type
+
+}]
+get
+/api/v1/devices/{id}/star-configurations/printer-sensor
+Printer Sensor setting change history acquisition
+Printer Sensor setting change history acquisition
+Acquires the change history of the Printer Sensor setting of a specified device.
+
+OAuth (SMCS)
+
+REQUEST
+PATH PARAMETERS
+*id
+string
+Specifies a device ID.
+
+QUERY-STRING PARAMETERS
+from
+date-time
+2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT
+to
+date-time
+2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT
+nested_members
+boolean
+Allowed: true ┃ false
+Specifies false when not including nested members.
+
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+200
+Printer Sensor setting change history
+
+SCHEMA
+EXAMPLE
+application/json
+array
+Multiline description
+[{
+near_end: string
+Paper remaining detection by near-end sensor
+
+top_search: {
+control: string
+Enabled/Disabled of Top Search
+
+sensor: string
+Sensors used for Top Search
+
+power_on: string
+Operation at power-on during Top Search control
+
+cover_close: string
+Operation when cover is closed during Top Search control
+
+black_mark: {
+mark_length_adjust: string
+Black mark length correction amount during paper head detection control by the black mark sensor
+
+stop_position_adjust: string
+Cutting position correction amount during paper head detection control by the black mark sensor
+
+}
+}
+paper_taken: {
+Hold print sensor settings
+
+control: string
+Enabled/Disabled of Hold Print
+
+timeout: string
+Hold Print Timeout
+
+alarm: string
+Enabled/Disabled of Alarm
+
+status: string
+Enabled/Disabled of Status
+
+led: string
+Enabled/Disabled of LED
+
+}
+}]
+get
+/api/v1/devices/{id}/star-configurations/top-search
+Top Search setting change history acquisition
+Top Search setting change history acquisition
+Acquires the change history of the Top Search setting of a specified device.
+
+OAuth (SMCS)
+
+REQUEST
+PATH PARAMETERS
+*id
+string
+Specifies a device ID.
+
+QUERY-STRING PARAMETERS
+from
+date-time
+2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT
+to
+date-time
+2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT
+nested_members
+boolean
+Allowed: true ┃ false
+Specifies false when not including nested members.
+
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+200
+Top Search setting change history
+
+SCHEMA
+EXAMPLE
+application/json
+array
+Multiline description
+[{
+control: string
+Enabled/Disabled of Top Search
+
+sensor: string
+Sensors used for Top Search
+
+power_on: string
+Operation at power-on during Top Search control
+
+cover_close: string
+Operation when cover is closed during Top Search control
+
+black_mark: {
+mark_length_adjust: string
+Black mark length correction amount during paper head detection control by the black mark sensor
+
+stop_position_adjust: string
+Cutting position correction amount during paper head detection control by the black mark sensor
+
+}
+}]
+get
+/api/v1/devices/{id}/star-configurations/black-mark
+Black Mark setting change history acquisition
+Black Mark setting change history acquisition
+Acquires the change history of the Black Mark setting of a specified device.
+
+OAuth (SMCS)
+
+REQUEST
+PATH PARAMETERS
+*id
+string
+Specifies a device ID.
+
+QUERY-STRING PARAMETERS
+from
+date-time
+2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT
+to
+date-time
+2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+200
+Black Mark setting change history
+
+SCHEMA
+EXAMPLE
+application/json
+array
+Multiline description
+[{
+mark_length_adjust: string
+Black mark length correction amount during paper head detection control by the black mark sensor
+
+stop_position_adjust: string
+Cutting position correction amount during paper head detection control by the black mark sensor
+
+}]
+get
+/api/v1/devices/{id}/star-configurations/paper-taken
+Hold Print setting change history acquisition
+Hold Print setting change history acquisition
+Acquires the change history of the Hold Print setting of a specified device.
+
+OAuth (SMCS)
+
+REQUEST
+PATH PARAMETERS
+*id
+string
+Specifies a device ID.
+
+QUERY-STRING PARAMETERS
+from
+date-time
+2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT
+to
+date-time
+2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+200
+Hold Print setting change history
+
+SCHEMA
+EXAMPLE
+application/json
+array
+Multiline description
+[{
+control: string
+Enabled/Disabled of Hold Print
+
+timeout: string
+Hold Print Timeout
+
+alarm: string
+Enabled/Disabled of Alarm
+
+status: string
+Enabled/Disabled of Status
+
+led: string
+Enabled/Disabled of LED
+
+}]
+get
+/api/v1/devices/{id}/star-configurations/reduced-printing
+Reduced Printing setting change history acquisition
+Reduced Printing setting change history acquisition
+Acquires the change history of the Reduced Printing setting of a specified device.
+
+OAuth (SMCS)
+
+REQUEST
+PATH PARAMETERS
+*id
+string
+Specifies a device ID.
+
+QUERY-STRING PARAMETERS
+from
+date-time
+2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT
+to
+date-time
+2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+200
+Reduced Printing setting change history
+
+SCHEMA
+EXAMPLE
+application/json
+array
+Multiline description
+[{
+horizontal_reduced_printing: string
+Horizontal Reduced Printing
+
+vertical_reduced_printing: string
+Vertical Reduced Printing
+
+barcode_reduced_printing: string
+Barcode Reduced Printing
+
+horizontal_paper_saving: string
+Horizontal Paper Saving
+
+vertical_paper_saving: string
+Vertical Paper Saving
+
+}]
+get
+/api/v1/devices/{id}/star-configurations/interface
+Interface setting change history acquisition
+Interface setting change history acquisition
+Acquires the change history of the Interface setting of a specified device.
+
+OAuth (SMCS)
+
+REQUEST
+PATH PARAMETERS
+*id
+string
+Specifies a device ID.
+
+QUERY-STRING PARAMETERS
+from
+date-time
+2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT
+to
+date-time
+2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT
+nested_members
+boolean
+Allowed: true ┃ false
+Specifies false when not including nested members.
+
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+200
+Interface setting change history
+
+SCHEMA
+EXAMPLE
+application/json
+array
+Multiline description
+[{
+general: {
+interface_lock_timeout: string
+I/F switching wait time (Unit is seconds)
+
+communication_detection: string
+Communication connection status detection
+
+}
+bluetooth: {
+device_name: string
+Device name
+
+ios_port_name: string
+iOS port name
+
+new_pairing: string
+New pairing
+
+auto_connection: string
+Auto-Connect feature in iOS
+
+control: string
+Bluetooth control
+
+}
+ble: {
+control: string
+Bluetooth Low Energy control
+
+}
+network: [{
+Network configuration list
+
+target_device: string
+Target network
+
+dynamic: {
+dhcp: string
+Automatic acquisition of IP address (DHCP)
+
+}
+static: {
+ip_address: string
+Set IP Address.
+
+subnet_mask: string
+Set Subnet Mask.
+
+default_gateway: string
+Set Default Gateway.
+
+}
+control: string
+Network control
+
+system_configurations: {
+port9100: string
+Print function on TCP/IP port 9100
+
+port9100_multi_session: string
+Multi-session in printing on TCP/IP port 9100
+
+port9100_data_timeout: string
+Timeout time for printing on TCP/IP port 9100 (Unit is seconds)
+
+port9101: string
+TCP/IP port 9101
+
+udp22222: string
+UDP/IP Port 22222
+
+lpr: string
+LPR function
+
+telnet: string
+Telnet setting function
+
+port80: string
+HTTP server function using TCP port 80
+
+tcp22222: string
+Authenticated reset function using TCP port 22222
+
+disconnect_message: string
+Link failure warning printing function
+
+}
+}]
+usb: {
+usb_c_function: string
+USB-C function
+
+serial_number: string
+USB Serial Number function
+
+serial_number_data: string
+USB Serial Number
+
+}
+}]
+get
+/api/v1/devices/{id}/star-configurations/general
+General setting change history acquisition
+General setting change history acquisition
+Acquires the change history of the General setting of a specified device.
+
+OAuth (SMCS)
+
+REQUEST
+PATH PARAMETERS
+*id
+string
+Specifies a device ID.
+
+QUERY-STRING PARAMETERS
+from
+date-time
+2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT
+to
+date-time
+2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+200
+General setting change history
+
+SCHEMA
+EXAMPLE
+application/json
+array
+Multiline description
+[{
+interface_lock_timeout: string
+I/F switching wait time (Unit is seconds)
+
+communication_detection: string
+Communication connection status detection
+
+}]
+get
+/api/v1/devices/{id}/star-configurations/bluetooth
+Bluetooth setting change history acquisition
+Bluetooth setting change history acquisition
+Acquires the change history of the Bluetooth setting of a specified device.
+
+OAuth (SMCS)
+
+REQUEST
+PATH PARAMETERS
+*id
+string
+Specifies a device ID.
+
+QUERY-STRING PARAMETERS
+from
+date-time
+2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT
+to
+date-time
+2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+200
+Bluetooth setting change history
+
+SCHEMA
+EXAMPLE
+application/json
+array
+Multiline description
+[{
+device_name: string
+Device name
+
+ios_port_name: string
+iOS port name
+
+new_pairing: string
+New pairing
+
+auto_connection: string
+Auto-Connect feature in iOS
+
+control: string
+Bluetooth control
+
+}]
+get
+/api/v1/devices/{id}/star-configurations/ble
+Bluetooth Low Energy setting change history acquisition
+Bluetooth Low Energy setting change history acquisition
+Acquires the change history of the Bluetooth Low Energy setting of a specified device.
+
+OAuth (SMCS)
+
+REQUEST
+PATH PARAMETERS
+*id
+string
+Specifies a device ID.
+
+QUERY-STRING PARAMETERS
+from
+date-time
+2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT
+to
+date-time
+2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+200
+Bluetooth Low Energy setting change history
+
+SCHEMA
+EXAMPLE
+application/json
+array
+Multiline description
+[{
+control: string
+Bluetooth Low Energy control
+
+}]
+get
+/api/v1/devices/{id}/star-configurations/network
+Network setting change history acquisition
+Network setting change history acquisition
+Acquires the change history of the Network setting of a specified device.
+
+OAuth (SMCS)
+
+REQUEST
+PATH PARAMETERS
+*id
+string
+Specifies a device ID.
+
+QUERY-STRING PARAMETERS
+from
+date-time
+2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT
+to
+date-time
+2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+200
+Network setting change history
+
+SCHEMA
+EXAMPLE
+application/json
+array
+Multiline description
+[{
+target_device: string
+Target network
+
+dynamic: {
+dhcp: string
+Automatic acquisition of IP address (DHCP)
+
+}
+static: {
+ip_address: string
+Set IP Address.
+
+subnet_mask: string
+Set Subnet Mask.
+
+default_gateway: string
+Set Default Gateway.
+
+}
+control: string
+Network control
+
+system_configurations: {
+port9100: string
+Print function on TCP/IP port 9100
+
+port9100_multi_session: string
+Multi-session in printing on TCP/IP port 9100
+
+port9100_data_timeout: string
+Timeout time for printing on TCP/IP port 9100 (Unit is seconds)
+
+port9101: string
+TCP/IP port 9101
+
+udp22222: string
+UDP/IP Port 22222
+
+lpr: string
+LPR function
+
+telnet: string
+Telnet setting function
+
+port80: string
+HTTP server function using TCP port 80
+
+tcp22222: string
+Authenticated reset function using TCP port 22222
+
+disconnect_message: string
+Link failure warning printing function
+
+}
+}]
+get
+/api/v1/devices/{id}/star-configurations/dynamic
+Dynamic setting change history acquisition
+Dynamic setting change history acquisition
+Acquires the change history of the Dynamic setting of a specified device.
+
+OAuth (SMCS)
+
+REQUEST
+PATH PARAMETERS
+*id
+string
+Specifies a device ID.
+
+QUERY-STRING PARAMETERS
+from
+date-time
+2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT
+to
+date-time
+2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+200
+Dynamic setting change history
+
+SCHEMA
+EXAMPLE
+application/json
+array
+Multiline description
+[{
+dhcp: string
+Automatic acquisition of IP address (DHCP)
+
+}]
+get
+/api/v1/devices/{id}/star-configurations/static
+Static setting change history acquisition
+Static setting change history acquisition
+Acquires the change history of the Static setting of a specified device.
+
+OAuth (SMCS)
+
+REQUEST
+PATH PARAMETERS
+*id
+string
+Specifies a device ID.
+
+QUERY-STRING PARAMETERS
+from
+date-time
+2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT
+to
+date-time
+2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+200
+Static setting change history
+
+SCHEMA
+EXAMPLE
+application/json
+array
+Multiline description
+[{
+ip_address: string
+Set IP Address.
+
+subnet_mask: string
+Set Subnet Mask.
+
+default_gateway: string
+Set Default Gateway.
+
+}]
+get
+/api/v1/devices/{id}/star-configurations/system-configurations
+System Configurations setting change history acquisition
+System Configurations setting change history acquisition
+Acquires the change history of the System Configurations setting of a specified device.
+
+OAuth (SMCS)
+
+REQUEST
+PATH PARAMETERS
+*id
+string
+Specifies a device ID.
+
+QUERY-STRING PARAMETERS
+from
+date-time
+2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT
+to
+date-time
+2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+200
+System Configurations setting change history
+
+SCHEMA
+EXAMPLE
+application/json
+array
+Multiline description
+[{
+port9100: string
+Print function on TCP/IP port 9100
+
+port9100_multi_session: string
+Multi-session in printing on TCP/IP port 9100
+
+port9100_data_timeout: string
+Timeout time for printing on TCP/IP port 9100 (Unit is seconds)
+
+port9101: string
+TCP/IP port 9101
+
+udp22222: string
+UDP/IP Port 22222
+
+lpr: string
+LPR function
+
+telnet: string
+Telnet setting function
+
+port80: string
+HTTP server function using TCP port 80
+
+tcp22222: string
+Authenticated reset function using TCP port 22222
+
+disconnect_message: string
+Link failure warning printing function
+
+}]
+get
+/api/v1/devices/{id}/star-configurations/usb
+USB setting change history acquisition
+USB setting change history acquisition
+Acquires the change history of the USB setting of a specified device.
+
+OAuth (SMCS)
+
+REQUEST
+PATH PARAMETERS
+*id
+string
+Specifies a device ID.
+
+QUERY-STRING PARAMETERS
+from
+date-time
+2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT
+to
+date-time
+2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+200
+USB setting change history
+
+SCHEMA
+EXAMPLE
+application/json
+array
+Multiline description
+[{
+usb_c_function: string
+USB-C function
+
+serial_number: string
+USB Serial Number function
+
+serial_number_data: string
+USB Serial Number
+
+}]
+get
+/api/v1/devices/{id}/star-configurations/character
+Character setting change history acquisition
+Character setting change history acquisition
+Acquires the change history of the Character setting of a specified device.
+
+OAuth (SMCS)
+
+REQUEST
+PATH PARAMETERS
+*id
+string
+Specifies a device ID.
+
+QUERY-STRING PARAMETERS
+from
+date-time
+2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT
+to
+date-time
+2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+200
+Character setting change history
+
+SCHEMA
+EXAMPLE
+application/json
+array
+Multiline description
+[{
+character_code: string
+Character code
+
+special_region: string
+Special region
+
+international_character: string
+International character
+
+large_font: string
+Large font usage
+
+code_page: string
+Code page
+
+zero_style: string
+Zero style
+
+kanji_character_pitch: string
+Kanji character pitch
+
+ank_character_pitch: string
+Ank character pitch
+
+}]
+get
+/api/v1/devices/{id}/star-configurations/printer-server-tls
+Server TLS setting change history acquisition
+Server TLS setting change history acquisition
+Acquires the change history of the Server TLS setting of a specified device.
+
+OAuth (SMCS)
+
+REQUEST
+PATH PARAMETERS
+*id
+string
+Specifies a device ID.
+
+QUERY-STRING PARAMETERS
+from
+date-time
+2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT
+to
+date-time
+2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+200
+Server TLS setting change history
+
+SCHEMA
+EXAMPLE
+application/json
+array
+Multiline description
+[{
+certificate: string
+Certificate Type
+
+}]
+get
+/api/v1/devices/{id}/star-configurations/steadylan
+SteadyLAN setting change history acquisition
+SteadyLAN setting change history acquisition
+Acquires the change history of the SteadyLAN setting of a specified device.
+
+OAuth (SMCS)
+
+REQUEST
+PATH PARAMETERS
+*id
+string
+Specifies a device ID.
+
+QUERY-STRING PARAMETERS
+from
+date-time
+2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT
+to
+date-time
+2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+200
+SteadyLAN setting change history
+
+SCHEMA
+EXAMPLE
+application/json
+array
+Multiline description
+[{
+control: string
+Enabled/Disabled of SteadyLan function
+
+mode: string
+ios/Android/Windows/All of SteadyLan mode
+
+}]
+get
+/api/v1/devices/{id}/star-configurations/tetherlan
+TetherLAN setting change history acquisition
+TetherLAN setting change history acquisition
+Acquires the change history of the TetherLAN setting of a specified device.
+
+OAuth (SMCS)
+
+REQUEST
+PATH PARAMETERS
+*id
+string
+Specifies a device ID.
+
+QUERY-STRING PARAMETERS
+from
+date-time
+2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT
+to
+date-time
+2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+200
+TetherLAN setting change history
+
+SCHEMA
+EXAMPLE
+application/json
+array
+Multiline description
+[{
+control: string
+Enabled/Disabled of TetherLan function
+
+}]
+get
+/api/v1/devices/{id}/star-configurations/maintenance
+Maintenance setting change history acquisition
+Maintenance setting change history acquisition
+Acquires the change history of the Maintenance setting of a specified device.
+
+OAuth (SMCS)
+
+REQUEST
+PATH PARAMETERS
+*id
+string
+Specifies a device ID.
+
+QUERY-STRING PARAMETERS
+from
+date-time
+2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT
+to
+date-time
+2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+200
+Maintenance setting change history
+
+SCHEMA
+EXAMPLE
+application/json
+array
+Multiline description
+[{
+cleaning_notification_led: string
+Enabled/Disabled of LED notification function for parts cleaning
+
+cleaning_notification_print: string
+Enabled/Disabled of Print notification function for parts cleaning
+
+cleaning_notification_status: string
+Enabled/Disabled of Status notification function for parts cleaning
+
+replacement_notification_led: string
+Enabled/Disabled of LED notification function for parts replacement
+
+replacement_notification_print: string
+Enabled/Disabled of Print notification function for parts replacement
+
+replacement_notification_status: string
+Enabled/Disabled of Status notification function for parts replacement
+
+}]
+Status
+Operations on device status
+
+get
+/api/v1/devices/status
+Latest status acquisition
+Latest status acquisition
+Acquires the latest status of a single or multiple devices specified.
+
+OAuth (SMCS)
+
+REQUEST
+QUERY-STRING PARAMETERS
+device_id
+array of string
+add-multiple ↩
+Specifies a single or multiple device ID(s).
+
+asb
+boolean
+Allowed: true ┃ false
+Specifies true when including the ASB value.
+
+logo
+boolean
+Allowed: true ┃ false
+Specifies true when including the logo value.
+
+melody_speaker
+boolean
+Allowed: true ┃ false
+Specifies true when including the melody speaker value.
+
+sbcs_font_version
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the font version of a single-byte character set.
+
+mbcs_font_version
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the font version of a multi-byte character set.
+
+msw_factory
+boolean
+Allowed: true ┃ false
+Specifies true when including the factory default value of the memory switch.
+
+msw
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the memory switch.
+
+bluetooth
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the Bluetooth setting.
+
+network
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the network setting.
+
+printer_server_tls
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the TLS setting.
+
+promoprnt
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the PromoPRNT setting.
+
+cloudprnt
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the CloudPRNT setting.
+
+usb_peripheral
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the USB peripheral connection status.
+
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+Latest status of a device
+
+SCHEMA
+EXAMPLE
+application/json
+Multiline description
+: any
+get
+/api/v1/devices/{id}/status
+Latest status acquisition
+Latest status acquisition
+Acquires the latest status of a single device specified.
+
+OAuth (SMCS)
+
+REQUEST
+PATH PARAMETERS
+*id
+string
+Specifies a single device ID.
+
+QUERY-STRING PARAMETERS
+asb
+boolean
+Allowed: true ┃ false
+Specifies true when including the ASB value.
+
+logo
+boolean
+Allowed: true ┃ false
+Specifies true when including the logo value.
+
+melody_speaker
+boolean
+Allowed: true ┃ false
+Specifies true when including the melody speaker value.
+
+sbcs_font_version
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the font version of a single-byte character set.
+
+mbcs_font_version
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the font version of a multi-byte character set.
+
+msw_factory
+boolean
+Allowed: true ┃ false
+Specifies true when including the factory default value of the memory switch.
+
+msw
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the memory switch.
+
+bluetooth
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the Bluetooth setting.
+
+network
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the network setting.
+
+printer_server_tls
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the TLS setting.
+
+promoprnt
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the PromoPRNT setting.
+
+cloudprnt
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the CloudPRNT setting.
+
+usb_peripheral
+boolean
+Allowed: true ┃ false
+Specifies true when including the value of the USB peripheral connection status.
+
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+Latest status of a device
+
+SCHEMA
+EXAMPLE
+application/json
+Multiline description
+: any
+get
+/api/v1/devices/{id}/status/asb
+ASB change history acquisition
+ASB change history acquisition
+Acquires the change history of ASB of a specified device.
+
+OAuth (SMCS)
+
+REQUEST
+PATH PARAMETERS
+*id
+string
+Specifies a device ID.
+
+QUERY-STRING PARAMETERS
+from
+date-time
+2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT
+to
+date-time
+2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+200
+ASB change history
+
+SCHEMA
+EXAMPLE
+application/json
+array
+Multiline description
+[{
+asb_version_number: string┃null
+(ASB) Version number
+
+auto_cutter_error: boolean
+Auto-cutter error
+
+cover_status: boolean
+Cover status
+
+eeprom_access_error: boolean
+EEPROM access error
+
+etb_comand: boolean
+ETB command
+
+etb_counter: string┃null
+ETB counter
+
+flash_access_error: boolean
+FLASH access error
+
+head_thermistor_error: boolean
+Head thermistor error
+
+black_mark_error: boolean
+Black Mark error
+
+paper_jam_error: boolean
+Paper Jam error
+
+high_temp_stopping: boolean
+Suspension due to high temperature of the print head
+
+if_communication: string┃null
+During communication I/
+
+on_off_status: boolean
+ON-LINE/OFF-LINE state
+
+paper_end: boolean
+Paper end
+
+paper_near_end: boolean
+Paper near end (inside)
+
+hold_print_status: boolean
+Hold Print status
+
+printer_status_bytes: string┃null
+Printer status number of bytes
+
+sensor_adjustment_error: boolean
+Sensor adjustment error
+
+sram_access_error: boolean
+SRAM access error
+
+substrate_on_stopping: boolean
+Printing suspension due to the board element being turned on
+
+supply_voltge_error: boolean
+Power voltage error
+
+roll_position_error: boolean
+Roll Position error
+
+unrecoverable_error: boolean
+Unrecoverable error
+
+cash_drawer_status: boolean
+Cash drawer 1-1 state
+
+cash_drawer_status11: integer
+Cash drawer 1-1 state
+
+cash_drawer_status12: integer
+Cash drawer 1-2 state
+
+cash_drawer_status21: integer
+Cash drawer 2-1 state
+
+cash_drawer_status22: integer
+Cash drawer 2-2 state
+
+parts_replacement_notification: boolean
+Parts Replacement Notification
+
+cleaning_notification: boolean
+Cleaning Notification
+
+detected_paper_width: string┃null
+Paper Width
+
+updated_at: date-time
+Date and time of update
+
+}]
+get
+/api/v1/devices/{id}/status/melody-speaker
+Melody speaker connection change history acquisition
+Melody speaker connection change history acquisition
+Acquires the change history of melody speaker connection of a specified device.
+
+OAuth (SMCS)
+
+REQUEST
+PATH PARAMETERS
+*id
+string
+Specifies a device ID.
+
+QUERY-STRING PARAMETERS
+from
+date-time
+2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT
+to
+date-time
+2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+200
+Melody speaker connection change history
+
+SCHEMA
+EXAMPLE
+application/json
+array
+Multiline description
+[{
+model: string┃null
+Product model
+
+version: string┃null
+Version
+
+updated_at: date-time
+Date and time of update
+
+}]
+get
+/api/v1/devices/{id}/status/bluetooth
+Bluetooth setting change history acquisition
+Bluetooth setting change history acquisition
+Acquires the change history of the Bluetooth setting of a specified device.
+
+OAuth (SMCS)
+
+REQUEST
+PATH PARAMETERS
+*id
+string
+Specifies a device ID.
+
+QUERY-STRING PARAMETERS
+from
+date-time
+2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT
+to
+date-time
+2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+200
+Bluetooth setting change history
+
+SCHEMA
+EXAMPLE
+application/json
+array
+Multiline description
+[{
+address: string┃null
+device_name: string┃null
+Device name
+
+ios_port_name: string┃null
+iOS port name
+
+is_auto_connection: boolean
+Auto Connection ON/OFF
+
+is_search_permitted_setting: boolean
+Search permission
+
+updated_at: date-time
+Date and time of update
+
+}]
+get
+/api/v1/devices/{id}/status/cloudprnt
+CloudPRNT setting change history acquisition
+CloudPRNT setting change history acquisition
+Acquires the change history of the CloudPRNT setting of a specified device.
+
+OAuth (SMCS)
+
+REQUEST
+PATH PARAMETERS
+*id
+string
+Specifies a device ID.
+
+QUERY-STRING PARAMETERS
+from
+date-time
+2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT
+to
+date-time
+2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+200
+CloudPRNT setting change history
+
+SCHEMA
+EXAMPLE
+application/json
+array
+Multiline description
+[{
+cipher_suites_encryption_level: string┃null
+Encryption level of cipher suites
+
+https_trust_level: string┃null
+Reliability level of HTTPS
+
+is_service: boolean
+ON/OFF of service
+
+ntp_server: string┃null
+NTP server URL
+
+ntp_server_option: string┃null
+NTP server option
+
+polling_time: integer
+Polling time
+
+server_url: string┃null
+Server URL
+
+unique_id: string┃null
+Unique ID
+
+ssl_protocols: [string]
+SSL protocol
+
+http_response_timeout: string┃null
+HTTP Response Timeout
+
+updated_at: date-time
+Date and time of update
+
+}]
+get
+/api/v1/devices/{id}/status/logo
+Logo setting change history acquisition
+Logo setting change history acquisition
+Acquires the change history of the logo setting of a specified device.
+
+OAuth (SMCS)
+
+REQUEST
+PATH PARAMETERS
+*id
+string
+Specifies a device ID.
+
+QUERY-STRING PARAMETERS
+from
+date-time
+2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT
+to
+date-time
+2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+200
+Logo setting change history
+
+SCHEMA
+EXAMPLE
+application/json
+array
+Multiline description
+[{
+updated_at: date-time
+Date and time of update
+
+items: [{
+List
+
+key_code: string┃null
+Key code
+
+}]
+}]
+get
+/api/v1/devices/{id}/status/sbcs-font-version
+Single-byte character set font version change history acquisition
+Single-byte character set font version change history acquisition
+Acquires the change history of the font version of the single-byte character set of a specified device.
+
+OAuth (SMCS)
+
+REQUEST
+PATH PARAMETERS
+*id
+string
+Specifies a device ID.
+
+QUERY-STRING PARAMETERS
+from
+date-time
+2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT
+to
+date-time
+2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+200
+Single-byte character set font version change history
+
+SCHEMA
+EXAMPLE
+application/json
+array
+Multiline description
+[{
+updated_at: date-time
+Date and time of update
+
+items: [{
+List
+
+key: string┃null
+Key
+
+version: string┃null
+Version
+
+}]
+}]
+get
+/api/v1/devices/{id}/status/mbcs-font-version
+Multi-byte character set font version change history acquisition
+Multi-byte character set font version change history acquisition
+Acquires the change history of the font version of the multi-byte character set of a specified device.
+
+OAuth (SMCS)
+
+REQUEST
+PATH PARAMETERS
+*id
+string
+Specifies a device ID.
+
+QUERY-STRING PARAMETERS
+from
+date-time
+2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT
+to
+date-time
+2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+200
+Multi-byte character set font version change history
+
+SCHEMA
+EXAMPLE
+application/json
+array
+Multiline description
+[{
+updated_at: date-time
+Date and time of update
+
+items: [{
+List
+
+key: string┃null
+Key
+
+version: string┃null
+Version
+
+}]
+}]
+get
+/api/v1/devices/{id}/status/msw
+Memory switch change history acquisition
+Memory switch change history acquisition
+Acquires the change history of the memory switch of a specified device.
+
+OAuth (SMCS)
+
+REQUEST
+PATH PARAMETERS
+*id
+string
+Specifies a device ID.
+
+QUERY-STRING PARAMETERS
+from
+date-time
+2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT
+to
+date-time
+2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+200
+Memory switch change history
+
+get
+/api/v1/devices/{id}/status/network
+Network setting change history acquisition
+Network setting change history acquisition
+Acquires the change history of the network setting of a specified device.
+
+OAuth (SMCS)
+
+REQUEST
+PATH PARAMETERS
+*id
+string
+Specifies a device ID.
+
+QUERY-STRING PARAMETERS
+from
+date-time
+2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT
+to
+date-time
+2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+200
+Network setting change history
+
+SCHEMA
+EXAMPLE
+application/json
+array
+Multiline description
+[{
+ios_mac_address: string┃null
+iOS MAC address
+
+tablet_mac_address: string┃null
+Android MAC address
+
+mac_address: string┃null
+MAC address
+
+clone_mac_address: string┃null
+Clone MAC address
+
+steadylan: string┃null
+SteadyLAN setting
+
+tetherlan: string┃null
+TetherLAN setting
+
+updated_at: date-time
+Date and time of update
+
+}]
+get
+/api/v1/devices/{id}/status/printer-server-tls
+TLS setting change history acquisition
+TLS setting change history acquisition
+Acquires the change history of the TLS setting of a specified device.
+
+OAuth (SMCS)
+
+REQUEST
+PATH PARAMETERS
+*id
+string
+Specifies a device ID.
+
+QUERY-STRING PARAMETERS
+from
+date-time
+2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT
+to
+date-time
+2026-12-05T04:03:05+00:00
+Specifies the end date and time of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+200
+TLS setting change history
+
+get
+/api/v1/devices/{id}/status/usb-peripheral
+USB peripheral connection status change history acquisition
+USB peripheral connection status change history acquisition
+Acquires the change history of connection status of USB peripherals of a specified device.
+
+OAuth (SMCS)
+
+REQUEST
+PATH PARAMETERS
+*id
+string
+Specifies a device ID.
+
+QUERY-STRING PARAMETERS
+from
+date-time
+2026-09-05T04:03:05+00:00
+Specifies the start date and time of the applicable period. If it is not specified, the end date and time or the date and time that is 24 hours before the current date and time of the server is specified.
+
+Example: 2026-09-05T04:03:05+00:00 ┃ Sat, 05 Sep 2026 04:03:05 +00 ┃ 2026-09-05T04:03:05Z ┃ Sat, 05 Sep 2026 04:03:05 GMT
+to
+date-time
+2026-12-05T04:03:05+00:00
+Specifies the date and time of end of the applicable period. If it is not specified, the date and time that is 24 hours after the start date and time is specified.
+
+Example: 2026-12-05T04:03:05+00:00 ┃ Sat, 05 Dec 2026 04:03:05 +00 ┃ 2026-12-05T04:03:05Z ┃ Sat, 05 Dec 2026 04:03:05 GMT
+API Server
+https://device-manager.smcs.io/printer
+Authentication
+Required (None Applied)
+RESPONSE
+200
+USB peripheral connection status change history
+
+SCHEMA
+EXAMPLE
+application/json
+array
+Multiline description
+[{
+pid: string┃null
+PID
+
+vid: string┃null
+VID
+
+_class: string┃null
+Class
+
+subclass: string┃null
+Subclass
+
+category: string┃null
+Category
+
+status: boolean
+Status
+
+}]

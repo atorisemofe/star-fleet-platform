@@ -1,0 +1,2423 @@
+{
+  "source": "User-provided expanded rendered Printer Manager API v2.1 text",
+  "source_file": "SOURCE_RENDERED_REFERENCE.txt",
+  "source_sha256": "3bcc1fd62cb25577c0e0d826660f368c71809761cd43943bc1bb7e43e184009c",
+  "reference_url": "https://device-manager.smcs.site/api/",
+  "base_url": "https://device-manager.smcs.io/printer",
+  "completeness": "All operations and visible schema field declarations in supplied text; not official OpenAPI, not live-verified; unknown schemas, limits, requiredness and model support are not inferred. Descriptions may be erroneous in source.",
+  "authentication": {
+    "flow": "OAuth (SMCS), authorization code",
+    "authorization_url": "https://account.starmicronicscloud.com/signin/oauth2/v2.0/authorize",
+    "token_url": "https://account.starmicronicscloud.com/signin/oauth2/v2.0/token",
+    "refresh_url": "https://account.starmicronicscloud.com/signin/oauth2/v2.0/token",
+    "scopes": [
+      {
+        "uri": "https://starmicronicscloud.com/printer-manager/devices",
+        "saas_scope": "candidate"
+      },
+      {
+        "uri": "https://starmicronicscloud.com/printer-manager/configurations",
+        "saas_scope": "candidate"
+      },
+      {
+        "uri": "https://starmicronicscloud.com/printer-manager/receipts",
+        "saas_scope": "excluded"
+      }
+    ],
+    "pkce": "UI displays PKCE option; exact requirements not established"
+  },
+  "schema": {
+    "kind": "object",
+    "fields": [
+      {
+        "path": "title",
+        "name": "title",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 288,
+        "allowed_values": [
+          "star_configuration"
+        ],
+        "description": "Describe the fixed string of \"star_configuration\" which is the title of this file.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "version",
+        "name": "version",
+        "type": "string",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 292,
+        "description": "Star Configuration File Format Version.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "notification",
+        "name": "notification",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 295,
+        "allowed_values": [
+          "none",
+          "all"
+        ],
+        "description": "Sets whether to skip JSON Key and Value, and whether to print notification of error target expressions.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "print_when_completed_type",
+        "name": "print_when_completed_type",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 299,
+        "allowed_values": [
+          "none",
+          "ascii"
+        ],
+        "description": "Specifies how to print a notification before executing a firmware update.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "print_when_completed",
+        "name": "print_when_completed",
+        "type": "string",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 303,
+        "description": "Content of notification print when firmware update or setting change is completed.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "firmwares",
+        "name": "firmwares",
+        "type": "array<object>",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 306,
+        "description": "",
+        "description_quality_warning": false
+      },
+      {
+        "path": "firmwares[].action",
+        "name": "action",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 307,
+        "allowed_values": [
+          "upgrade",
+          "force"
+        ],
+        "description": "Specifies the firmware update operation.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "firmwares[].device_name",
+        "name": "device_name",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 311,
+        "allowed_values": [
+          "TSP100IV",
+          "mC-Print2",
+          "mC-Print3",
+          "mC-Print3(2ndGen)",
+          "mC-Label2",
+          "mC-Label3"
+        ],
+        "description": "Specify the name of the target model for firmware update.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "firmwares[].path_type",
+        "name": "path_type",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 315,
+        "allowed_values": [
+          "url",
+          "cloud"
+        ],
+        "description": "Specify how to obtain the firmware file.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "firmwares[].path",
+        "name": "path",
+        "type": "string",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 319,
+        "description": "Details of the acquisition method specified by \"path_type\" are specified.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "firmwares[].file_type",
+        "name": "file_type",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 322,
+        "allowed_values": [
+          "firmware",
+          "font"
+        ],
+        "description": "Specifies the type of file specified by \"path\".",
+        "description_quality_warning": false
+      },
+      {
+        "path": "firmwares[].print_type",
+        "name": "print_type",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 326,
+        "allowed_values": [
+          "none",
+          "ascii"
+        ],
+        "description": "Specifies how to print a notification before executing a firmware update.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "firmwares[].print_before_writing",
+        "name": "print_before_writing",
+        "type": "string",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 330,
+        "description": "Content of notification print before Firmware update.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "firmwares[].selftest_after_writing",
+        "name": "selftest_after_writing",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 333,
+        "allowed_values": [
+          "none",
+          "all",
+          "msw",
+          "bluetooth",
+          "network",
+          "printer",
+          "printer_diff",
+          "version"
+        ],
+        "description": "Specifies self-printing content after completion of firmware update.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations",
+        "name": "configurations",
+        "type": "array<object>",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 338,
+        "description": "",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].device_name",
+        "name": "device_name",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 339,
+        "allowed_values": [
+          "all",
+          "TSP100IV",
+          "mC-Print2",
+          "mC-Print3",
+          "mC-Print3(2ndGen)",
+          "mC-Label2",
+          "mC-Label3"
+        ],
+        "description": "Specify the name of the target model for configuration change.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].print_type",
+        "name": "print_type",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 343,
+        "allowed_values": [
+          "none",
+          "ascii"
+        ],
+        "description": "Specifies how to print a notification before executing a firmware update.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].print_before_writing",
+        "name": "print_before_writing",
+        "type": "string",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 347,
+        "description": "Content of notification print before setting change.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].reset_settings_to_default",
+        "name": "reset_settings_to_default",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 350,
+        "allowed_values": [
+          "none",
+          "all"
+        ],
+        "description": "Apply factory default reset before executing configuration changes.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].selftest_after_writing",
+        "name": "selftest_after_writing",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 354,
+        "allowed_values": [
+          "none",
+          "all",
+          "msw",
+          "bluetooth",
+          "network",
+          "printer",
+          "printer_diff",
+          "version"
+        ],
+        "description": "Specifies self-printing content after completion of configuration changed.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].password_protected_settings",
+        "name": "password_protected_settings",
+        "type": "object",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 358,
+        "description": "",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].password_protected_settings.current_password",
+        "name": "current_password",
+        "type": "string",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 359,
+        "description": "Login password for Web Configuration.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].password_protected_settings.new_password",
+        "name": "new_password",
+        "type": "string",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 362,
+        "description": "New login password for Web Configuration.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].password_protected_settings.cloudprnt",
+        "name": "cloudprnt",
+        "type": "object",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 365,
+        "description": "",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].password_protected_settings.cloudprnt.service",
+        "name": "service",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 366,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].password_protected_settings.cloudprnt.server_url",
+        "name": "server_url",
+        "type": "string",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 404,
+        "description": "The CloudPRNT server URL. Choose from default/Specified URL",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].password_protected_settings.cloudprnt.polling_time",
+        "name": "polling_time",
+        "type": "integer",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 407,
+        "description": "Specify the interval for inquiring to the CloudPRNT server. Choose from -1/1 ~ 7200",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].password_protected_settings.cloudprnt.user_name",
+        "name": "user_name",
+        "type": "string",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 410,
+        "description": "User name when the CloudPRNT server uses Basic authentication. Choose from default/Specified user name",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].password_protected_settings.cloudprnt.password",
+        "name": "password",
+        "type": "string",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 413,
+        "description": "Password when the CloudPRNT server uses Basic authentication. Choose from default/Specified password",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].password_protected_settings.cloudprnt.https_trust_level",
+        "name": "https_trust_level",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 416,
+        "allowed_values": [
+          "default",
+          "list",
+          "custom",
+          "all"
+        ],
+        "description": "Specify the root certificate used for HTTPS.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].password_protected_settings.cloudprnt.https_trust_level_path_type",
+        "name": "https_trust_level_path_type",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 420,
+        "allowed_values": [
+          "url"
+        ],
+        "description": "Describe how to get the CA certificate file.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].password_protected_settings.cloudprnt.https_trust_level_path",
+        "name": "https_trust_level_path",
+        "type": "string",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 424,
+        "description": "Describe the option for the method specified in \"https_trust_level_path_type\".",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].password_protected_settings.cloudprnt.ntp_server",
+        "name": "ntp_server",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 427,
+        "allowed_values": [
+          "default",
+          "star",
+          "custom"
+        ],
+        "description": "Specify the NTP server to use.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].password_protected_settings.cloudprnt.ntp_server_option",
+        "name": "ntp_server_option",
+        "type": "string",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 431,
+        "description": "Enter the URL of the NTP server to use. Choose from default/Specified URL",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].password_protected_settings.cloudprnt.cipher_suites_encryption_level",
+        "name": "cipher_suites_encryption_level",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 434,
+        "allowed_values": [
+          "default",
+          "high+medium",
+          "medium"
+        ],
+        "description": "Specifies the encryption level of the cipher suite.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].password_protected_settings.cloudprnt.use_tls_13",
+        "name": "use_tls_13",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 438,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].password_protected_settings.cloudprnt.http_response_timeout",
+        "name": "http_response_timeout",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 476,
+        "allowed_values": [
+          "default",
+          "10",
+          "20",
+          "30",
+          "40",
+          "50",
+          "60"
+        ],
+        "description": "Specify the HTTP Response Timeout from the CloudPRNT server.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].password_protected_settings.interface",
+        "name": "interface",
+        "type": "object",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 481,
+        "description": "",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].password_protected_settings.interface.network",
+        "name": "network",
+        "type": "array<object>",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 482,
+        "description": "",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].password_protected_settings.interface.network[].target_device",
+        "name": "target_device",
+        "type": "string",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 483,
+        "description": "Specify the target device. Choose from eth0/wlan0.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].password_protected_settings.interface.network[].dns",
+        "name": "dns",
+        "type": "object",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 486,
+        "description": "",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].password_protected_settings.interface.network[].dns.dns1",
+        "name": "dns1",
+        "type": "string",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 487,
+        "description": "IP Address of the first DNS server to be used. Choose from default/0.0.0.0 ~ 255.255.255.255",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].password_protected_settings.interface.network[].dns.dns2",
+        "name": "dns2",
+        "type": "string",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 490,
+        "description": "IP address of the DNS server to be used after dns1. Choose from default/0.0.0.0 ~ 255.255.255.255",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].password_protected_settings.interface.network[].wlan",
+        "name": "wlan",
+        "type": "object",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 494,
+        "description": "",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].password_protected_settings.interface.network[].wlan.network_mode",
+        "name": "network_mode",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 495,
+        "allowed_values": [
+          "default",
+          "access_point_mode",
+          "infrastructure_mode"
+        ],
+        "description": "Specify the WLAN network mode.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].password_protected_settings.interface.network[].wlan.ssid",
+        "name": "ssid",
+        "type": "string",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 499,
+        "description": "Specify the ssid to use in the mode specified by network_mode.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].password_protected_settings.interface.network[].wlan.security_type",
+        "name": "security_type",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 502,
+        "allowed_values": [
+          "wpa",
+          "wpa2",
+          "wpa3",
+          "open",
+          "auto"
+        ],
+        "default_text": "wpa2",
+        "description": "Specify the security type to use in the mode specified by network_mode.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].password_protected_settings.interface.network[].wlan.security_key",
+        "name": "security_key",
+        "type": "string",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 506,
+        "description": "Specify the security key to be used in the mode specified by network_mode.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].password_protected_settings.interface.network[].wlan.auto_reset",
+        "name": "auto_reset",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 509,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].printer_control",
+        "name": "printer_control",
+        "type": "object",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 551,
+        "description": "",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].printer_control.media_type",
+        "name": "media_type",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 552,
+        "allowed_values": [
+          "default",
+          "linerless_label",
+          "die_cut_label",
+          "continuous_label",
+          "receipt"
+        ],
+        "description": "Specify the media type.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].printer_control.print_width",
+        "name": "print_width",
+        "type": "string",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 556,
+        "description": "Specify the print width. Choose from default/120 ~ 576/276/406/420/15mm ~ 72mm/34.5mm/48.7mm/50.8mm/52.5mm/56.9mm.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].printer_control.reverse_printing",
+        "name": "reverse_printing",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 559,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].printer_control.print_startup_control",
+        "name": "print_startup_control",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 597,
+        "allowed_values": [
+          "default",
+          "page",
+          "line"
+        ],
+        "description": "Print startup control.\nPrint startup control in raster printing.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].printer_control.print_speed",
+        "name": "print_speed",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 603,
+        "allowed_values": [
+          "default",
+          "high",
+          "medium",
+          "low"
+        ],
+        "description": "Set print speed.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].printer_control.print_density",
+        "name": "print_density",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 607,
+        "allowed_values": [
+          "default",
+          "standard",
+          "0",
+          "+1",
+          "+2",
+          "+3",
+          "+4",
+          "-1",
+          "-2",
+          "-3"
+        ],
+        "description": "Set print density.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].printer_control.line_feed_amount",
+        "name": "line_feed_amount",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 611,
+        "allowed_values": [
+          "default",
+          "4mm",
+          "3mm",
+          "standard",
+          "narrow"
+        ],
+        "description": "Set amount of line feed.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].printer_control.processing_after_error_recovery",
+        "name": "processing_after_error_recovery",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 615,
+        "allowed_values": [
+          "default",
+          "discard",
+          "reprint"
+        ],
+        "description": "Processing of print data after error recovery. “discard”: Print data is discarded. “reprint”: Re-print.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].printer_control.cutter_operation",
+        "name": "cutter_operation",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 619,
+        "allowed_values": [
+          "default",
+          "enabled",
+          "no_cut_with_feed_to_cutter"
+        ],
+        "description": "Specify the cutter operation.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].printer_control.cut_type",
+        "name": "cut_type",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 623,
+        "allowed_values": [
+          "default",
+          "follow_command",
+          "partial_cut",
+          "full_cut"
+        ],
+        "description": "Specify the cut type.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].printer_control.top_margin",
+        "name": "top_margin",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 627,
+        "allowed_values": [
+          "default",
+          "2mm",
+          "3mm",
+          "4mm",
+          "5mm",
+          "6mm",
+          "7mm",
+          "8mm",
+          "9mm",
+          "10mm",
+          "11mm"
+        ],
+        "description": "Set top margin. Unit is mm.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].printer_control.spooler",
+        "name": "spooler",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 631,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].printer_control.automatic_external_device_drive",
+        "name": "automatic_external_device_drive",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 669,
+        "allowed_values": [
+          "default",
+          "none",
+          "buzzer_setting1",
+          "buzzer_setting2",
+          "buzzer_setting3"
+        ],
+        "description": "Specify the automatic external device drive.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].printer_status",
+        "name": "printer_status",
+        "type": "object",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 674,
+        "description": "",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].printer_status.asb",
+        "name": "asb",
+        "type": "object",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 675,
+        "description": "",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].printer_status.asb.ethernet",
+        "name": "ethernet",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 676,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].printer_status.asb.bluetooth",
+        "name": "bluetooth",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 714,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].printer_status.asb.usb_a",
+        "name": "usb_a",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 752,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].printer_status.asb.usb_b_c",
+        "name": "usb_b_c",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 790,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].printer_status.asb.wlan",
+        "name": "wlan",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 828,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].printer_status.nsb",
+        "name": "nsb",
+        "type": "object",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 867,
+        "description": "",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].printer_status.nsb.ethernet",
+        "name": "ethernet",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 868,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].printer_status.nsb.usb_b_c",
+        "name": "usb_b_c",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 906,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].printer_status.nsb.wlan",
+        "name": "wlan",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 944,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].printer_button",
+        "name": "printer_button",
+        "type": "object",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 984,
+        "description": "",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].printer_button.multi_function_button",
+        "name": "multi_function_button",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 985,
+        "allowed_values": [
+          "default",
+          "none",
+          "feed_button",
+          "one_touch_label"
+        ],
+        "description": "Specify the multi function button.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].printer_button.feed_button",
+        "name": "feed_button",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 989,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].printer_button.one_touch_label",
+        "name": "one_touch_label",
+        "type": "array<object>",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1027,
+        "description": "",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].printer_button.one_touch_label[].number",
+        "name": "number",
+        "type": "integer",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1028,
+        "description": "Specify the One Touch Label {N}.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].printer_button.one_touch_label[].logo_keycode",
+        "name": "logo_keycode",
+        "type": "string",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1031,
+        "description": "Specify the key code for logo to be printed in One Touch Label run. Choose from default/none/XX(Two-digit string)",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].printer_button.one_touch_label[].cut_type",
+        "name": "cut_type",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1034,
+        "allowed_values": [
+          "default",
+          "none",
+          "partial_cut",
+          "full_cut",
+          "tear_bar"
+        ],
+        "description": "Specify the operation after logo printing.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].printer_button.power_button",
+        "name": "power_button",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1039,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].printer_sensor",
+        "name": "printer_sensor",
+        "type": "object",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1078,
+        "description": "",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].printer_sensor.near_end",
+        "name": "near_end",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1079,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].printer_sensor.top_search",
+        "name": "top_search",
+        "type": "object",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1117,
+        "description": "",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].printer_sensor.top_search.control",
+        "name": "control",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1118,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].printer_sensor.top_search.sensor",
+        "name": "sensor",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1156,
+        "allowed_values": [
+          "default",
+          "black_mark",
+          "gap"
+        ],
+        "description": "Specify the sensor used to detect the top of the paper.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].printer_sensor.top_search.power_on",
+        "name": "power_on",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1160,
+        "allowed_values": [
+          "default",
+          "keep",
+          "feed",
+          "feed_cut"
+        ],
+        "description": "Specify the operation at power-on during paper head detection control.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].printer_sensor.top_search.cover_close",
+        "name": "cover_close",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1164,
+        "allowed_values": [
+          "default",
+          "feed",
+          "feed_cut"
+        ],
+        "description": "Specify the operation when the cover is closed during paper head detection control.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].printer_sensor.top_search.black_mark",
+        "name": "black_mark",
+        "type": "object",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1168,
+        "description": "",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].printer_sensor.top_search.black_mark.mark_length_adjust",
+        "name": "mark_length_adjust",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1169,
+        "allowed_values": [
+          "default",
+          "0mm",
+          "1mm",
+          "2mm",
+          "3mm",
+          "4mm",
+          "5mm",
+          "6mm",
+          "7mm",
+          "8mm",
+          "9mm",
+          "10mm",
+          "11mm",
+          "12mm",
+          "13mm",
+          "14mm",
+          "15mm"
+        ],
+        "description": "Specify the black mark length correction amount during paper head detection control by the black mark sensor.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].printer_sensor.top_search.black_mark.stop_position_adjust",
+        "name": "stop_position_adjust",
+        "type": "string",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1173,
+        "description": "Specify the cutting position correction amount during paper head detection control by the black mark sensor. Choose from default/0mm/-10.0mm ~ -0.5mm(In increments of 0.5 mm)/0.5mm ~ 1023.5mm(In increments of 0.5 mm)",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].printer_sensor.paper_taken",
+        "name": "paper_taken",
+        "type": "object",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1178,
+        "description": "Hold print sensor settings",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].printer_sensor.paper_taken.control",
+        "name": "control",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1181,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].printer_sensor.paper_taken.timeout",
+        "name": "timeout",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1219,
+        "allowed_values": [
+          "default",
+          "none",
+          "5min",
+          "10min",
+          "30min"
+        ],
+        "description": "Specify the paper hold time.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].printer_sensor.paper_taken.alarm",
+        "name": "alarm",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1223,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].printer_sensor.paper_taken.status",
+        "name": "status",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1261,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].printer_sensor.paper_taken.led",
+        "name": "led",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1299,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].reduced_printing",
+        "name": "reduced_printing",
+        "type": "object",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1339,
+        "description": "",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].reduced_printing.horizontal_reduced_printing",
+        "name": "horizontal_reduced_printing",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1340,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "67%"
+        ],
+        "description": "Set horizontal reduced printing function.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].reduced_printing.vertical_reduced_printing",
+        "name": "vertical_reduced_printing",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1344,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "50%",
+          "75%"
+        ],
+        "description": "Set vertical reduced printing function.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].reduced_printing.barcode_reduced_printing",
+        "name": "barcode_reduced_printing",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1348,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].reduced_printing.horizontal_paper_saving",
+        "name": "horizontal_paper_saving",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1386,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].reduced_printing.vertical_paper_saving",
+        "name": "vertical_paper_saving",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1424,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].interface",
+        "name": "interface",
+        "type": "object",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1463,
+        "description": "",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].interface.general",
+        "name": "general",
+        "type": "object",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1464,
+        "description": "",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].interface.general.interface_lock_timeout",
+        "name": "interface_lock_timeout",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1465,
+        "allowed_values": [
+          "default",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10"
+        ],
+        "description": "Set interface change wait time.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].interface.general.communication_detection",
+        "name": "communication_detection",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1469,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].interface.bluetooth",
+        "name": "bluetooth",
+        "type": "object",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1508,
+        "description": "",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].interface.bluetooth.device_name",
+        "name": "device_name",
+        "type": "string",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1509,
+        "description": "Specify the device name. Choose from default/Specified device name",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].interface.bluetooth.ios_port_name",
+        "name": "ios_port_name",
+        "type": "string",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1512,
+        "description": "Specify the port name. Choose from default/Specified port name",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].interface.bluetooth.new_pairing",
+        "name": "new_pairing",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1515,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].interface.bluetooth.auto_connection",
+        "name": "auto_connection",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1553,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].interface.bluetooth.control",
+        "name": "control",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1591,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].interface.ble",
+        "name": "ble",
+        "type": "object",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1630,
+        "description": "",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].interface.ble.control",
+        "name": "control",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1631,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].interface.network",
+        "name": "network",
+        "type": "array<object>",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1670,
+        "description": "",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].interface.network[].target_device",
+        "name": "target_device",
+        "type": "string",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1671,
+        "description": "Specify the target device. Choose from eth0/wlan0.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].interface.network[].dynamic",
+        "name": "dynamic",
+        "type": "object",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1674,
+        "description": "",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].interface.network[].dynamic.dhcp",
+        "name": "dhcp",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1675,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].interface.network[].dynamic.dhcp_timeout",
+        "name": "dhcp_timeout",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1713,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].interface.network[].static",
+        "name": "static",
+        "type": "object",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1752,
+        "description": "",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].interface.network[].static.ip_address",
+        "name": "ip_address",
+        "type": "string",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1753,
+        "description": "Set IP Address. Choose from default/0.0.0.0 ~ 255.255.255.255",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].interface.network[].static.subnet_mask",
+        "name": "subnet_mask",
+        "type": "string",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1756,
+        "description": "Set Subnet Mask. Choose from default/0.0.0.0 ~ 255.255.255.255",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].interface.network[].static.default_gateway",
+        "name": "default_gateway",
+        "type": "string",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1759,
+        "description": "Set Default Gateway. Choose from default/0.0.0.0 ~ 255.255.255.255",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].interface.network[].control",
+        "name": "control",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1763,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].interface.network[].system_configurations",
+        "name": "system_configurations",
+        "type": "object",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1801,
+        "description": "",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].interface.network[].system_configurations.port9100",
+        "name": "port9100",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1802,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].interface.network[].system_configurations.port9100_multi_session",
+        "name": "port9100_multi_session",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1840,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].interface.network[].system_configurations.port9100_data_timeout",
+        "name": "port9100_data_timeout",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1878,
+        "allowed_values": [
+          "default",
+          "0",
+          "30",
+          "40",
+          "60",
+          "120",
+          "180",
+          "300"
+        ],
+        "description": "Specify the timeout time for printing on TCP/IP port 9100 (Unit is seconds).",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].interface.network[].system_configurations.port9101",
+        "name": "port9101",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1882,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].interface.network[].system_configurations.udp22222",
+        "name": "udp22222",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1920,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].interface.network[].system_configurations.lpr",
+        "name": "lpr",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1958,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].interface.network[].system_configurations.telnet",
+        "name": "telnet",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 1996,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].interface.network[].system_configurations.port80",
+        "name": "port80",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 2034,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].interface.network[].system_configurations.tcp22222",
+        "name": "tcp22222",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 2072,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].interface.network[].system_configurations.disconnect_message",
+        "name": "disconnect_message",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 2110,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].interface.usb",
+        "name": "usb",
+        "type": "object",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 2150,
+        "description": "",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].interface.usb.usb_c_function",
+        "name": "usb_c_function",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 2151,
+        "allowed_values": [
+          "default",
+          "power_communication",
+          "power",
+          "communication"
+        ],
+        "description": "Specifies the USB Type C.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].interface.usb.serial_number",
+        "name": "serial_number",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 2155,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].interface.usb.serial_number_data",
+        "name": "serial_number_data",
+        "type": "string",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 2193,
+        "description": "Specify the USB serial number. Choose from default/Register an 8-digit or 16-digit USB serial number (0 to 9 and A to Z).",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].character",
+        "name": "character",
+        "type": "object",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 2198,
+        "description": "",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].character.character_code",
+        "name": "character_code",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 2199,
+        "allowed_values": [
+          "default",
+          "none",
+          "gb2312",
+          "gb18030",
+          "big5",
+          "shift_jis"
+        ],
+        "description": "Designates the multi-byte charecters.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].character.special_region",
+        "name": "special_region",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 2203,
+        "allowed_values": [
+          "default",
+          "standard",
+          "thai"
+        ],
+        "description": "Designates the special destination characters.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].character.international_character",
+        "name": "international_character",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 2207,
+        "allowed_values": [
+          "default",
+          "usa",
+          "france",
+          "germany",
+          "uk",
+          "denmark_1",
+          "sweden",
+          "italy",
+          "spain_1",
+          "japan",
+          "norway",
+          "denmark_2",
+          "spain_2",
+          "latin_america",
+          "korea",
+          "ireland",
+          "legal"
+        ],
+        "description": "Designats the international characters.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].character.large_font",
+        "name": "large_font",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 2211,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].character.code_page",
+        "name": "code_page",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 2249,
+        "allowed_values": [
+          "default",
+          "normal",
+          "katakana",
+          "code_page_437",
+          "code_page_737",
+          "code_page_772",
+          "code_page_774",
+          "code_page_851",
+          "code_page_852",
+          "code_page_855",
+          "code_page_858",
+          "code_page_857",
+          "code_page_860",
+          "code_page_861",
+          "code_page_862",
+          "code_page_863",
+          "code_page_864",
+          "code_page_865",
+          "code_page_866",
+          "code_page_869",
+          "code_page_874",
+          "code_page_928",
+          "code_page_1001",
+          "code_page_1250",
+          "code_page_1251",
+          "code_page_1252",
+          "code_page_2001",
+          "code_page_3001",
+          "code_page_3011",
+          "code_page_3012",
+          "code_page_3002",
+          "code_page_3021",
+          "code_page_3041",
+          "code_page_3840",
+          "code_page_3841",
+          "code_page_3843",
+          "code_page_3844",
+          "code_page_3845",
+          "code_page_3846",
+          "code_page_3847",
+          "code_page_3848",
+          "thai_character_code_42",
+          "thai_character_code_11",
+          "thai_character_code_13",
+          "thai_character_code_18",
+          "utf-8",
+          "user_setting"
+        ],
+        "description": "Designates the code page.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].character.zero_style",
+        "name": "zero_style",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 2253,
+        "allowed_values": [
+          "default",
+          "normal",
+          "slashed"
+        ],
+        "description": "Designates the zero style.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].character.kanji_character_pitch",
+        "name": "kanji_character_pitch",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 2257,
+        "allowed_values": [
+          "default",
+          "standard",
+          "wide"
+        ],
+        "description": "Designates the interval when printing single-byte characters.\nDesignates the interval when printing Chinese character.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].character.ank_character_pitch",
+        "name": "ank_character_pitch",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 2263,
+        "allowed_values": [
+          "default",
+          "standard",
+          "wide"
+        ],
+        "description": "Designates the interval when printing single-byte characters.\nDesignates the interval when printing Chinese character.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].printer_server_tls",
+        "name": "printer_server_tls",
+        "type": "object",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 2270,
+        "description": "",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].printer_server_tls.certificate",
+        "name": "certificate",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 2271,
+        "allowed_values": [
+          "default",
+          "self_signed",
+          "ca_signed"
+        ],
+        "description": "Specify the type of certificate.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].printer_server_tls.import_ca_signed_cert",
+        "name": "import_ca_signed_cert",
+        "type": "object",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 2275,
+        "description": "",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].printer_server_tls.import_ca_signed_cert.certificate",
+        "name": "certificate",
+        "type": "object",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 2276,
+        "description": "",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].printer_server_tls.import_ca_signed_cert.certificate.path_type",
+        "name": "path_type",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 2277,
+        "allowed_values": [
+          "url"
+        ],
+        "description": "Specify how to obtain the firmware file.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].printer_server_tls.import_ca_signed_cert.certificate.path",
+        "name": "path",
+        "type": "string",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 2281,
+        "description": "Specify the details of the acquisition method specified in path_type.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].printer_server_tls.import_ca_signed_cert.private_key",
+        "name": "private_key",
+        "type": "object",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 2285,
+        "description": "",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].printer_server_tls.import_ca_signed_cert.private_key.path_type",
+        "name": "path_type",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 2286,
+        "allowed_values": [
+          "url"
+        ],
+        "description": "Specify how to obtain the firmware file.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].printer_server_tls.import_ca_signed_cert.private_key.path",
+        "name": "path",
+        "type": "string",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 2290,
+        "description": "Specify the details of the acquisition method specified in path_type.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].sound",
+        "name": "sound",
+        "type": "object",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 2296,
+        "description": "",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].sound.error_sound_playback_function",
+        "name": "error_sound_playback_function",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 2297,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].steadylan",
+        "name": "steadylan",
+        "type": "object",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 2336,
+        "description": "",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].steadylan.control",
+        "name": "control",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 2337,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].steadylan.mode",
+        "name": "mode",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 2375,
+        "allowed_values": [
+          "default",
+          "ios",
+          "android",
+          "windows",
+          "all"
+        ],
+        "description": "Specify the SteadyLAN mode.",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].tetherlan",
+        "name": "tetherlan",
+        "type": "object",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 2380,
+        "description": "",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].tetherlan.control",
+        "name": "control",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 2381,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].maintenance",
+        "name": "maintenance",
+        "type": "object",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 2420,
+        "description": "",
+        "description_quality_warning": false
+      },
+      {
+        "path": "configurations[].maintenance.cleaning_notification_led",
+        "name": "cleaning_notification_led",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 2421,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].maintenance.cleaning_notification_print",
+        "name": "cleaning_notification_print",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 2459,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].maintenance.cleaning_notification_status",
+        "name": "cleaning_notification_status",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 2497,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].maintenance.replacement_notification_led",
+        "name": "replacement_notification_led",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 2535,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].maintenance.replacement_notification_print",
+        "name": "replacement_notification_print",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 2573,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      },
+      {
+        "path": "configurations[].maintenance.replacement_notification_status",
+        "name": "replacement_notification_status",
+        "type": "enum",
+        "nullable_explicit": false,
+        "required": null,
+        "source_line": 2611,
+        "allowed_values": [
+          "default",
+          "disabled",
+          "enabled"
+        ],
+        "description": "Designates the large font.\nSpecify the DHCP setting.\nSpecify the RARP setting.Only HIX supported.\nSpecify the LRP setting. Only HIX supported.\nSpecify port 9100 setting. Only HIX supported.\nSpecify multi-session setting for port 9100.\nSpecify the keep alive setting for TCP. Only HIX supported.\nDesignates the USB serial number.\nEnable/disable the setting change function by USB flash drive.\nEnable/Disable cutter drive.\nWhen printing with high duty, the speed limit by divisional printing is selected.\nSelects the speed limit for ladder barcode printing or not.\nSet the paper sticking prevention function.\n180˚ inversion function.\nSpecify whether near end sensor is enabled or disabled.\nWhen reducing, specify whether to reduce the barcode as well.\nSet horizontal paper saving function.\nSet vertical paper saving function.",
+        "description_quality_warning": true
+      }
+    ],
+    "source_line": 287,
+    "end_line": 2651,
+    "media_type": "application/json",
+    "required_marked": true
+  }
+}

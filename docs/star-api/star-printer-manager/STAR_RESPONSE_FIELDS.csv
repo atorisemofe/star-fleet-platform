@@ -1,0 +1,315 @@
+﻿method,endpoint,path,name,type,nullable_explicit,required,source_line,description,description_quality_warning
+GET,/api/v1/devices,[].device_id,device_id,string,True,,57,Device ID,False
+GET,/api/v1/devices,[].device_name,device_name,string,True,,60,Device name,False
+GET,/api/v1/devices,[].serial_number,serial_number,string,True,,63,Serial number,False
+GET,/api/v1/devices,[].mac_address,mac_address,string,True,,66,MAC address,False
+GET,/api/v1/devices,[].connected_date,connected_date,date-time,False,,69,Date and time of registration,False
+GET,/api/v1/devices,[].product_type,product_type,string,True,,72,Product type,False
+GET,/api/v1/devices,[].product_name,product_name,string,True,,75,Product name,False
+GET,/api/v1/devices,[].image_url,image_url,uri,True,,78,Product image URL,False
+GET,/api/v1/devices,[].receipt_upload,receipt_upload,boolean,True,,81,Receipt upload state,False
+GET,/api/v1/devices,[].time_zone_offset,time_zone_offset,number,True,,84,Time zone offset,False
+GET,/api/v1/devices,[].time_zone_offset_name,time_zone_offset_name,string,True,,87,Time zone offset name,False
+GET,/api/v1/devices,[].owned,owned,boolean,False,,90,Possession state,False
+GET,/api/v1/devices,[].active,active,boolean,False,,93,Enabled state,False
+GET,/api/v1/devices/{id}/receipts,[].id,id,string,False,,206,Receipt ID,False
+GET,/api/v1/devices/{id}/receipts,[].uploaded,uploaded,date-time,True,,209,Date and time of upload,False
+GET,/api/v1/devices/{id}/receipts,[].uri,uri,string,True,,212,Receipt image Uri,False
+POST,/api/v1/star-configurations,[].device_id,device_id,string,True,,2666,Device ID,False
+POST,/api/v1/star-configurations,[].id,id,string,True,,2669,Setting ID,False
+GET,/api/v1/star-configurations/{id},request_time,request_time,date-time,False,,2700,Date and time of setting,False
+GET,/api/v1/star-configurations/{id},getting_time,getting_time,date-time,True,,2703,Date and time of acquisition,False
+GET,/api/v1/star-configurations/{id},completed_time,completed_time,date-time,True,,2706,Date and time of completion,False
+GET,/api/v1/star-configurations/{id},is_sticky,is_sticky,boolean,True,,2709,Sticky,False
+GET,/api/v1/devices/{id}/star-configurations/password-protected-settings,[].cloudprnt,cloudprnt,object,False,,3139,,False
+GET,/api/v1/devices/{id}/star-configurations/password-protected-settings,[].cloudprnt.service,service,string,False,,3140,Enabled/Disabled of service,False
+GET,/api/v1/devices/{id}/star-configurations/password-protected-settings,[].cloudprnt.server_url,server_url,string,False,,3143,Server URL,False
+GET,/api/v1/devices/{id}/star-configurations/password-protected-settings,[].cloudprnt.polling_time,polling_time,integer,False,,3146,Polling time,False
+GET,/api/v1/devices/{id}/star-configurations/password-protected-settings,[].cloudprnt.user_name,user_name,string,False,,3149,Basic Authentication User Name,False
+GET,/api/v1/devices/{id}/star-configurations/password-protected-settings,[].cloudprnt.password,password,string,False,,3152,Basic Authentication Password,False
+GET,/api/v1/devices/{id}/star-configurations/password-protected-settings,[].cloudprnt.https_trust_level,https_trust_level,string,False,,3155,CA certificate used for HTTPS server authentication,False
+GET,/api/v1/devices/{id}/star-configurations/password-protected-settings,[].cloudprnt.https_trust_level_path_type,https_trust_level_path_type,string,False,,3158,"How to obtain a certificate file when ""custom"" is specified in ""https_trust_level""",False
+GET,/api/v1/devices/{id}/star-configurations/password-protected-settings,[].cloudprnt.https_trust_level_path,https_trust_level_path,string,False,,3161,"Details of the retrieval method specified in ""https_trust_level_path_type""",False
+GET,/api/v1/devices/{id}/star-configurations/password-protected-settings,[].cloudprnt.ntp_server,ntp_server,string,False,,3164,NTP server URL,False
+GET,/api/v1/devices/{id}/star-configurations/password-protected-settings,[].cloudprnt.ntp_server_option,ntp_server_option,string,False,,3167,NTP server option,False
+GET,/api/v1/devices/{id}/star-configurations/password-protected-settings,[].cloudprnt.cipher_suites_encryption_level,cipher_suites_encryption_level,string,False,,3170,Cipher Level of TLS1.2 Cipher Suites,False
+GET,/api/v1/devices/{id}/star-configurations/password-protected-settings,[].cloudprnt.use_tls_13,use_tls_13,string,False,,3173,Enabled/Disabled of TLS1.3 for HTTPS communication,False
+GET,/api/v1/devices/{id}/star-configurations/password-protected-settings,[].cloudprnt.http_response_timeout,http_response_timeout,string,False,,3176,HTTP Response Timeout from CloudPRNT server,False
+GET,/api/v1/devices/{id}/star-configurations/password-protected-settings,[].interface,interface,object,False,,3180,,False
+GET,/api/v1/devices/{id}/star-configurations/password-protected-settings,[].interface.network,network,array<object>,False,,3181,Network configuration list,False
+GET,/api/v1/devices/{id}/star-configurations/password-protected-settings,[].interface.network[].dns,dns,object,False,,3184,,False
+GET,/api/v1/devices/{id}/star-configurations/password-protected-settings,[].interface.network[].dns.dns1,dns1,string,False,,3185,IP Address of the first DNS server to be used,False
+GET,/api/v1/devices/{id}/star-configurations/password-protected-settings,[].interface.network[].dns.dns2,dns2,string,False,,3188,IP address of the DNS server to be used after dns1,False
+GET,/api/v1/devices/{id}/star-configurations/password-protected-settings,[].interface.network[].wlan,wlan,object,False,,3192,,False
+GET,/api/v1/devices/{id}/star-configurations/password-protected-settings,[].interface.network[].wlan.network_mode,network_mode,string,False,,3193,WLAN network mode,False
+GET,/api/v1/devices/{id}/star-configurations/password-protected-settings,[].interface.network[].wlan.ssid,ssid,string,False,,3196,The ssid to use in the mode specified by network_mode,False
+GET,/api/v1/devices/{id}/star-configurations/password-protected-settings,[].interface.network[].wlan.security_type,security_type,string,False,,3199,The security type to use in the mode specified by network_mode,False
+GET,/api/v1/devices/{id}/star-configurations/password-protected-settings,[].interface.network[].wlan.security_key,security_key,string,False,,3202,The security key to be used in the mode specified by network_mode,False
+GET,/api/v1/devices/{id}/star-configurations/password-protected-settings,[].interface.network[].wlan.auto_reset,auto_reset,string,False,,3205,Auto Reset Function,False
+GET,/api/v1/devices/{id}/star-configurations/cloudprnt,[].service,service,string,False,,3257,Enabled/Disabled of service,False
+GET,/api/v1/devices/{id}/star-configurations/cloudprnt,[].server_url,server_url,string,False,,3260,Server URL,False
+GET,/api/v1/devices/{id}/star-configurations/cloudprnt,[].polling_time,polling_time,integer,False,,3263,Polling time,False
+GET,/api/v1/devices/{id}/star-configurations/cloudprnt,[].user_name,user_name,string,False,,3266,Basic Authentication User Name,False
+GET,/api/v1/devices/{id}/star-configurations/cloudprnt,[].password,password,string,False,,3269,Basic Authentication Password,False
+GET,/api/v1/devices/{id}/star-configurations/cloudprnt,[].https_trust_level,https_trust_level,string,False,,3272,CA certificate used for HTTPS server authentication,False
+GET,/api/v1/devices/{id}/star-configurations/cloudprnt,[].https_trust_level_path_type,https_trust_level_path_type,string,False,,3275,"How to obtain a certificate file when ""custom"" is specified in ""https_trust_level""",False
+GET,/api/v1/devices/{id}/star-configurations/cloudprnt,[].https_trust_level_path,https_trust_level_path,string,False,,3278,"Details of the retrieval method specified in ""https_trust_level_path_type""",False
+GET,/api/v1/devices/{id}/star-configurations/cloudprnt,[].ntp_server,ntp_server,string,False,,3281,NTP server URL,False
+GET,/api/v1/devices/{id}/star-configurations/cloudprnt,[].ntp_server_option,ntp_server_option,string,False,,3284,NTP server option,False
+GET,/api/v1/devices/{id}/star-configurations/cloudprnt,[].cipher_suites_encryption_level,cipher_suites_encryption_level,string,False,,3287,Cipher Level of TLS1.2 Cipher Suites,False
+GET,/api/v1/devices/{id}/star-configurations/cloudprnt,[].use_tls_13,use_tls_13,string,False,,3290,Enabled/Disabled of TLS1.3 for HTTPS communication,False
+GET,/api/v1/devices/{id}/star-configurations/cloudprnt,[].http_response_timeout,http_response_timeout,string,False,,3293,HTTP Response Timeout from CloudPRNT server,False
+GET,/api/v1/devices/{id}/star-configurations/dns,[].dns1,dns1,string,False,,3342,IP Address of the first DNS server to be used,False
+GET,/api/v1/devices/{id}/star-configurations/dns,[].dns2,dns2,string,False,,3345,IP address of the DNS server to be used after dns1,False
+GET,/api/v1/devices/{id}/star-configurations/wlan,[].network_mode,network_mode,string,False,,3394,WLAN network mode,False
+GET,/api/v1/devices/{id}/star-configurations/wlan,[].ssid,ssid,string,False,,3397,The ssid to use in the mode specified by network_mode,False
+GET,/api/v1/devices/{id}/star-configurations/wlan,[].security_type,security_type,string,False,,3400,The security type to use in the mode specified by network_mode,False
+GET,/api/v1/devices/{id}/star-configurations/wlan,[].security_key,security_key,string,False,,3403,The security key to be used in the mode specified by network_mode,False
+GET,/api/v1/devices/{id}/star-configurations/wlan,[].auto_reset,auto_reset,string,False,,3406,Auto Reset Function,False
+GET,/api/v1/devices/{id}/star-configurations/printer-control,[].media_type,media_type,string,False,,3451,Media Type Used,False
+GET,/api/v1/devices/{id}/star-configurations/printer-control,[].print_width,print_width,string,False,,3454,Print width,False
+GET,/api/v1/devices/{id}/star-configurations/printer-control,[].reverse_printing,reverse_printing,string,False,,3457,Reverse printing,False
+GET,/api/v1/devices/{id}/star-configurations/printer-control,[].print_startup_control,print_startup_control,string,False,,3460,Print startup control,False
+GET,/api/v1/devices/{id}/star-configurations/printer-control,[].print_speed,print_speed,string,False,,3463,Print speed,False
+GET,/api/v1/devices/{id}/star-configurations/printer-control,[].print_density,print_density,string,False,,3466,Print density,False
+GET,/api/v1/devices/{id}/star-configurations/printer-control,[].line_feed_amount,line_feed_amount,string,False,,3469,Line feed amount,False
+GET,/api/v1/devices/{id}/star-configurations/printer-control,[].processing_after_error_recovery,processing_after_error_recovery,string,False,,3472,Processing after error recovery,False
+GET,/api/v1/devices/{id}/star-configurations/printer-control,[].cutter_operation,cutter_operation,string,False,,3475,Cutter operation,False
+GET,/api/v1/devices/{id}/star-configurations/printer-control,[].cut_type,cut_type,string,False,,3478,Cut type,False
+GET,/api/v1/devices/{id}/star-configurations/printer-control,[].top_margin,top_margin,string,False,,3481,Top margin,False
+GET,/api/v1/devices/{id}/star-configurations/printer-control,[].spooler,spooler,string,False,,3484,Spooler,False
+GET,/api/v1/devices/{id}/star-configurations/printer-status,[].asb,asb,object,False,,3534,,False
+GET,/api/v1/devices/{id}/star-configurations/printer-status,[].asb.ethernet,ethernet,string,False,,3535,Ethernet ASB,False
+GET,/api/v1/devices/{id}/star-configurations/printer-status,[].asb.bluetooth,bluetooth,string,False,,3538,Bluetooth ASB,False
+GET,/api/v1/devices/{id}/star-configurations/printer-status,[].asb.usb_a,usb_a,string,False,,3541,USB-A ASB,False
+GET,/api/v1/devices/{id}/star-configurations/printer-status,[].asb.usb_b_c,usb_b_c,string,False,,3544,"USB-B, USB-C ASB",False
+GET,/api/v1/devices/{id}/star-configurations/printer-status,[].asb.wlan,wlan,string,False,,3547,WLAN ASB,False
+GET,/api/v1/devices/{id}/star-configurations/printer-status,[].nsb,nsb,object,False,,3551,,False
+GET,/api/v1/devices/{id}/star-configurations/printer-status,[].nsb.ethernet,ethernet,string,False,,3552,Ethernet NSB,False
+GET,/api/v1/devices/{id}/star-configurations/printer-status,[].nsb.usb_b_c,usb_b_c,string,False,,3555,"USB-B, USB-C NSB",False
+GET,/api/v1/devices/{id}/star-configurations/printer-status,[].nsb.wlan,wlan,string,False,,3558,WLAN ASB,False
+GET,/api/v1/devices/{id}/star-configurations/asb,[].ethernet,ethernet,string,False,,3604,Ethernet ASB,False
+GET,/api/v1/devices/{id}/star-configurations/asb,[].bluetooth,bluetooth,string,False,,3607,Bluetooth ASB,False
+GET,/api/v1/devices/{id}/star-configurations/asb,[].usb_a,usb_a,string,False,,3610,USB-A ASB,False
+GET,/api/v1/devices/{id}/star-configurations/asb,[].usb_b_c,usb_b_c,string,False,,3613,"USB-B, USB-C ASB",False
+GET,/api/v1/devices/{id}/star-configurations/asb,[].wlan,wlan,string,False,,3616,WLAN ASB,False
+GET,/api/v1/devices/{id}/star-configurations/nsb,[].ethernet,ethernet,string,False,,3661,Ethernet NSB,False
+GET,/api/v1/devices/{id}/star-configurations/nsb,[].usb_b_c,usb_b_c,string,False,,3664,"USB-B, USB-C NSB",False
+GET,/api/v1/devices/{id}/star-configurations/nsb,[].wlan,wlan,string,False,,3667,WLAN ASB,False
+GET,/api/v1/devices/{id}/star-configurations/printer-button,[].multi_function_button,multi_function_button,string,False,,3717,Function selection for multifunction button,False
+GET,/api/v1/devices/{id}/star-configurations/printer-button,[].feed_button,feed_button,string,False,,3720,Paper feed by feed button,False
+GET,/api/v1/devices/{id}/star-configurations/printer-button,[].one_touch_label,one_touch_label,array<object>,False,,3723,One Touch Label configuration list,False
+GET,/api/v1/devices/{id}/star-configurations/printer-button,[].one_touch_label[].number,number,integer,False,,3726,Specify the One Touch Label {N}.,False
+GET,/api/v1/devices/{id}/star-configurations/printer-button,[].one_touch_label[].logo_keycode,logo_keycode,string,False,,3729,Specify the key code for logo to be printed in One Touch Label run.,False
+GET,/api/v1/devices/{id}/star-configurations/printer-button,[].one_touch_label[].cut_type,cut_type,string,False,,3732,Cut type,False
+GET,/api/v1/devices/{id}/star-configurations/printer-button,[].power_button,power_button,string,False,,3736,Power off using the power button,False
+GET,/api/v1/devices/{id}/star-configurations/one-touch-label,[].number,number,integer,False,,3781,Specify the One Touch Label {N}.,False
+GET,/api/v1/devices/{id}/star-configurations/one-touch-label,[].logo_keycode,logo_keycode,string,False,,3784,Specify the key code for logo to be printed in One Touch Label run.,False
+GET,/api/v1/devices/{id}/star-configurations/one-touch-label,[].cut_type,cut_type,string,False,,3787,Cut type,False
+GET,/api/v1/devices/{id}/star-configurations/printer-sensor,[].near_end,near_end,string,False,,3837,Paper remaining detection by near-end sensor,False
+GET,/api/v1/devices/{id}/star-configurations/printer-sensor,[].top_search,top_search,object,False,,3840,,False
+GET,/api/v1/devices/{id}/star-configurations/printer-sensor,[].top_search.control,control,string,False,,3841,Enabled/Disabled of Top Search,False
+GET,/api/v1/devices/{id}/star-configurations/printer-sensor,[].top_search.sensor,sensor,string,False,,3844,Sensors used for Top Search,False
+GET,/api/v1/devices/{id}/star-configurations/printer-sensor,[].top_search.power_on,power_on,string,False,,3847,Operation at power-on during Top Search control,False
+GET,/api/v1/devices/{id}/star-configurations/printer-sensor,[].top_search.cover_close,cover_close,string,False,,3850,Operation when cover is closed during Top Search control,False
+GET,/api/v1/devices/{id}/star-configurations/printer-sensor,[].top_search.black_mark,black_mark,object,False,,3853,,False
+GET,/api/v1/devices/{id}/star-configurations/printer-sensor,[].top_search.black_mark.mark_length_adjust,mark_length_adjust,string,False,,3854,Black mark length correction amount during paper head detection control by the black mark sensor,False
+GET,/api/v1/devices/{id}/star-configurations/printer-sensor,[].top_search.black_mark.stop_position_adjust,stop_position_adjust,string,False,,3857,Cutting position correction amount during paper head detection control by the black mark sensor,False
+GET,/api/v1/devices/{id}/star-configurations/printer-sensor,[].paper_taken,paper_taken,object,False,,3862,Hold print sensor settings,False
+GET,/api/v1/devices/{id}/star-configurations/printer-sensor,[].paper_taken.control,control,string,False,,3865,Enabled/Disabled of Hold Print,False
+GET,/api/v1/devices/{id}/star-configurations/printer-sensor,[].paper_taken.timeout,timeout,string,False,,3868,Hold Print Timeout,False
+GET,/api/v1/devices/{id}/star-configurations/printer-sensor,[].paper_taken.alarm,alarm,string,False,,3871,Enabled/Disabled of Alarm,False
+GET,/api/v1/devices/{id}/star-configurations/printer-sensor,[].paper_taken.status,status,string,False,,3874,Enabled/Disabled of Status,False
+GET,/api/v1/devices/{id}/star-configurations/printer-sensor,[].paper_taken.led,led,string,False,,3877,Enabled/Disabled of LED,False
+GET,/api/v1/devices/{id}/star-configurations/top-search,[].control,control,string,False,,3928,Enabled/Disabled of Top Search,False
+GET,/api/v1/devices/{id}/star-configurations/top-search,[].sensor,sensor,string,False,,3931,Sensors used for Top Search,False
+GET,/api/v1/devices/{id}/star-configurations/top-search,[].power_on,power_on,string,False,,3934,Operation at power-on during Top Search control,False
+GET,/api/v1/devices/{id}/star-configurations/top-search,[].cover_close,cover_close,string,False,,3937,Operation when cover is closed during Top Search control,False
+GET,/api/v1/devices/{id}/star-configurations/top-search,[].black_mark,black_mark,object,False,,3940,,False
+GET,/api/v1/devices/{id}/star-configurations/top-search,[].black_mark.mark_length_adjust,mark_length_adjust,string,False,,3941,Black mark length correction amount during paper head detection control by the black mark sensor,False
+GET,/api/v1/devices/{id}/star-configurations/top-search,[].black_mark.stop_position_adjust,stop_position_adjust,string,False,,3944,Cutting position correction amount during paper head detection control by the black mark sensor,False
+GET,/api/v1/devices/{id}/star-configurations/black-mark,[].mark_length_adjust,mark_length_adjust,string,False,,3990,Black mark length correction amount during paper head detection control by the black mark sensor,False
+GET,/api/v1/devices/{id}/star-configurations/black-mark,[].stop_position_adjust,stop_position_adjust,string,False,,3993,Cutting position correction amount during paper head detection control by the black mark sensor,False
+GET,/api/v1/devices/{id}/star-configurations/paper-taken,[].control,control,string,False,,4038,Enabled/Disabled of Hold Print,False
+GET,/api/v1/devices/{id}/star-configurations/paper-taken,[].timeout,timeout,string,False,,4041,Hold Print Timeout,False
+GET,/api/v1/devices/{id}/star-configurations/paper-taken,[].alarm,alarm,string,False,,4044,Enabled/Disabled of Alarm,False
+GET,/api/v1/devices/{id}/star-configurations/paper-taken,[].status,status,string,False,,4047,Enabled/Disabled of Status,False
+GET,/api/v1/devices/{id}/star-configurations/paper-taken,[].led,led,string,False,,4050,Enabled/Disabled of LED,False
+GET,/api/v1/devices/{id}/star-configurations/reduced-printing,[].horizontal_reduced_printing,horizontal_reduced_printing,string,False,,4095,Horizontal Reduced Printing,False
+GET,/api/v1/devices/{id}/star-configurations/reduced-printing,[].vertical_reduced_printing,vertical_reduced_printing,string,False,,4098,Vertical Reduced Printing,False
+GET,/api/v1/devices/{id}/star-configurations/reduced-printing,[].barcode_reduced_printing,barcode_reduced_printing,string,False,,4101,Barcode Reduced Printing,False
+GET,/api/v1/devices/{id}/star-configurations/reduced-printing,[].horizontal_paper_saving,horizontal_paper_saving,string,False,,4104,Horizontal Paper Saving,False
+GET,/api/v1/devices/{id}/star-configurations/reduced-printing,[].vertical_paper_saving,vertical_paper_saving,string,False,,4107,Vertical Paper Saving,False
+GET,/api/v1/devices/{id}/star-configurations/interface,[].general,general,object,False,,4157,,False
+GET,/api/v1/devices/{id}/star-configurations/interface,[].general.interface_lock_timeout,interface_lock_timeout,string,False,,4158,I/F switching wait time (Unit is seconds),False
+GET,/api/v1/devices/{id}/star-configurations/interface,[].general.communication_detection,communication_detection,string,False,,4161,Communication connection status detection,False
+GET,/api/v1/devices/{id}/star-configurations/interface,[].bluetooth,bluetooth,object,False,,4165,,False
+GET,/api/v1/devices/{id}/star-configurations/interface,[].bluetooth.device_name,device_name,string,False,,4166,Device name,False
+GET,/api/v1/devices/{id}/star-configurations/interface,[].bluetooth.ios_port_name,ios_port_name,string,False,,4169,iOS port name,False
+GET,/api/v1/devices/{id}/star-configurations/interface,[].bluetooth.new_pairing,new_pairing,string,False,,4172,New pairing,False
+GET,/api/v1/devices/{id}/star-configurations/interface,[].bluetooth.auto_connection,auto_connection,string,False,,4175,Auto-Connect feature in iOS,False
+GET,/api/v1/devices/{id}/star-configurations/interface,[].bluetooth.control,control,string,False,,4178,Bluetooth control,False
+GET,/api/v1/devices/{id}/star-configurations/interface,[].ble,ble,object,False,,4182,,False
+GET,/api/v1/devices/{id}/star-configurations/interface,[].ble.control,control,string,False,,4183,Bluetooth Low Energy control,False
+GET,/api/v1/devices/{id}/star-configurations/interface,[].network,network,array<object>,False,,4187,Network configuration list,False
+GET,/api/v1/devices/{id}/star-configurations/interface,[].network[].target_device,target_device,string,False,,4190,Target network,False
+GET,/api/v1/devices/{id}/star-configurations/interface,[].network[].dynamic,dynamic,object,False,,4193,,False
+GET,/api/v1/devices/{id}/star-configurations/interface,[].network[].dynamic.dhcp,dhcp,string,False,,4194,Automatic acquisition of IP address (DHCP),False
+GET,/api/v1/devices/{id}/star-configurations/interface,[].network[].static,static,object,False,,4198,,False
+GET,/api/v1/devices/{id}/star-configurations/interface,[].network[].static.ip_address,ip_address,string,False,,4199,Set IP Address.,False
+GET,/api/v1/devices/{id}/star-configurations/interface,[].network[].static.subnet_mask,subnet_mask,string,False,,4202,Set Subnet Mask.,False
+GET,/api/v1/devices/{id}/star-configurations/interface,[].network[].static.default_gateway,default_gateway,string,False,,4205,Set Default Gateway.,False
+GET,/api/v1/devices/{id}/star-configurations/interface,[].network[].control,control,string,False,,4209,Network control,False
+GET,/api/v1/devices/{id}/star-configurations/interface,[].network[].system_configurations,system_configurations,object,False,,4212,,False
+GET,/api/v1/devices/{id}/star-configurations/interface,[].network[].system_configurations.port9100,port9100,string,False,,4213,Print function on TCP/IP port 9100,False
+GET,/api/v1/devices/{id}/star-configurations/interface,[].network[].system_configurations.port9100_multi_session,port9100_multi_session,string,False,,4216,Multi-session in printing on TCP/IP port 9100,False
+GET,/api/v1/devices/{id}/star-configurations/interface,[].network[].system_configurations.port9100_data_timeout,port9100_data_timeout,string,False,,4219,Timeout time for printing on TCP/IP port 9100 (Unit is seconds),False
+GET,/api/v1/devices/{id}/star-configurations/interface,[].network[].system_configurations.port9101,port9101,string,False,,4222,TCP/IP port 9101,False
+GET,/api/v1/devices/{id}/star-configurations/interface,[].network[].system_configurations.udp22222,udp22222,string,False,,4225,UDP/IP Port 22222,False
+GET,/api/v1/devices/{id}/star-configurations/interface,[].network[].system_configurations.lpr,lpr,string,False,,4228,LPR function,False
+GET,/api/v1/devices/{id}/star-configurations/interface,[].network[].system_configurations.telnet,telnet,string,False,,4231,Telnet setting function,False
+GET,/api/v1/devices/{id}/star-configurations/interface,[].network[].system_configurations.port80,port80,string,False,,4234,HTTP server function using TCP port 80,False
+GET,/api/v1/devices/{id}/star-configurations/interface,[].network[].system_configurations.tcp22222,tcp22222,string,False,,4237,Authenticated reset function using TCP port 22222,False
+GET,/api/v1/devices/{id}/star-configurations/interface,[].network[].system_configurations.disconnect_message,disconnect_message,string,False,,4240,Link failure warning printing function,False
+GET,/api/v1/devices/{id}/star-configurations/interface,[].usb,usb,object,False,,4245,,False
+GET,/api/v1/devices/{id}/star-configurations/interface,[].usb.usb_c_function,usb_c_function,string,False,,4246,USB-C function,False
+GET,/api/v1/devices/{id}/star-configurations/interface,[].usb.serial_number,serial_number,string,False,,4249,USB Serial Number function,False
+GET,/api/v1/devices/{id}/star-configurations/interface,[].usb.serial_number_data,serial_number_data,string,False,,4252,USB Serial Number,False
+GET,/api/v1/devices/{id}/star-configurations/general,[].interface_lock_timeout,interface_lock_timeout,string,False,,4298,I/F switching wait time (Unit is seconds),False
+GET,/api/v1/devices/{id}/star-configurations/general,[].communication_detection,communication_detection,string,False,,4301,Communication connection status detection,False
+GET,/api/v1/devices/{id}/star-configurations/bluetooth,[].device_name,device_name,string,False,,4346,Device name,False
+GET,/api/v1/devices/{id}/star-configurations/bluetooth,[].ios_port_name,ios_port_name,string,False,,4349,iOS port name,False
+GET,/api/v1/devices/{id}/star-configurations/bluetooth,[].new_pairing,new_pairing,string,False,,4352,New pairing,False
+GET,/api/v1/devices/{id}/star-configurations/bluetooth,[].auto_connection,auto_connection,string,False,,4355,Auto-Connect feature in iOS,False
+GET,/api/v1/devices/{id}/star-configurations/bluetooth,[].control,control,string,False,,4358,Bluetooth control,False
+GET,/api/v1/devices/{id}/star-configurations/ble,[].control,control,string,False,,4403,Bluetooth Low Energy control,False
+GET,/api/v1/devices/{id}/star-configurations/network,[].target_device,target_device,string,False,,4448,Target network,False
+GET,/api/v1/devices/{id}/star-configurations/network,[].dynamic,dynamic,object,False,,4451,,False
+GET,/api/v1/devices/{id}/star-configurations/network,[].dynamic.dhcp,dhcp,string,False,,4452,Automatic acquisition of IP address (DHCP),False
+GET,/api/v1/devices/{id}/star-configurations/network,[].static,static,object,False,,4456,,False
+GET,/api/v1/devices/{id}/star-configurations/network,[].static.ip_address,ip_address,string,False,,4457,Set IP Address.,False
+GET,/api/v1/devices/{id}/star-configurations/network,[].static.subnet_mask,subnet_mask,string,False,,4460,Set Subnet Mask.,False
+GET,/api/v1/devices/{id}/star-configurations/network,[].static.default_gateway,default_gateway,string,False,,4463,Set Default Gateway.,False
+GET,/api/v1/devices/{id}/star-configurations/network,[].control,control,string,False,,4467,Network control,False
+GET,/api/v1/devices/{id}/star-configurations/network,[].system_configurations,system_configurations,object,False,,4470,,False
+GET,/api/v1/devices/{id}/star-configurations/network,[].system_configurations.port9100,port9100,string,False,,4471,Print function on TCP/IP port 9100,False
+GET,/api/v1/devices/{id}/star-configurations/network,[].system_configurations.port9100_multi_session,port9100_multi_session,string,False,,4474,Multi-session in printing on TCP/IP port 9100,False
+GET,/api/v1/devices/{id}/star-configurations/network,[].system_configurations.port9100_data_timeout,port9100_data_timeout,string,False,,4477,Timeout time for printing on TCP/IP port 9100 (Unit is seconds),False
+GET,/api/v1/devices/{id}/star-configurations/network,[].system_configurations.port9101,port9101,string,False,,4480,TCP/IP port 9101,False
+GET,/api/v1/devices/{id}/star-configurations/network,[].system_configurations.udp22222,udp22222,string,False,,4483,UDP/IP Port 22222,False
+GET,/api/v1/devices/{id}/star-configurations/network,[].system_configurations.lpr,lpr,string,False,,4486,LPR function,False
+GET,/api/v1/devices/{id}/star-configurations/network,[].system_configurations.telnet,telnet,string,False,,4489,Telnet setting function,False
+GET,/api/v1/devices/{id}/star-configurations/network,[].system_configurations.port80,port80,string,False,,4492,HTTP server function using TCP port 80,False
+GET,/api/v1/devices/{id}/star-configurations/network,[].system_configurations.tcp22222,tcp22222,string,False,,4495,Authenticated reset function using TCP port 22222,False
+GET,/api/v1/devices/{id}/star-configurations/network,[].system_configurations.disconnect_message,disconnect_message,string,False,,4498,Link failure warning printing function,False
+GET,/api/v1/devices/{id}/star-configurations/dynamic,[].dhcp,dhcp,string,False,,4544,Automatic acquisition of IP address (DHCP),False
+GET,/api/v1/devices/{id}/star-configurations/static,[].ip_address,ip_address,string,False,,4589,Set IP Address.,False
+GET,/api/v1/devices/{id}/star-configurations/static,[].subnet_mask,subnet_mask,string,False,,4592,Set Subnet Mask.,False
+GET,/api/v1/devices/{id}/star-configurations/static,[].default_gateway,default_gateway,string,False,,4595,Set Default Gateway.,False
+GET,/api/v1/devices/{id}/star-configurations/system-configurations,[].port9100,port9100,string,False,,4640,Print function on TCP/IP port 9100,False
+GET,/api/v1/devices/{id}/star-configurations/system-configurations,[].port9100_multi_session,port9100_multi_session,string,False,,4643,Multi-session in printing on TCP/IP port 9100,False
+GET,/api/v1/devices/{id}/star-configurations/system-configurations,[].port9100_data_timeout,port9100_data_timeout,string,False,,4646,Timeout time for printing on TCP/IP port 9100 (Unit is seconds),False
+GET,/api/v1/devices/{id}/star-configurations/system-configurations,[].port9101,port9101,string,False,,4649,TCP/IP port 9101,False
+GET,/api/v1/devices/{id}/star-configurations/system-configurations,[].udp22222,udp22222,string,False,,4652,UDP/IP Port 22222,False
+GET,/api/v1/devices/{id}/star-configurations/system-configurations,[].lpr,lpr,string,False,,4655,LPR function,False
+GET,/api/v1/devices/{id}/star-configurations/system-configurations,[].telnet,telnet,string,False,,4658,Telnet setting function,False
+GET,/api/v1/devices/{id}/star-configurations/system-configurations,[].port80,port80,string,False,,4661,HTTP server function using TCP port 80,False
+GET,/api/v1/devices/{id}/star-configurations/system-configurations,[].tcp22222,tcp22222,string,False,,4664,Authenticated reset function using TCP port 22222,False
+GET,/api/v1/devices/{id}/star-configurations/system-configurations,[].disconnect_message,disconnect_message,string,False,,4667,Link failure warning printing function,False
+GET,/api/v1/devices/{id}/star-configurations/usb,[].usb_c_function,usb_c_function,string,False,,4712,USB-C function,False
+GET,/api/v1/devices/{id}/star-configurations/usb,[].serial_number,serial_number,string,False,,4715,USB Serial Number function,False
+GET,/api/v1/devices/{id}/star-configurations/usb,[].serial_number_data,serial_number_data,string,False,,4718,USB Serial Number,False
+GET,/api/v1/devices/{id}/star-configurations/character,[].character_code,character_code,string,False,,4763,Character code,False
+GET,/api/v1/devices/{id}/star-configurations/character,[].special_region,special_region,string,False,,4766,Special region,False
+GET,/api/v1/devices/{id}/star-configurations/character,[].international_character,international_character,string,False,,4769,International character,False
+GET,/api/v1/devices/{id}/star-configurations/character,[].large_font,large_font,string,False,,4772,Large font usage,False
+GET,/api/v1/devices/{id}/star-configurations/character,[].code_page,code_page,string,False,,4775,Code page,False
+GET,/api/v1/devices/{id}/star-configurations/character,[].zero_style,zero_style,string,False,,4778,Zero style,False
+GET,/api/v1/devices/{id}/star-configurations/character,[].kanji_character_pitch,kanji_character_pitch,string,False,,4781,Kanji character pitch,False
+GET,/api/v1/devices/{id}/star-configurations/character,[].ank_character_pitch,ank_character_pitch,string,False,,4784,Ank character pitch,False
+GET,/api/v1/devices/{id}/star-configurations/printer-server-tls,[].certificate,certificate,string,False,,4829,Certificate Type,False
+GET,/api/v1/devices/{id}/star-configurations/steadylan,[].control,control,string,False,,4874,Enabled/Disabled of SteadyLan function,False
+GET,/api/v1/devices/{id}/star-configurations/steadylan,[].mode,mode,string,False,,4877,ios/Android/Windows/All of SteadyLan mode,False
+GET,/api/v1/devices/{id}/star-configurations/tetherlan,[].control,control,string,False,,4922,Enabled/Disabled of TetherLan function,False
+GET,/api/v1/devices/{id}/star-configurations/maintenance,[].cleaning_notification_led,cleaning_notification_led,string,False,,4967,Enabled/Disabled of LED notification function for parts cleaning,False
+GET,/api/v1/devices/{id}/star-configurations/maintenance,[].cleaning_notification_print,cleaning_notification_print,string,False,,4970,Enabled/Disabled of Print notification function for parts cleaning,False
+GET,/api/v1/devices/{id}/star-configurations/maintenance,[].cleaning_notification_status,cleaning_notification_status,string,False,,4973,Enabled/Disabled of Status notification function for parts cleaning,False
+GET,/api/v1/devices/{id}/star-configurations/maintenance,[].replacement_notification_led,replacement_notification_led,string,False,,4976,Enabled/Disabled of LED notification function for parts replacement,False
+GET,/api/v1/devices/{id}/star-configurations/maintenance,[].replacement_notification_print,replacement_notification_print,string,False,,4979,Enabled/Disabled of Print notification function for parts replacement,False
+GET,/api/v1/devices/{id}/star-configurations/maintenance,[].replacement_notification_status,replacement_notification_status,string,False,,4982,Enabled/Disabled of Status notification function for parts replacement,False
+GET,/api/v1/devices/{id}/status/asb,[].asb_version_number,asb_version_number,string,True,,5214,(ASB) Version number,False
+GET,/api/v1/devices/{id}/status/asb,[].auto_cutter_error,auto_cutter_error,boolean,False,,5217,Auto-cutter error,False
+GET,/api/v1/devices/{id}/status/asb,[].cover_status,cover_status,boolean,False,,5220,Cover status,False
+GET,/api/v1/devices/{id}/status/asb,[].eeprom_access_error,eeprom_access_error,boolean,False,,5223,EEPROM access error,False
+GET,/api/v1/devices/{id}/status/asb,[].etb_comand,etb_comand,boolean,False,,5226,ETB command,False
+GET,/api/v1/devices/{id}/status/asb,[].etb_counter,etb_counter,string,True,,5229,ETB counter,False
+GET,/api/v1/devices/{id}/status/asb,[].flash_access_error,flash_access_error,boolean,False,,5232,FLASH access error,False
+GET,/api/v1/devices/{id}/status/asb,[].head_thermistor_error,head_thermistor_error,boolean,False,,5235,Head thermistor error,False
+GET,/api/v1/devices/{id}/status/asb,[].black_mark_error,black_mark_error,boolean,False,,5238,Black Mark error,False
+GET,/api/v1/devices/{id}/status/asb,[].paper_jam_error,paper_jam_error,boolean,False,,5241,Paper Jam error,False
+GET,/api/v1/devices/{id}/status/asb,[].high_temp_stopping,high_temp_stopping,boolean,False,,5244,Suspension due to high temperature of the print head,False
+GET,/api/v1/devices/{id}/status/asb,[].if_communication,if_communication,string,True,,5247,During communication I/,False
+GET,/api/v1/devices/{id}/status/asb,[].on_off_status,on_off_status,boolean,False,,5250,ON-LINE/OFF-LINE state,False
+GET,/api/v1/devices/{id}/status/asb,[].paper_end,paper_end,boolean,False,,5253,Paper end,False
+GET,/api/v1/devices/{id}/status/asb,[].paper_near_end,paper_near_end,boolean,False,,5256,Paper near end (inside),False
+GET,/api/v1/devices/{id}/status/asb,[].hold_print_status,hold_print_status,boolean,False,,5259,Hold Print status,False
+GET,/api/v1/devices/{id}/status/asb,[].printer_status_bytes,printer_status_bytes,string,True,,5262,Printer status number of bytes,False
+GET,/api/v1/devices/{id}/status/asb,[].sensor_adjustment_error,sensor_adjustment_error,boolean,False,,5265,Sensor adjustment error,False
+GET,/api/v1/devices/{id}/status/asb,[].sram_access_error,sram_access_error,boolean,False,,5268,SRAM access error,False
+GET,/api/v1/devices/{id}/status/asb,[].substrate_on_stopping,substrate_on_stopping,boolean,False,,5271,Printing suspension due to the board element being turned on,False
+GET,/api/v1/devices/{id}/status/asb,[].supply_voltge_error,supply_voltge_error,boolean,False,,5274,Power voltage error,False
+GET,/api/v1/devices/{id}/status/asb,[].roll_position_error,roll_position_error,boolean,False,,5277,Roll Position error,False
+GET,/api/v1/devices/{id}/status/asb,[].unrecoverable_error,unrecoverable_error,boolean,False,,5280,Unrecoverable error,False
+GET,/api/v1/devices/{id}/status/asb,[].cash_drawer_status,cash_drawer_status,boolean,False,,5283,Cash drawer 1-1 state,False
+GET,/api/v1/devices/{id}/status/asb,[].cash_drawer_status11,cash_drawer_status11,integer,False,,5286,Cash drawer 1-1 state,False
+GET,/api/v1/devices/{id}/status/asb,[].cash_drawer_status12,cash_drawer_status12,integer,False,,5289,Cash drawer 1-2 state,False
+GET,/api/v1/devices/{id}/status/asb,[].cash_drawer_status21,cash_drawer_status21,integer,False,,5292,Cash drawer 2-1 state,False
+GET,/api/v1/devices/{id}/status/asb,[].cash_drawer_status22,cash_drawer_status22,integer,False,,5295,Cash drawer 2-2 state,False
+GET,/api/v1/devices/{id}/status/asb,[].parts_replacement_notification,parts_replacement_notification,boolean,False,,5298,Parts Replacement Notification,False
+GET,/api/v1/devices/{id}/status/asb,[].cleaning_notification,cleaning_notification,boolean,False,,5301,Cleaning Notification,False
+GET,/api/v1/devices/{id}/status/asb,[].detected_paper_width,detected_paper_width,string,True,,5304,Paper Width,False
+GET,/api/v1/devices/{id}/status/asb,[].updated_at,updated_at,date-time,False,,5307,Date and time of update,False
+GET,/api/v1/devices/{id}/status/melody-speaker,[].model,model,string,True,,5352,Product model,False
+GET,/api/v1/devices/{id}/status/melody-speaker,[].version,version,string,True,,5355,Version,False
+GET,/api/v1/devices/{id}/status/melody-speaker,[].updated_at,updated_at,date-time,False,,5358,Date and time of update,False
+GET,/api/v1/devices/{id}/status/bluetooth,[].address,address,string,True,,5403,,False
+GET,/api/v1/devices/{id}/status/bluetooth,[].device_name,device_name,string,True,,5404,Device name,False
+GET,/api/v1/devices/{id}/status/bluetooth,[].ios_port_name,ios_port_name,string,True,,5407,iOS port name,False
+GET,/api/v1/devices/{id}/status/bluetooth,[].is_auto_connection,is_auto_connection,boolean,False,,5410,Auto Connection ON/OFF,False
+GET,/api/v1/devices/{id}/status/bluetooth,[].is_search_permitted_setting,is_search_permitted_setting,boolean,False,,5413,Search permission,False
+GET,/api/v1/devices/{id}/status/bluetooth,[].updated_at,updated_at,date-time,False,,5416,Date and time of update,False
+GET,/api/v1/devices/{id}/status/cloudprnt,[].cipher_suites_encryption_level,cipher_suites_encryption_level,string,True,,5461,Encryption level of cipher suites,False
+GET,/api/v1/devices/{id}/status/cloudprnt,[].https_trust_level,https_trust_level,string,True,,5464,Reliability level of HTTPS,False
+GET,/api/v1/devices/{id}/status/cloudprnt,[].is_service,is_service,boolean,False,,5467,ON/OFF of service,False
+GET,/api/v1/devices/{id}/status/cloudprnt,[].ntp_server,ntp_server,string,True,,5470,NTP server URL,False
+GET,/api/v1/devices/{id}/status/cloudprnt,[].ntp_server_option,ntp_server_option,string,True,,5473,NTP server option,False
+GET,/api/v1/devices/{id}/status/cloudprnt,[].polling_time,polling_time,integer,False,,5476,Polling time,False
+GET,/api/v1/devices/{id}/status/cloudprnt,[].server_url,server_url,string,True,,5479,Server URL,False
+GET,/api/v1/devices/{id}/status/cloudprnt,[].unique_id,unique_id,string,True,,5482,Unique ID,False
+GET,/api/v1/devices/{id}/status/cloudprnt,[].ssl_protocols,ssl_protocols,array<string>,False,,5485,SSL protocol,False
+GET,/api/v1/devices/{id}/status/cloudprnt,[].http_response_timeout,http_response_timeout,string,True,,5488,HTTP Response Timeout,False
+GET,/api/v1/devices/{id}/status/cloudprnt,[].updated_at,updated_at,date-time,False,,5491,Date and time of update,False
+GET,/api/v1/devices/{id}/status/logo,[].updated_at,updated_at,date-time,False,,5536,Date and time of update,False
+GET,/api/v1/devices/{id}/status/logo,[].items,items,array<object>,False,,5539,List,False
+GET,/api/v1/devices/{id}/status/logo,[].items[].key_code,key_code,string,True,,5542,Key code,False
+GET,/api/v1/devices/{id}/status/sbcs-font-version,[].updated_at,updated_at,date-time,False,,5588,Date and time of update,False
+GET,/api/v1/devices/{id}/status/sbcs-font-version,[].items,items,array<object>,False,,5591,List,False
+GET,/api/v1/devices/{id}/status/sbcs-font-version,[].items[].key,key,string,True,,5594,Key,False
+GET,/api/v1/devices/{id}/status/sbcs-font-version,[].items[].version,version,string,True,,5597,Version,False
+GET,/api/v1/devices/{id}/status/mbcs-font-version,[].updated_at,updated_at,date-time,False,,5643,Date and time of update,False
+GET,/api/v1/devices/{id}/status/mbcs-font-version,[].items,items,array<object>,False,,5646,List,False
+GET,/api/v1/devices/{id}/status/mbcs-font-version,[].items[].key,key,string,True,,5649,Key,False
+GET,/api/v1/devices/{id}/status/mbcs-font-version,[].items[].version,version,string,True,,5652,Version,False
+GET,/api/v1/devices/{id}/status/network,[].ios_mac_address,ios_mac_address,string,True,,5733,iOS MAC address,False
+GET,/api/v1/devices/{id}/status/network,[].tablet_mac_address,tablet_mac_address,string,True,,5736,Android MAC address,False
+GET,/api/v1/devices/{id}/status/network,[].mac_address,mac_address,string,True,,5739,MAC address,False
+GET,/api/v1/devices/{id}/status/network,[].clone_mac_address,clone_mac_address,string,True,,5742,Clone MAC address,False
+GET,/api/v1/devices/{id}/status/network,[].steadylan,steadylan,string,True,,5745,SteadyLAN setting,False
+GET,/api/v1/devices/{id}/status/network,[].tetherlan,tetherlan,string,True,,5748,TetherLAN setting,False
+GET,/api/v1/devices/{id}/status/network,[].updated_at,updated_at,date-time,False,,5751,Date and time of update,False
+GET,/api/v1/devices/{id}/status/usb-peripheral,[].pid,pid,string,True,,5831,PID,False
+GET,/api/v1/devices/{id}/status/usb-peripheral,[].vid,vid,string,True,,5834,VID,False
+GET,/api/v1/devices/{id}/status/usb-peripheral,[]._class,_class,string,True,,5837,Class,False
+GET,/api/v1/devices/{id}/status/usb-peripheral,[].subclass,subclass,string,True,,5840,Subclass,False
+GET,/api/v1/devices/{id}/status/usb-peripheral,[].category,category,string,True,,5843,Category,False
+GET,/api/v1/devices/{id}/status/usb-peripheral,[].status,status,boolean,False,,5846,Status,False

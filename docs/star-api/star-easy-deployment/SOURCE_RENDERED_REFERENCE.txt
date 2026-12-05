@@ -1,0 +1,1205 @@
+Easy Deployment
+ Devices
+Settings
+ API Key
+ Star Configuration
+ Options
+Reference
+ API
+ Webhook
+
+...
+Can I help you with anything?
+
+[account banner omitted]
+User Icon
+API
+The Easy Deployment service provides a REST-style HTTP API that can be used to manage, register, and initially set up printers.
+First, it can be used to securely call APIs from your applications. Generate an API Key.
+
+HOST: https://easy-deployment.smcs.io/api/v1
+
+API
+Flow
+Printer Management Registration ¶
+Start the authentication process required for printer management registration  ¶
+Start the authentication processPOST /accounts/device-operation/start
+The authentication process required for printer management registration will begin.
+
+Note
+
+After starting the authentication process via this API, please carry out Acquires printer cover open/close instructions during the authentication process.
+Please note that after starting the authentication process via this API, a 503 error will be returned until the authentication process is successful or fails.
+Please scan the serial number located on the back of the printer (shown in the red frame in the image below).
+
+Example URI
+POST  /accounts/device-operation/start
+RequestHide
+Headers
+Content-Type: application/json
+X-Api-Key: <example-api-key>
+Body
+{
+  "serial_number": "xxxxxxxxxxxxxxxx",
+  "star_config_id": "null"
+}
+Schema
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "properties": {
+    "serial_number": {
+      "type": "string",
+      "description": Printer serial number
+    },
+    "star_config_id": {
+      "type": "string",
+      "description": "The Star Configuration ID for which the initial setup will be performed. If not specified, the commonly specified Star Configuration ID will be selected, but if not specified, the initial setup will not be performed.
+    }
+  },
+  "required": [
+    "serial_number"
+  ]
+}
+Response   200Hide
+Headers
+Content-Type: application/json
+Response   400Hide
+Headers
+Content-Type: application/json
+Body
+{
+  "title": "One or more validation errors occurred",
+  "status": 400,
+  "detail": "Validation failed",
+  "errors": {
+    "serial_number": [
+      "The serial_number is required."
+    ]
+  }
+}
+Schema
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Error Title"
+    },
+    "status": {
+      "type": "number",
+      "description": "Error Code"
+    },
+    "detail": {
+      "type": "string",
+      "description": "Error Description"
+    },
+    "errors": {
+      "type": "object",
+      "properties": {
+        "serial_number": {
+          "type": "array",
+          "description": "Error Details for the Error Parameter"
+        }
+      },
+      "required": [
+        "serial_number"
+      ],
+      "additionalProperties": false,
+      "description": "Error Details"
+    }
+  },
+  "required": [
+    "title",
+    "status",
+    "detail",
+    "errors"
+  ],
+  "additionalProperties": false
+}
+Response   401Hide
+Headers
+Content-Type: application/json
+Body
+{
+  "title": "External Service Error",
+  "status": 401,
+  "detail": "Authentication failed."
+}
+Schema
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Error Title"
+    },
+    "status": {
+      "type": "number",
+      "description": "Error Code"
+    },
+    "detail": {
+      "type": "string",
+      "description": "Error Description"
+    }
+  },
+  "required": [
+    "title",
+    "status",
+    "detail"
+  ],
+  "additionalProperties": false
+}
+Response   500Hide
+Headers
+Content-Type: application/json
+Body
+{
+  "title": "Internal server error",
+  "status": 500,
+  "detail": "Exception Message."
+}
+Schema
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Error Title"
+    },
+    "status": {
+      "type": "number",
+      "description": "Error Code"
+    },
+    "detail": {
+      "type": "string",
+      "description": "Error Description"
+    }
+  },
+  "required": [
+    "title",
+    "status",
+    "detail"
+  ],
+  "additionalProperties": false
+}
+Response   503Hide
+Headers
+Content-Type: application/json
+Body
+{
+  "title": "External Service Error",
+  "status": 503,
+  "detail": "Failed to start awaiting user actions for serial number xxxxxxxxxxxxxxxx. Status code: InternalServerError"
+}
+Schema
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Error Title"
+    },
+    "status": {
+      "type": "number",
+      "description": "Error Code"
+    },
+    "detail": {
+      "type": "string",
+      "description": "Error Description"
+    }
+  },
+  "required": [
+    "title",
+    "status",
+    "detail"
+  ],
+  "additionalProperties": false
+}
+Acquires printer cover open/close instructions during the authentication process  ¶
+Acquires cover opening/closing instructionsGET /accounts/device-operation/{serialNumber}
+Returns the printer cover open/close command.
+
+Note
+
+Please start Start the authentication process required for printer management registration before using.
+Memo
+
+To authenticate the printer when the cover is opened or closed, please perform a polling call (recommended: every 2 seconds).
+If the printer cover is not opened or closed within 30 seconds, an error will occur. Please wait a while and then try again from Start the authentication process required for printer management registration.
+Stop polling when the response shows authorize=true or the id of the apply_star_configuration object.
+You can use the id of the apply_star_configuration object to check the progress of the printer configuration change. （Reference：Get the progress of printer setting changes）
+However, if you have configured the "Printer setup" Webhook, you will be notified of the progress, which is very convenient.
+Example URI
+GET  /accounts/device-operation/ xxxxxxxxxxxxxxxx
+URI ParametersHide
+serialNumber
+string  (required)  Example:  xxxxxxxxxxxxxxxx
+Printer serial number
+
+RequestHide
+Headers
+Content-Type: application/json
+X-Api-Key: <example-api-key>
+Response   200Hide
+Headers
+Content-Type: application/json
+Body
+{
+  "serial_number": "xxxxxxxxxxxxxxxx",
+  "runtime_status": "Running",
+  "created_time": "2025-09-12T05:48:48.3411267+00:00",
+  "last_updated_time": "2025-09-12T05:48:50.6572583+00:00",
+  "device_id": "xxxxxxxxxxxx",
+  "step": 1,
+  "prompt": "Cover Open",
+  "authorize": true,
+  "device_profile": {
+    "device_id": "xxxxxxxxxxxx",
+    "serial_number": "xxxxxxxxxxxxxxxx",
+    "mac_address": "00:1A:2B:3C:4D:5E",
+    "created_at": "2025-06-24T07:57:05.565Z",
+    "updated_at": "2025-10-14T00:21:17.192Z",
+    "hw_version": "2.0",
+    "model_name": "TSP100IV",
+    "model": "TSP143IV-UE SK",
+    "main_version": "3.0",
+    "boot_version": "3.0",
+    "font_file_version": "1.0",
+    "product_type": "TSP100IV",
+    "product_name": "TSP143IV-UE SK",
+    "body_color": "GY",
+    "image_url": "https://stsmcsprod.blob.core.windows.net/printers/img/tsp100IV/black.png"
+  },
+  "apply_star_configuration": {
+    "id": "xxxxxxxxxxx-3-xxxxxxxxxxxx"
+  }
+}
+Schema
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "properties": {
+    "serial_number": {
+      "type": "string",
+      "description": "Printer serial number"
+    },
+    "runtime_status": {
+      "type": "string",
+      "description": "Runtime status of an operation or process"
+    },
+    "created_time": {
+      "type": "string",
+      "description": "The timestamp indicating when the object was created (UTC)"
+    },
+    "last_updated_time": {
+      "type": "string",
+      "description": "Last update timestamp"
+    },
+    "device_id": {
+      "type": "string",
+      "description": "Printer device ID managed by Star Micronics Cloud Service"
+    },
+    "step": {
+      "type": "number",
+      "description": "The current step in the process"
+    },
+    "prompt": {
+      "type": "string",
+      "description": "The action associated with the current step"
+    },
+    "authorize": {
+      "type": "boolean",
+      "description": "Indicates whether the process has been approved"
+    },
+    "device_profile": {
+      "type": "object",
+      "properties": {
+        "device_id": {
+          "type": "string",
+          "description": "Printer device ID managed by Star Micronics Cloud Service"
+        },
+        "serial_number": {
+          "type": "string",
+          "description": "Printer serial number"
+        },
+        "mac_address": {
+          "type": "string",
+          "description": "Printer's MAC address"
+        },
+        "created_at": {
+          "type": "string",
+          "description": "Date and time (UTC) when the printer was registered (device ID was assigned)"
+        },
+        "updated_at": {
+          "type": "string",
+          "description": "Date and time (UTC) when the printer was last updated"
+        },
+        "hw_version": {
+          "type": "string",
+          "description": "Printer hardware version"
+        },
+        "model_name": {
+          "type": "string",
+          "description": "Printer model name"
+        },
+        "model": {
+          "type": "string",
+          "description": "Printer model"
+        },
+        "main_version": {
+          "type": "string",
+          "description": "Printer firmware main version"
+        },
+        "boot_version": {
+          "type": "string",
+          "description": "Printer firmware boot version"
+        },
+        "font_file_version": {
+          "type": "string",
+          "description": "Printer firmware font version"
+        },
+        "product_type": {
+          "type": "string",
+          "description": "Printer product type"
+        },
+        "product_name": {
+          "type": "string",
+          "description": "Printer product name"
+        },
+        "body_color": {
+          "type": "string",
+          "description": "Printer body color"
+        },
+        "image_url": {
+          "type": "string",
+          "description": "Printer image"
+        }
+      },
+      "required": [
+        "device_id",
+        "serial_number",
+        "mac_address",
+        "created_at",
+        "updated_at",
+        "hw_version",
+        "model_name",
+        "model",
+        "main_version",
+        "boot_version",
+        "font_file_version",
+        "product_type",
+        "product_name",
+        "body_color",
+        "image_url"
+      ],
+      "additionalProperties": false,
+      "description": "Registered printer details (available once the authentication process is complete)"
+    },
+    "apply_star_configuration": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Initial setup request ID"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false,
+      "description": "Detailed information about the initial setup for the printer (can be obtained when the initial setup is successful)"
+    }
+  },
+  "required": [
+    "serial_number",
+    "runtime_status",
+    "created_time",
+    "last_updated_time",
+    "device_id"
+  ]
+}
+Response   400Hide
+Headers
+Content-Type: application/json
+Body
+{
+  "title": "Invalid request parameter",
+  "status": 400,
+  "detail": "No user activity has been detected for 30 seconds. Please try again after some time."
+}
+Schema
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Error Title"
+    },
+    "status": {
+      "type": "number",
+      "description": "Error Code"
+    },
+    "detail": {
+      "type": "string",
+      "description": "Error Description"
+    }
+  },
+  "required": [
+    "title",
+    "status",
+    "detail"
+  ],
+  "additionalProperties": false
+}
+Response   401Hide
+Headers
+Content-Type: application/json
+Body
+{
+  "title": "External Service Error",
+  "status": 401,
+  "detail": "Authentication failed."
+}
+Schema
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Error Title"
+    },
+    "status": {
+      "type": "number",
+      "description": "Error Code"
+    },
+    "detail": {
+      "type": "string",
+      "description": "Error Description"
+    }
+  },
+  "required": [
+    "title",
+    "status",
+    "detail"
+  ],
+  "additionalProperties": false
+}
+Response   429Hide
+Headers
+Content-Type: application/json
+Body
+{
+  "title": "Too many requests",
+  "status": 429,
+  "detail": "TooManyRequests"
+}
+Schema
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Error Title"
+    },
+    "status": {
+      "type": "number",
+      "description": "Error Code"
+    },
+    "detail": {
+      "type": "string",
+      "description": "Error Description"
+    }
+  },
+  "required": [
+     "title",
+     "status",
+     "detail"
+  ],
+  "additionalProperties": false
+}
+Response   500Hide
+Headers
+Content-Type: application/json
+Body
+{
+  "title": "Internal server error",
+  "status": 500,
+  "detail": "Exception Message."
+}
+Schema
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Error Title"
+    },
+    "status": {
+      "type": "number",
+      "description": "Error Code"
+    },
+    "detail": {
+      "type": "string",
+      "description": "Error Description"
+    }
+  },
+  "required": [
+    "title",
+    "status",
+    "detail"
+  ],
+  "additionalProperties": false
+}
+Response   503Hide
+Headers
+Content-Type: application/json
+Body
+{
+  "title": "External Service Error",
+  "status": 503,
+  "detail": "Failed to start awaiting user actions for serial number xxxxxxxxxxxxxxxx. Status code: InternalServerError"
+}
+Schema
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Error Title"
+    },
+    "status": {
+      "type": "number",
+      "description": "Error Code"
+    },
+    "detail": {
+      "type": "string",
+      "description": "Error Description"
+    }
+  },
+  "required": [
+    "title",
+    "status",
+    "detail"
+  ],
+  "additionalProperties": false
+}
+Star Configuration Registration ¶
+Register the Star Configuration File  ¶
+Registration requestPOST /configurations/upload
+Register the Star Configuration File.
+
+Example URI
+POST  /configurations/upload
+RequestHide
+Headers
+Content-Type: application/json
+X-Api-Key: <example-api-key>
+Body
+{
+  "file_name": "xxxxxxxxxxxxxxxx",
+  "star_configuration_format": "Specify the JSON string of the Star Configuration File as is."
+}
+Schema
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "properties": {
+    "file_name": {
+      "type": "string",
+      "description": "File Name."
+    },
+    "star_configuration_format": {
+      "type": "string",
+      "description": "Specify the JSON string of the Star Configuration File as is."
+    }
+  },
+  "required": [
+    "file_name",
+    "star_configuration_format"
+  ]
+}
+Response   200Hide
+Headers
+Content-Type: application/json
+Body
+{
+  "id": "xxxxxxxxxxxx"
+}
+Schema
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Setting change request ID"
+    }
+  },
+  "required": [
+    "id"
+  ]
+}
+Response   400Hide
+Headers
+Content-Type: application/json
+Body
+{
+  "title": "One or more validation errors occurred",
+  "status": 400,
+  "detail": "Validation failed",
+  "errors": {
+    "file_name": [
+      "The file_name is required."
+    ],
+    "star_configuration_format": [
+      "The star_configuration_format must contain the key 'title' with the value 'star_configuration'."
+    ]
+  }
+}
+Schema
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Error Title"
+    },
+    "status": {
+      "type": "number",
+      "description": "Error Code"
+    },
+    "detail": {
+      "type": "string",
+      "description": "Error Description"
+    },
+    "errors": {
+      "type": "object",
+      "properties": {
+        "file_name": {
+          "type": "array",
+          "description": "Error Details for the Error Parameter"
+        },
+        "star_configuration_format": {
+          "type": "array",
+          "description": "Error Details for the Error Parameter"
+        }
+      },
+      "required": [
+        "file_name",
+        "star_configuration_format"
+      ],
+      "additionalProperties": false,
+      "description": "Error Details"
+    }
+  },
+  "required": [
+    "title",
+    "status",
+    "detail",
+    "errors"
+  ],
+  "additionalProperties": false
+}
+Response   401Hide
+Headers
+Content-Type: application/json
+Body
+{
+  "title": "External Service Error",
+  "status": 401,
+  "detail": "Authentication failed."
+}
+Schema
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Error Title"
+    },
+    "status": {
+      "type": "number",
+      "description": "Error Code"
+    },
+    "detail": {
+      "type": "string",
+      "description": "Error Description"
+    }
+  },
+  "required": [
+    "title",
+    "status",
+    "detail"
+  ],
+  "additionalProperties": false
+}
+Response   500Hide
+Headers
+Content-Type: application/json
+Body
+{
+  "title": "Internal server error",
+  "status": 500,
+  "detail": "Exception Message."
+}
+Schema
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Error Title"
+    },
+    "status": {
+      "type": "number",
+      "description": "Error Code"
+    },
+    "detail": {
+      "type": "string",
+      "description": "Error Description"
+    }
+  },
+  "required": [
+    "title",
+    "status",
+    "detail"
+  ],
+  "additionalProperties": false
+}
+Printer Settings ¶
+Change printer settings  ¶
+Setting change requestPOST /star-configurations
+Change the printer settings.
+
+Memo
+
+Use this if you want to change the settings for individual printers that are managed by your account.
+You can use the ID in the response result to check the progress of the printer setting changes. （Reference：Get the progress of printer setting changes）
+However, if you have configured the "Printer setup" Webhook, you will be notified of the progress, which is very convenient.
+Example URI
+POST  /star-configurations
+RequestHide
+Headers
+Content-Type: application/json
+X-Api-Key: <example-api-key>
+Body
+{
+  "serial_number": "xxxxxxxxxxxxxxxx",
+  "device_id": "xxxxxxxxxxxx",
+  "star_config_id": "xxxxxxxxxxxx"
+}
+Schema
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "properties": {
+    "serial_number": {
+      "type": "string",
+      "description": "Printer serial number"
+    },
+    "device_id": {
+      "type": "string",
+      "description": "Printer device ID managed by Star Micronics Cloud Service"
+    },
+    "star_config_id": {
+      "type": "string",
+      "description": "Star Configuration ID"
+    }
+  },
+  "required": [
+    "serial_number",
+    "device_id",
+    "star_config_id"
+  ]
+}
+Response   200Hide
+Headers
+Content-Type: application/json
+Body
+{
+  "device_id": "xxxxxxxxxxxx",
+  "id": "xxxxxxxxxxx-3-xxxxxxxxxxxx",
+  "star_config_id": "xxxxxxxxxxxx"
+}
+Schema
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "properties": {
+    "device_id": {
+      "type": "string",
+      "description": "Printer device ID managed by Star Micronics Cloud Service"
+    },
+    "id": {
+      "type": "string",
+      "description": "Setting change request ID"
+    },
+    "star_config_id": {
+      "type": "string",
+      "description": "Star Configuration ID"
+    }
+  },
+  "required": [
+    "device_id",
+    "id",
+    "star_config_id"
+  ]
+}
+Response   400Hide
+Headers
+Content-Type: application/json
+Body
+{
+  "title": "One or more validation errors occurred",
+  "status": 400,
+  "detail": "Validation failed",
+  "errors": {
+    "serial_number": [
+      "The serial_number is required."
+    ]
+  }
+}
+Schema
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Error Title"
+    },
+    "status": {
+      "type": "number",
+      "description": "Error Code"
+    },
+    "detail": {
+      "type": "string",
+      "description": "Error Description"
+    },
+    "errors": {
+      "type": "object",
+      "properties": {
+        "serial_number": {
+          "type": "array",
+          "description": "Error Details for the Error Parameter"
+        }
+      },
+      "required": [
+        "serial_number"
+      ],
+      "additionalProperties": false,
+      "description": "Error Details"
+    }
+  },
+  "required": [
+    "title",
+    "status",
+    "detail",
+    "errors"
+  ],
+  "additionalProperties": false
+}
+Response   401Hide
+Headers
+Content-Type: application/json
+Body
+{
+  "title": "External Service Error",
+  "status": 401,
+  "detail": "Authentication failed."
+}
+Schema
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Error Title"
+    },
+    "status": {
+      "type": "number",
+      "description": "Error Code"
+    },
+    "detail": {
+      "type": "string",
+      "description": "Error Description"
+    }
+  },
+  "required": [
+    "title",
+    "status",
+    "detail"
+  ],
+  "additionalProperties": false
+}
+Response   500Hide
+Headers
+Content-Type: application/json
+Body
+{
+  "title": "Internal server error",
+  "status": 500,
+  "detail": "Exception Message."
+}
+Schema
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Error Title"
+    },
+    "status": {
+      "type": "number",
+      "description": "Error Code"
+    },
+    "detail": {
+      "type": "string",
+      "description": "Error Description"
+    }
+  },
+  "required": [
+    "title",
+    "status",
+    "detail"
+  ],
+  "additionalProperties": false
+}
+Response   503Hide
+Headers
+Content-Type: application/json
+Body
+{
+  "title": "External Service Error",
+  "status": 503,
+  "detail": "Failed to start awaiting user actions for serial number xxxxxxxxxxxxxxxx. Status code: InternalServerError"
+}
+Schema
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Error Title"
+    },
+    "status": {
+      "type": "number",
+      "description": "Error Code"
+    },
+    "detail": {
+      "type": "string",
+      "description": "Error Description"
+    }
+  },
+  "required": [
+    "title",
+    "status",
+    "detail"
+  ],
+  "additionalProperties": false
+}
+Get the progress of printer setting changes  ¶
+Get the progress of a configuration changeGET /star-configurations/{id}
+Returns the date and time when the printer setting change was "Requested", "Retrieved" and "completed".
+
+Memo
+
+Acquires printer cover open/close instructions during the authentication process Alternatively, please use the ID from the response result of Change printer settings.
+However, if you have configured the "Printer setup" Webhook, you will be notified of the progress, which is very convenient.
+Example URI
+GET  /star-configurations/ xxxxxxxxxxx-3-xxxxxxxxxxxx
+URI ParametersHide
+id
+string  (required)  Example:  xxxxxxxxxxx-3-xxxxxxxxxxxx
+Setting change request ID
+
+RequestHide
+Headers
+Content-Type: application/json
+X-Api-Key: <example-api-key>
+Response   200Hide
+Headers
+Content-Type: application/json
+Body
+{
+  "requested_at": "2025-10-24T09:23:41.397",
+  "retrieved_at": "2025-10-24T09:23:41.397",
+  "completed_at": "2025-10-24T09:23:41.397"
+}
+Schema
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "properties": {
+    "requested_at": {
+      "type": "string",
+      "description": "Requested date and time of configuration change (UTC)"
+    },
+    "retrieved_at": {
+      "type": "string",
+      "description": "Date and time (UTC) when the printer received the setting request"
+    },
+    "completed_at": {
+      "type": "string",
+      "description": "Date and time (UTC) when the printer completed the setting request"
+    }
+  },
+  "required": [
+    "requested_at",
+    "retrieved_at",
+    "completed_at"
+  ]
+}
+Response   400Hide
+Headers
+Content-Type: application/json
+Body
+{
+  "title": "Invalid operation",
+  "status": 400,
+  "detail": "Failed to deserialize get config response."
+}
+Schema
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Error Title"
+    },
+    "status": {
+      "type": "number",
+      "description": "Error Code"
+    },
+    "detail": {
+      "type": "string",
+      "description": "Error Description"
+    }
+  },
+  "required": [
+    "title",
+    "status",
+    "detail"
+  ],
+  "additionalProperties": false
+}
+Response   401Hide
+Headers
+Content-Type: application/json
+Body
+{
+  "title": "External Service Error",
+  "status": 401,
+  "detail": "Authentication failed."
+}
+Schema
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Error Title"
+    },
+    "status": {
+      "type": "number",
+      "description": "Error Code"
+    },
+    "detail": {
+      "type": "string",
+      "description": "Error Description"
+    }
+  },
+  "required": [
+    "title",
+    "status",
+    "detail"
+  ],
+  "additionalProperties": false
+}
+Response   500Hide
+Headers
+Content-Type: application/json
+Body
+{
+  "title": "Internal server error",
+  "status": 500,
+  "detail": "Exception Message."
+}
+Schema
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Error Title"
+    },
+    "status": {
+      "type": "number",
+      "description": "Error Code"
+    },
+    "detail": {
+      "type": "string",
+      "description": "Error Description"
+    }
+  },
+  "required": [
+    "title",
+    "status",
+    "detail"
+  ],
+  "additionalProperties": false
+}
+Response   503Hide
+Headers
+Content-Type: application/json
+Body
+{
+  "title": "External Service Error",
+  "status": 503,
+  "detail": "Failed to retrieve configuration for config ID xxxxxxxxxxx"
+}
+Schema
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Error Title"
+    },
+    "status": {
+      "type": "number",
+      "description": "Error Code"
+    },
+    "detail": {
+      "type": "string",
+      "description": "3-xxxxxxxxxxxx. Status code: NotFound (string, required) - Error Description"
+    }
+  },
+  "required": [
+    "title",
+    "status",
+    "detail"
+  ],
+  "additionalProperties": false
+}
+© 2026 - Star Micronics Co., Ltd.

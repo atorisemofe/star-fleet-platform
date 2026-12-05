@@ -1,0 +1,33 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    env:
+      STARFLEET_TEST_CONNECTION: Host=localhost;Port=5432;Database=starfleet;Username=starfleet_app;Password=dev-only-change-me
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Start PostgreSQL and initialize tenant schema
+        run: |
+          docker compose up -d postgres
+          for attempt in $(seq 1 30); do
+            if docker compose exec -T postgres pg_isready -U starfleet_admin -d starfleet; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - name: Test API and tenant isolation
+        run: dotnet test StarFleet.slnx --configuration Release
+      - name: Build web application
+        working-directory: src/StarFleet.Web
+        run: npm install --no-audit --no-fund && npm run build
