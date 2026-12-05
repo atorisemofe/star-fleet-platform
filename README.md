@@ -11,7 +11,7 @@ Independent Star Micronics fleet-management SaaS build. This repository is isola
 - Supplied Star API references stored under `docs/star-api/`. No live Star API calls have been made.
 
 See [PROJECT_STATE.md](PROJECT_STATE.md) for implemented scope and the next tasks.
-GitHub Actions CI is scaffolded to run the PostgreSQL tenant-isolation test and build the web application; it has not run in this workspace.
+GitHub Actions CI runs the PostgreSQL tenant-isolation test and builds the web application. The latest completed run on the initial source checkpoint passed both steps. This local execution workspace still lacks the SDK and dependencies for local reruns.
 
 ## Local prerequisites
 
