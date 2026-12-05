@@ -58,7 +58,22 @@ public sealed class StarEasyDeploymentClient(HttpClient http, IConfiguration con
                     .OrderBy(name => name, StringComparer.Ordinal)
                     .ToArray();
                 if (fields.Length > 0)
-                    return $"Validation failed for field(s): {string.Join(", ", fields)}";
+                {
+                    var safeMessages = errors.EnumerateObject()
+                        .Where(property => fields.Contains(property.Name, StringComparer.Ordinal))
+                        .SelectMany(property => property.Value.ValueKind == JsonValueKind.Array
+                            ? property.Value.EnumerateArray().Where(value => value.ValueKind == JsonValueKind.String)
+                                .Select(value => (Field: property.Name, Message: value.GetString()))
+                            : Enumerable.Empty<(string Field, string? Message)>())
+                        .Where(item => (item.Field == "file_name" && item.Message == "The file_name is required.")
+                            || (item.Field == "star_configuration_format"
+                                && item.Message == "The star_configuration_format must contain the key 'title' with the value 'star_configuration'."))
+                        .Select(item => $"{item.Field}: {item.Message}")
+                        .ToArray();
+                    return safeMessages.Length > 0
+                        ? string.Join("; ", safeMessages)
+                        : $"Validation failed for field(s): {string.Join(", ", fields)}";
+                }
             }
             foreach (var propertyName in new[] { "detail", "title" })
             {
