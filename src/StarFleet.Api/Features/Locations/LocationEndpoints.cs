@@ -107,6 +107,11 @@ public static class LocationEndpoints
             if (location is null) return Results.NotFound();
             if (await db.ManagedDevices.AnyAsync(x => x.OrganizationId == organizationId && x.LocationId == locationId, ct))
                 return Results.Conflict(new { error = "Move or unassign devices from this location before deleting it." });
+            if (await db.DeviceRegistrationSessions.AnyAsync(x => x.OrganizationId == organizationId && x.LocationId == locationId &&
+                (x.Status == DeviceRegistrationStatus.Starting || x.Status == DeviceRegistrationStatus.Pending), ct))
+                return Results.Conflict(new { error = "Wait for or restart the active printer registration before deleting this location." });
+            await db.DeviceRegistrationSessions.Where(x => x.OrganizationId == organizationId && x.LocationId == locationId)
+                .ExecuteUpdateAsync(update => update.SetProperty(x => x.LocationId, (Guid?)null), ct);
             db.Locations.Remove(location);
             audit.Add(organizationId, allowed.UserId, "location.deleted", "location", locationId);
             await db.SaveChangesAsync(ct);

@@ -42,15 +42,6 @@ public sealed class TenantFoundationTests
         Assert.Contains(auditEvents!, x => x.Action == "location.created");
         Assert.Contains(auditEvents!, x => x.Action == "location.updated");
 
-        var registrationResponse = await owner.PostAsJsonAsync($"/api/v1/organizations/{organization.Id}/device-registrations",
-            new { serialNumber = "TEST-SERIAL-001", locationId = location.Id });
-        Assert.Equal(HttpStatusCode.Accepted, registrationResponse.StatusCode);
-        var registration = await registrationResponse.Content.ReadFromJsonAsync<RegistrationResponse>();
-        Assert.NotNull(registration);
-        var registrations = await (await owner.GetAsync($"/api/v1/organizations/{organization.Id}/device-registrations"))
-            .Content.ReadFromJsonAsync<RegistrationResponse[]>();
-        Assert.Contains(registrations!, x => x.Id == registration.Id && x.SerialNumber == "TEST-SERIAL-001");
-
         using var otherUser = factory.CreateClient();
         otherUser.DefaultRequestHeaders.Add("X-Dev-Subject", $"outsider-{Guid.NewGuid():N}");
         var crossTenantRead = await otherUser.GetAsync($"/api/v1/organizations/{organization.Id}/locations");
@@ -63,6 +54,15 @@ public sealed class TenantFoundationTests
         Assert.Equal(HttpStatusCode.NoContent, (await owner.DeleteAsync($"/api/v1/organizations/{organization.Id}/locations/{location.Id}")).StatusCode);
         var finalAudit = await (await owner.GetAsync($"/api/v1/organizations/{organization.Id}/audit-events")).Content.ReadFromJsonAsync<AuditEventResponse[]>();
         Assert.Contains(finalAudit!, x => x.Action == "location.deleted");
+
+        var registrationResponse = await owner.PostAsJsonAsync($"/api/v1/organizations/{organization.Id}/device-registrations",
+            new { serialNumber = "TEST-SERIAL-001", locationId = (Guid?)null });
+        Assert.Equal(HttpStatusCode.Accepted, registrationResponse.StatusCode);
+        var registration = await registrationResponse.Content.ReadFromJsonAsync<RegistrationResponse>();
+        Assert.NotNull(registration);
+        var registrations = await (await owner.GetAsync($"/api/v1/organizations/{organization.Id}/device-registrations"))
+            .Content.ReadFromJsonAsync<RegistrationResponse[]>();
+        Assert.Contains(registrations!, x => x.Id == registration.Id && x.SerialNumber == "TEST-SERIAL-001");
     }
 
     [Fact]
