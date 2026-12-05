@@ -3,7 +3,7 @@
 | Phase | Scope | Status |
 |---|---|---|
 | 0 Foundation | Isolated repo, API/web structure, PostgreSQL setup, docs, CI, test harness | In progress; local DB/CI validation blocked by missing runtime tools |
-| 1 Tenant foundation | OIDC, organizations, roles, locations, RLS, invitations, audit, UI | Partial: organization and location slice; local-only identity; invitations pending |
+| 1 Tenant foundation | OIDC, organizations, roles, locations, RLS, invitations, audit, UI | In progress: self-service OIDC sign-in/signup and first-organization onboarding wired; provider setup, invitations and broader team management pending |
 | 2 Star integration | Platform account and credentials, two service clients, synthetic Star transport | Not started |
 | 3 Registration | Durable registration sessions, ownership and registration UI | Not started |
 | 4 Monitoring | Batch status, observations/history, dashboard | Not started |
@@ -19,4 +19,4 @@
 
 ## Current work package
 
-Phase 0 baseline plus Phase 1 organization/location foundation. Next: get an SDK-capable environment, compile and run the API, bring up PostgreSQL and run the tenant integration test; then complete invitation/membership flows and UI authentication decision.
+Phase 0 baseline plus Phase 1 tenant foundation. Customer SPA OIDC and first-organization onboarding are implemented in source; next complete invitation/membership flows, configure a real OIDC provider, then validate build and tenant isolation in CI.

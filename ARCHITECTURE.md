@@ -8,7 +8,7 @@
 | Backend | C# / ASP.NET Core targeting .NET 10 | Source scaffolded; SDK unavailable here |
 | Data | PostgreSQL through EF Core; shared database and tenant keys | Initial schema implemented |
 | Tenant isolation | Application membership/role check plus PostgreSQL RLS on locations and audit events | Initial slice implemented; needs PostgreSQL tests |
-| Identity | External OIDC; API JWT validation outside Development | API boundary scaffolded; vendor and browser flow not selected |
+| Identity | External OIDC; SPA Authorization Code + PKCE; API JWT validation outside Development | Provider-neutral browser flow wired; provider registration/configuration remains deployment work |
 | Development identity | Header-based local-only handler registered only in Development | Implemented; never use in production |
 | Frontend | React + TypeScript + Vite | Initial organization/location interface |
 | Star boundary | Two service clients to be implemented in the same module | Not started |
@@ -26,8 +26,8 @@ Organization IDs in routes are selectors only. Membership lookup is the authorit
 
 ## Open decisions
 
-- Direct SPA OIDC flow or same-origin BFF before UI authentication is implemented.
-- Identity provider and invitation delivery provider.
+- Identity provider and provider-specific hosted signup URL.
+- Invitation delivery provider.
 - Production role provisioning and migration execution process.
 - Star credential vault / secret store and operational control model.
 - Whether and how customer operators receive explicitly scoped write permissions.
@@ -35,3 +35,9 @@ Organization IDs in routes are selectors only. Membership lookup is the authorit
 ## Initial API surface
 
 See `README.md` for routes. Error handling uses HTTP status codes and Problem Details for validation. OpenAPI is enabled. Pagination, rate limits, API keys, billing and external customer APIs are future work.
+
+## Self-service customer onboarding
+
+The customer SPA uses an external identity provider with Authorization Code + PKCE. Access tokens are held in memory and sent to the API as bearer tokens. The identity provider owns account creation; after the first sign-in, a customer creates an organization in the portal. The API binds the stable `(issuer, subject)` identity to an application user and atomically assigns the creator `OrgOwner`. Organization listing is membership-scoped, and tenant endpoints resolve access from active membership before querying data. The browser never establishes access by submitting an organization ID alone.
+
+The current development identity remains a local-only convenience. It is omitted from production builds and the API accepts it only in ASP.NET Core Development. Production deployments must configure the OIDC issuer/audience, SPA client, callback/logout URLs, API URL and exact allowed web origin. Hosted signup behavior is provider-specific and is configured with `VITE_OIDC_SIGNUP_URL` when the provider does not support the `screen_hint=signup` convention.

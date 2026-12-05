@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { api, type Location, type Organization } from '../api/client';
+import { useAuth } from '../auth/AuthProvider';
 
 function initials(name: string) { return name.split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase(); }
 
 export default function App() {
+  const auth = useAuth();
   const [organizations, setOrganizations] = useState<Organization[]>([]);
   const [selected, setSelected] = useState('');
   const [locations, setLocations] = useState<Location[]>([]);
@@ -16,20 +18,24 @@ export default function App() {
   const current = organizations.find(org => org.id === selected);
 
   const refreshOrganizations = useCallback(async () => {
+    if (auth.configured && !auth.user) { setOrganizations([]); setSelected(''); setLoading(false); return; }
     const items = await api.organizations();
     setOrganizations(items);
     if (!selected && items.length) setSelected(items[0].id);
     if (selected && !items.some(item => item.id === selected)) setSelected(items[0]?.id ?? '');
-  }, [selected]);
+  }, [auth.configured, auth.user, selected]);
 
   useEffect(() => {
+    if (!auth.ready) return;
+    if (auth.configured && !auth.user) { setLoading(false); return; }
     refreshOrganizations().catch(err => setError(err.message)).finally(() => setLoading(false));
-  }, [refreshOrganizations]);
+  }, [auth.ready, auth.configured, auth.user, refreshOrganizations]);
 
   useEffect(() => {
+    if (auth.configured && !auth.user) { setLocations([]); return; }
     if (!selected) { setLocations([]); return; }
     api.locations(selected).then(setLocations).catch(err => setError(err.message));
-  }, [selected]);
+  }, [auth.configured, auth.user, selected]);
 
   async function createOrganization(event: FormEvent) {
     event.preventDefault(); setBusy(true); setError('');
@@ -51,6 +57,12 @@ export default function App() {
     finally { setBusy(false); }
   }
 
+  if (!auth.ready) return <div className="auth-screen"><section className="auth-card"><div className="brand-mark">SF</div><h1>Loading your session…</h1></section></div>;
+  if (!auth.configured && !import.meta.env.DEV) return <div className="auth-screen"><section className="auth-card"><div className="brand-mark">SF</div><h1>Sign-in is not configured</h1><p>Set the OIDC authority and client ID for this deployment before opening the customer portal.</p></section></div>;
+  if (auth.configured && !auth.user) return <div className="auth-screen"><section className="auth-card"><div className="brand-mark">SF</div><div className="eyebrow">STAR FLEET</div><h1>Manage your printer fleet</h1><p>Sign in to your workspace or create an account to set up your organization.</p><button className="primary-button auth-action" onClick={() => void auth.signIn()}>Sign in</button><button className="secondary-button auth-action" onClick={auth.signUp}>Create an account</button></section></div>;
+
+  const displayName = auth.user?.profile.name || auth.user?.profile.email || 'Customer user';
+
   return <div className="shell">
     <aside className="sidebar">
       <div className="brand"><div className="brand-mark">SF</div><span>star fleet</span></div>
@@ -65,8 +77,8 @@ export default function App() {
     </aside>
 
     <main className="main-content" id="organizations">
-      <header className="topbar"><div className="breadcrumb">Workspace <span>/</span> <strong>Organizations</strong></div><div className="profile"><span className="avatar">LA</span><div><strong>Local workspace user</strong><small>Development session</small></div><span className="chevron">⌄</span></div></header>
-      <section className="page-heading"><div><div className="eyebrow">TENANT FOUNDATION</div><h1>Organizations</h1><p>Set up customer workspaces and their physical locations.</p></div><span className="dev-badge"><i /> LOCAL DEVELOPMENT</span></section>
+      <header className="topbar"><div className="breadcrumb">Workspace <span>/</span> <strong>Organizations</strong></div><div className="profile"><span className="avatar">{initials(displayName)}</span><div><strong>{displayName}</strong><small>{auth.configured ? 'Customer account' : 'Development session'}</small></div>{auth.configured && <button className="text-button" onClick={() => void auth.signOut()}>Sign out</button>}</div></header>
+      <section className="page-heading"><div><div className="eyebrow">YOUR WORKSPACE</div><h1>{organizations.length === 0 && !loading ? 'Set up your organization' : 'Organizations'}</h1><p>{organizations.length === 0 && !loading ? 'Create your organization to get started. You will be its owner.' : 'Manage the organizations you belong to and their physical locations.'}</p></div>{!auth.configured && <span className="dev-badge"><i /> LOCAL DEVELOPMENT</span>}</section>
       {error && <div className="alert" role="alert"><span>Something needs attention</span><p>{error}</p><button onClick={() => setError('')} aria-label="Dismiss error">×</button></div>}
       <div className="summary-grid">
         <article className="summary-card"><span className="summary-icon violet">▦</span><div><small>Organizations</small><strong>{organizations.length}</strong></div><span className="card-hint">in your workspace</span></article>
@@ -76,8 +88,8 @@ export default function App() {
       <div className="content-grid">
         <section className="panel organization-panel">
           <div className="panel-heading"><div><h2>Your organizations</h2><p>Choose a workspace to manage its locations.</p></div><span className="count-pill">{organizations.length}</span></div>
-          {loading ? <div className="state">Loading organizations…</div> : organizations.length === 0 ? <div className="empty-state"><div className="empty-art">▦</div><h3>Start with an organization</h3><p>Create a workspace for a customer or business unit. Members and devices will belong to an organization.</p></div> : <div className="org-list">{organizations.map(org => <button key={org.id} className={`org-row ${selected === org.id ? 'selected' : ''}`} onClick={() => setSelected(org.id)}><span className="org-avatar">{initials(org.name)}</span><span className="org-copy"><strong>{org.name}</strong><small>{org.role}</small></span><span className="row-arrow">›</span></button>)}</div>}
-          <form className="create-form" onSubmit={createOrganization}><label htmlFor="org-name">Create an organization</label><div className="field-row"><input id="org-name" value={orgName} onChange={e => setOrgName(e.target.value)} placeholder="e.g. Northstar Retail" maxLength={120} required /><button className="primary-button" disabled={busy}>Create</button></div></form>
+          {loading ? <div className="state">Loading organizations…</div> : organizations.length === 0 ? <div className="empty-state"><div className="empty-art">▦</div><h3>Start with your organization</h3><p>Create your workspace. Your account will become its owner, and only members you add will be able to access it.</p></div> : <div className="org-list">{organizations.map(org => <button key={org.id} className={`org-row ${selected === org.id ? 'selected' : ''}`} onClick={() => setSelected(org.id)}><span className="org-avatar">{initials(org.name)}</span><span className="org-copy"><strong>{org.name}</strong><small>{org.role}</small></span><span className="row-arrow">›</span></button>)}</div>}
+          <form className="create-form" onSubmit={createOrganization}><label htmlFor="org-name">{organizations.length ? 'Create another organization' : 'Organization name'}</label><div className="field-row"><input id="org-name" value={orgName} onChange={e => setOrgName(e.target.value)} placeholder="e.g. Northstar Retail" maxLength={120} required /><button className="primary-button" disabled={busy}>Create</button></div></form>
         </section>
         <section className="panel location-panel" id="locations">
           <div className="panel-heading"><div><h2>Locations</h2><p>{current ? `Physical sites managed by ${current.name}.` : 'Select an organization to view its sites.'}</p></div><span className="count-pill">{locations.length}</span></div>

@@ -1,13 +1,14 @@
 # Star Fleet
 
-Independent Star Micronics fleet-management SaaS build. This repository is isolated from the separate Claude implementation. The current checkpoint contains the Phase 0 foundation and an initial Phase 1 organization/location vertical slice.
+Independent Star Micronics fleet-management SaaS build. This repository is isolated from the separate Claude implementation. The current checkpoint contains the Phase 0 foundation and Phase 1 customer onboarding plus organization/location foundations.
 
 ## Current checkpoint
 
 - ASP.NET Core API source targeting .NET 10 with PostgreSQL / EF Core.
 - React + TypeScript organization and location screen.
 - PostgreSQL schema with tenant RLS policies and append-only audit event permissions.
-- Local development identity headers; production requires a configured OIDC issuer and audience.
+- Local development identity headers; production uses external OIDC Authorization Code + PKCE and requires a configured issuer and audience.
+- Customer self-service entry: a customer signs up with the configured identity provider, then creates an organization; the first organization creator becomes its owner.
 - Supplied Star API references stored under `docs/star-api/`. No live Star API calls have been made.
 
 See [PROJECT_STATE.md](PROJECT_STATE.md) for implemented scope and the next tasks.
@@ -32,6 +33,12 @@ The current execution workspace does not have .NET, Docker or PostgreSQL install
    npm run dev
    ```
 4. Open <http://localhost:5173>. Development requests use a local identity header, accepted only while the API runs in Development.
+
+## Customer sign-in configuration
+
+The local UI uses the development identity above. For a customer build, copy `src/StarFleet.Web/.env.example` to `src/StarFleet.Web/.env.local`, set the OIDC authority and public SPA client ID, and register the exact callback URI `/auth/callback` and logout URI with the identity provider. Configure `Authentication__Issuer`, `Authentication__Audience`, and `Web__Origin` for the API. The OIDC client must be a public client using Authorization Code + PKCE with the API audience and no client secret. Set `VITE_OIDC_SIGNUP_URL` to the provider's hosted registration URL if it does not support `screen_hint=signup`. After signup and first sign-in, the customer creates an organization in the app; the API gives that identity the `OrgOwner` role. Organization lists and tenant routes remain restricted to active members.
+
+OIDC provider configuration is not present in the repository. Until one is configured, the production build shows a configuration message and does not fall back to the development identity.
 
 The local PostgreSQL script uses fixed development-only passwords. Replace them before using any shared environment. It is a bootstrap migration, not a production secret-management pattern.
 

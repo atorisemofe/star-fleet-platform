@@ -1,15 +1,22 @@
 const apiBase = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:5080/api/v1';
+let accessTokenProvider: (() => Promise<string | null>) | null = null;
+export function setAccessTokenProvider(provider: () => Promise<string | null>) { accessTokenProvider = provider; }
 
 export type Organization = { id: string; name: string; role: string };
 export type Location = { id: string; name: string; timeZone: string | null; createdAt: string };
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const token = await accessTokenProvider?.();
+  const developmentHeaders = import.meta.env.DEV ? {
+    'X-Dev-Subject': 'local-operator',
+    'X-Dev-Name': 'Local workspace user'
+  } : {};
   const response = await fetch(`${apiBase}${path}`, {
     ...init,
     headers: {
       'Content-Type': 'application/json',
-      'X-Dev-Subject': 'local-operator',
-      'X-Dev-Name': 'Local workspace user',
+      ...developmentHeaders,
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...init?.headers
     }
   });
