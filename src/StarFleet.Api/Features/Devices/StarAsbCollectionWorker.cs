@@ -18,7 +18,7 @@ public sealed class StarAsbCollectionWorker(
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        var intervalMinutes = Math.Clamp(configuration.GetValue("Star:Monitoring:PollIntervalMinutes", 5), 1, 60);
+        var intervalMinutes = Math.Clamp(configuration.GetValue("Star:Monitoring:PollIntervalMinutes", 15), 1, 60);
         using var timer = new PeriodicTimer(TimeSpan.FromMinutes(intervalMinutes));
         while (!stoppingToken.IsCancellationRequested)
         {
