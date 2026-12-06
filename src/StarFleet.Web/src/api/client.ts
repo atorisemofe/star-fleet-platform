@@ -69,6 +69,8 @@ export const api = {
   devices: (organizationId: string) => request<ManagedDevice[]>(`/organizations/${organizationId}/devices`),
   deviceRegistrations: (organizationId: string) => request<DeviceRegistration[]>(`/organizations/${organizationId}/device-registrations`),
   configurations: (organizationId: string) => request<StarConfiguration[]>(`/organizations/${organizationId}/configurations`),
+  deleteConfiguration: (organizationId: string, configurationId: string) => request<void>(
+    `/organizations/${organizationId}/configurations/${configurationId}`, { method: 'DELETE' }),
   createConfiguration: (organizationId: string, name: string, fileName: string, starConfigurationFormat: string, stationId: string | null) => request<StarConfiguration>(
     `/organizations/${organizationId}/configurations`, { method: 'POST', body: JSON.stringify({ name, fileName, starConfigurationFormat, stationId }) }),
   startDeviceRegistration: (organizationId: string, serialNumber: string, locationId: string | null, configurationId: string | null, stationId: string | null) => request<Pick<DeviceRegistration, 'id' | 'serialNumber' | 'status' | 'createdAt' | 'starConfigId'>>(
