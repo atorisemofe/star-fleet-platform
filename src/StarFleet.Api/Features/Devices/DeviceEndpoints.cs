@@ -17,7 +17,7 @@ public static class DeviceEndpoints
     {
         var organizationGroup = api.MapGroup("/organizations/{organizationId:guid}/devices");
         organizationGroup.MapGet("", async (Guid organizationId, System.Security.Claims.ClaimsPrincipal principal,
-            OrganizationAccessService access, StarFleetDbContext db, CancellationToken ct) =>
+            OrganizationAccessService access, StarFleetDbContext db, IConfiguration configuration, CancellationToken ct) =>
         {
             var identity = OrganizationAccessService.From(principal);
             if (identity is null) return Results.Unauthorized();
@@ -33,7 +33,8 @@ public static class DeviceEndpoints
                 .Where(x => x.OrganizationId == organizationId)
                 .ToDictionaryAsync(x => x.ManagedDeviceId, ct);
             await tx.CommitAsync(ct);
-            var staleAfter = DateTimeOffset.UtcNow.AddMinutes(-10);
+            var pollIntervalMinutes = Math.Clamp(configuration.GetValue("Star:Monitoring:PollIntervalMinutes", 15), 1, 60);
+            var staleAfter = DateTimeOffset.UtcNow.AddMinutes(-(pollIntervalMinutes + 5));
             return Results.Ok(devices.Select(device =>
             {
                 statusCache.TryGetValue(device.Id, out var cached);
@@ -82,6 +83,66 @@ public static class DeviceEndpoints
             catch (StarOAuthReauthorizationRequiredException) { return Results.Problem("The platform owner must reconnect the shared SMCS account.", statusCode: 503); }
             catch (JsonException) { return Results.Problem("Star Printer Manager returned an invalid status history response.", statusCode: 502); }
             catch (HttpRequestException) { return Results.Problem("Star Printer Manager status history request failed.", statusCode: 502); }
+        });
+
+        organizationGroup.MapPost("/{deviceId:guid}/status/asb/refresh", async (Guid organizationId, Guid deviceId,
+            System.Security.Claims.ClaimsPrincipal principal, OrganizationAccessService access,
+            StarFleetDbContext db, IStarPrinterManagerClient star, CancellationToken ct) =>
+        {
+            var identity = OrganizationAccessService.From(principal);
+            if (identity is null) return Results.Unauthorized();
+            var allowed = await access.CheckAsync(identity, organizationId, OrganizationPermission.Read, ct);
+            if (allowed is null) return Results.NotFound();
+
+            var end = DateTimeOffset.UtcNow;
+            var start = end.AddHours(-24);
+            string starDeviceId;
+            await using (var tx = await db.Database.BeginTransactionAsync(ct))
+            {
+                await TenantSqlContext.SetAsync(db, organizationId, allowed.UserId, ct);
+                var device = await db.ManagedDevices.AsNoTracking()
+                    .SingleOrDefaultAsync(x => x.OrganizationId == organizationId && x.Id == deviceId, ct);
+                if (device is null) return Results.NotFound();
+                starDeviceId = device.StarDeviceId;
+                await tx.CommitAsync(ct);
+            }
+
+            IReadOnlyList<StarAsbStatus> history;
+            try { history = await star.GetAsbHistoryAsync(starDeviceId, start, end, ct); }
+            catch (StarIntegrationNotConfiguredException ex) { return Results.Problem(ex.Message, statusCode: 503); }
+            catch (StarOAuthReauthorizationRequiredException) { return Results.Problem("The platform owner must reconnect the shared SMCS account.", statusCode: 503); }
+            catch (JsonException) { return Results.Problem("Star Printer Manager returned an invalid status history response.", statusCode: 502); }
+            catch (HttpRequestException) { return Results.Problem("Star Printer Manager status history request failed.", statusCode: 502); }
+
+            var checkedAt = DateTimeOffset.UtcNow;
+            var latest = history.Count > 0 ? AsbStatusSnapshot.From(history[^1]) : null;
+            await using (var tx = await db.Database.BeginTransactionAsync(ct))
+            {
+                await TenantSqlContext.SetAsync(db, organizationId, allowed.UserId, ct);
+                var cache = await db.DeviceStatusCache.SingleOrDefaultAsync(x =>
+                    x.OrganizationId == organizationId && x.ManagedDeviceId == deviceId, ct);
+                if (cache is null)
+                {
+                    cache = new DeviceStatusCache { OrganizationId = organizationId, ManagedDeviceId = deviceId };
+                    db.DeviceStatusCache.Add(cache);
+                }
+                cache.LastAttemptedCheckAt = checkedAt;
+                if (latest is not null)
+                {
+                    if (!cache.ProviderUpdatedAt.HasValue || latest.UpdatedAt >= cache.ProviderUpdatedAt.Value)
+                    {
+                        cache.StatusJson = JsonSerializer.Serialize(latest, SnapshotJson);
+                        cache.ProviderUpdatedAt = latest.UpdatedAt;
+                    }
+                    cache.LastSuccessfulCheckAt = checkedAt;
+                    cache.LastErrorCategory = null;
+                }
+                else cache.LastErrorCategory = "NoObservation";
+                await db.SaveChangesAsync(ct);
+                await tx.CommitAsync(ct);
+            }
+
+            return Results.Ok(new { from = start, to = end, history = history.Select(AsbStatusSnapshot.From) });
         });
 
         organizationGroup.MapDelete("/{deviceId:guid}", async (Guid organizationId, Guid deviceId,
