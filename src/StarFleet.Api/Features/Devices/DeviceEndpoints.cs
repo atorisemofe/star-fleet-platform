@@ -38,7 +38,6 @@ public static class DeviceEndpoints
             {
                 statusCache.TryGetValue(device.Id, out var cached);
                 var lastChecked = cached?.LastSuccessfulCheckAt;
-                var providerUpdatedAt = cached?.ProviderUpdatedAt;
                 var latestStatus = cached?.StatusJson is { } json ? JsonSerializer.Deserialize<AsbStatusSnapshot>(json, SnapshotJson) : null;
                 return new
                 {
@@ -46,8 +45,10 @@ public static class DeviceEndpoints
                     device.ProductName, device.LocationId, device.StationId, device.AssignedAt,
                     latestStatus,
                     lastStatusCheckedAt = lastChecked,
-                    statusIsStale = !lastChecked.HasValue || lastChecked.Value < staleAfter ||
-                        !providerUpdatedAt.HasValue || providerUpdatedAt.Value < staleAfter
+                    // ASB history timestamps describe the most recent status change,
+                    // not the time of the latest successful poll. An unchanged printer
+                    // can legitimately have an old providerUpdatedAt value.
+                    statusIsStale = !lastChecked.HasValue || lastChecked.Value < staleAfter || latestStatus is null
                 };
             }));
         });
