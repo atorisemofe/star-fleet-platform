@@ -43,8 +43,8 @@ The first implementation projects the user-supplied ASB payload into an allow-li
 
 ## 5. Collection behavior
 
-- Run current-status collection in a server-side background worker; customer browsers read Star Fleet's API and never call SMCS directly. Fetch ASB history on demand through the API when a customer opens a device's history.
-- Use a conservative, configurable pilot cadence (implemented default: every 5 minutes). Confirm SMCS quotas, rate limits, history response size, and supported model behavior before committing to a production cadence.
+- Run current-status collection in a server-side background worker; customer browsers read Star Fleet's API and never call SMCS directly. Manual refresh fetches ASB history through the API and updates the cached latest observation.
+- Use a conservative, configurable pilot cadence (implemented default: every 15 minutes). The open Devices view refreshes cached summaries every minute; those browser refreshes query Star Fleet's database, not SMCS. Confirm SMCS quotas, rate limits, history response size, and supported model behavior before committing to a production cadence.
 - Coordinate work across API instances with a PostgreSQL advisory lock so the same fleet is not polled concurrently.
 - Failed calls retain the last successful snapshot and store only safe error categories and timestamps. The next scheduled cycle retries; exponential backoff remains future hardening.
 - When one poll fails, retain the last good current-status cache and mark it stale. A provider outage must not erase cached status or masquerade as a printer outage.
@@ -85,7 +85,7 @@ The product owner confirmed that SMCS returns a refresh token. Verify refresh-to
 ## 10. Suggested implementation sequence
 
 1. Implemented: platform-owner PKCE connection and callback, PostgreSQL encrypted token storage, access-token refresh, connection state, and shared Printer Manager client.
-2. Implemented: tenant-scoped ASB history endpoint, latest-observation cache with RLS, 5-minute collector coordinated by a PostgreSQL advisory lock, and Devices view for freshness/history.
+2. Implemented: tenant-scoped ASB history endpoint, latest-observation cache with RLS, 15-minute collector coordinated by a PostgreSQL advisory lock, auto-refreshing Devices view, and manual refresh that updates the cache and history.
 3. Next: add fake-provider contract and tenant-isolation tests, run hosted CI, then validate against an approved SMCS account/device and document token rotation, status semantics, response size, quotas, and history retention.
 
 The cadence, Star-provided history window, normalized health labels, and final current-status fields remain subject to the validation gates above.
