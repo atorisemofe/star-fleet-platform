@@ -24,7 +24,7 @@ public static class DeviceEndpoints
             await TenantSqlContext.SetAsync(db, organizationId, allowed.UserId, ct);
             var devices = await db.ManagedDevices.AsNoTracking().Where(x => x.OrganizationId == organizationId)
                 .OrderBy(x => x.DeviceName ?? x.SerialNumber)
-                .Select(x => new { x.Id, x.StarDeviceId, x.SerialNumber, x.DeviceName, x.ProductType, x.ProductName, x.LocationId, x.AssignedAt })
+                .Select(x => new { x.Id, x.StarDeviceId, x.SerialNumber, x.DeviceName, x.ProductType, x.ProductName, x.LocationId, x.StationId, x.AssignedAt })
                 .ToListAsync(ct);
             await tx.CommitAsync(ct);
             return Results.Ok(devices);
@@ -66,11 +66,43 @@ public static class DeviceEndpoints
             if (device.LocationId != request.LocationId)
             {
                 device.LocationId = request.LocationId;
+                device.StationId = null;
                 audit.Add(organizationId, allowed.UserId, "device.location_changed", "device", deviceId);
                 await db.SaveChangesAsync(ct);
             }
             await tx.CommitAsync(ct);
-            return Results.Ok(new { device.Id, device.LocationId });
+            return Results.Ok(new { device.Id, device.LocationId, device.StationId });
+        });
+
+        organizationGroup.MapPatch("/{deviceId:guid}/station", async (Guid organizationId, Guid deviceId,
+            UpdateDeviceStationRequest request, System.Security.Claims.ClaimsPrincipal principal,
+            OrganizationAccessService access, StarFleetDbContext db, AuditWriter audit, CancellationToken ct) =>
+        {
+            var identity = OrganizationAccessService.From(principal);
+            if (identity is null) return Results.Unauthorized();
+            var allowed = await access.CheckAsync(identity, organizationId, OrganizationPermission.ManageLocations, ct);
+            if (allowed is null) return Results.NotFound();
+            await using var tx = await db.Database.BeginTransactionAsync(ct);
+            await TenantSqlContext.SetAsync(db, organizationId, allowed.UserId, ct);
+            var device = await db.ManagedDevices.SingleOrDefaultAsync(x => x.OrganizationId == organizationId && x.Id == deviceId, ct);
+            if (device is null) return Results.NotFound();
+            PrinterStation? station = null;
+            if (request.StationId is not null)
+            {
+                station = await db.PrinterStations.SingleOrDefaultAsync(x => x.OrganizationId == organizationId && x.Id == request.StationId, ct);
+                if (station is null) return Results.ValidationProblem(new Dictionary<string, string[]> { ["stationId"] = ["Choose a station in this organization."] });
+                if (!await db.OrganizationConfigurations.AnyAsync(x => x.OrganizationId == organizationId && x.StationId == station.Id, ct))
+                    return Results.ValidationProblem(new Dictionary<string, string[]> { ["stationId"] = ["Upload a configuration for this station before assigning printers."] });
+            }
+            if (device.StationId != station?.Id || (station is not null && device.LocationId != station.LocationId))
+            {
+                device.StationId = station?.Id;
+                if (station is not null) device.LocationId = station.LocationId;
+                audit.Add(organizationId, allowed.UserId, "device.station_changed", "device", deviceId);
+                await db.SaveChangesAsync(ct);
+            }
+            await tx.CommitAsync(ct);
+            return Results.Ok(new { device.Id, device.LocationId, device.StationId });
         });
 
         var platform = api.MapGroup("/platform");
@@ -136,7 +168,7 @@ public static class DeviceEndpoints
             {
                 OrganizationId = organizationId, StarDeviceId = starDeviceId,
                 SerialNumber = selected.SerialNumber, DeviceName = selected.DeviceName,
-                ProductType = selected.ProductType, ProductName = selected.ProductName, LocationId = request.LocationId,
+                ProductType = selected.ProductType, ProductName = selected.ProductName, LocationId = request.LocationId, StationId = null,
                 AssignedByIssuer = identity!.Issuer, AssignedBySubject = identity.Subject
             };
             db.ManagedDevices.Add(managed);
@@ -153,11 +185,12 @@ public static class DeviceEndpoints
             await db.SaveChangesAsync(ct);
             await tx.CommitAsync(ct);
             return Results.Created($"/api/v1/organizations/{organizationId}/devices/{managed.Id}", new
-            { managed.Id, managed.StarDeviceId, managed.SerialNumber, managed.DeviceName, managed.ProductType, managed.ProductName, managed.LocationId, managed.AssignedAt });
+            { managed.Id, managed.StarDeviceId, managed.SerialNumber, managed.DeviceName, managed.ProductType, managed.ProductName, managed.LocationId, managed.StationId, managed.AssignedAt });
         });
         return api;
     }
 
     public sealed record AssignDeviceRequest(string? StarDeviceId, Guid? LocationId);
     public sealed record UpdateDeviceLocationRequest(Guid? LocationId);
+    public sealed record UpdateDeviceStationRequest(Guid? StationId);
 }

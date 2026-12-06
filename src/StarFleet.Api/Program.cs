@@ -84,6 +84,7 @@ var api = app.MapGroup("/api/v1").RequireAuthorization();
 api.MapOrganizationEndpoints();
 api.MapOrganizationTeamEndpoints();
 api.MapLocationEndpoints();
+api.MapStationEndpoints();
 api.MapPlatformEndpoints();
 api.MapDeviceEndpoints();
 api.MapDeviceRegistrationEndpoints();

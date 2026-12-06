@@ -7,9 +7,10 @@ export type Location = { id: string; name: string; timeZone: string | null; crea
 export type AuditEvent = { id: string; actorUserId: string; action: string; targetType: string; targetId: string | null; detailsJson: string | null; occurredAt: string };
 export type OrganizationMember = { userId: string; isCurrentUser: boolean; name: string | null; email: string | null; role: string; status: string; joinedAt: string };
 export type Invitation = { id: string; email: string; role: string; createdAt: string; expiresAt: string };
-export type ManagedDevice = { id: string; starDeviceId: string; serialNumber: string | null; deviceName: string | null; productType: string | null; productName: string | null; locationId: string | null; assignedAt: string };
-export type DeviceRegistration = { id: string; serialNumber: string; status: 'Starting' | 'Pending' | 'Completed' | 'Failed' | 'TimedOut'; step: number | null; prompt: string | null; error: string | null; managedDeviceId: string | null; starConfigId: string | null; createdAt: string; updatedAt: string };
-export type StarConfiguration = { id: string; name: string; fileName: string; starConfigId: string; createdAt: string; locations: Array<{ id: string; name: string; isDefault: boolean }> };
+export type ManagedDevice = { id: string; starDeviceId: string; serialNumber: string | null; deviceName: string | null; productType: string | null; productName: string | null; locationId: string | null; stationId: string | null; assignedAt: string };
+export type DeviceRegistration = { id: string; serialNumber: string; status: 'Starting' | 'Pending' | 'Completed' | 'Failed' | 'TimedOut'; step: number | null; prompt: string | null; error: string | null; managedDeviceId: string | null; locationId: string | null; stationId: string | null; starConfigId: string | null; createdAt: string; updatedAt: string };
+export type PrinterStation = { id: string; locationId: string; name: string; createdAt: string; configuration: { id: string; name: string; fileName: string; starConfigId: string } | null };
+export type StarConfiguration = { id: string; name: string; fileName: string; starConfigId: string; createdAt: string; station: { id: string; name: string; locationId: string; locationName: string } | null };
 export type UpstreamDevice = { deviceId: string; deviceName: string | null; serialNumber: string | null; productType: string | null; productName: string | null; owned: boolean; active: boolean; assignedOrganizationId: string | null; assignedOrganizationName: string | null };
 export type PlatformOverview = { organizationCount: number; organizations: Array<{ id: string; name: string; createdAt: string; memberCount: number; locationCount: number }> };
 
@@ -38,6 +39,10 @@ export const api = {
   organizations: () => request<Organization[]>('/organizations'),
   createOrganization: (name: string) => request<Organization>('/organizations', { method: 'POST', body: JSON.stringify({ name }) }),
   locations: (organizationId: string) => request<Location[]>(`/organizations/${organizationId}/locations`),
+  stations: (organizationId: string, locationId: string) => request<PrinterStation[]>(`/organizations/${organizationId}/locations/${locationId}/stations`),
+  createStation: (organizationId: string, locationId: string, name: string) => request<PrinterStation>(`/organizations/${organizationId}/locations/${locationId}/stations`, { method: 'POST', body: JSON.stringify({ name }) }),
+  updateStation: (organizationId: string, locationId: string, stationId: string, name: string) => request<PrinterStation>(`/organizations/${organizationId}/locations/${locationId}/stations/${stationId}`, { method: 'PATCH', body: JSON.stringify({ name }) }),
+  deleteStation: (organizationId: string, locationId: string, stationId: string) => request<void>(`/organizations/${organizationId}/locations/${locationId}/stations/${stationId}`, { method: 'DELETE' }),
   createLocation: (organizationId: string, name: string, timeZone: string) =>
     request<Location>(`/organizations/${organizationId}/locations`, { method: 'POST', body: JSON.stringify({ name, timeZone: timeZone || null }) }),
   updateLocation: (organizationId: string, locationId: string, name: string, timeZone: string | null) =>
@@ -62,14 +67,14 @@ export const api = {
   devices: (organizationId: string) => request<ManagedDevice[]>(`/organizations/${organizationId}/devices`),
   deviceRegistrations: (organizationId: string) => request<DeviceRegistration[]>(`/organizations/${organizationId}/device-registrations`),
   configurations: (organizationId: string) => request<StarConfiguration[]>(`/organizations/${organizationId}/configurations`),
-  createConfiguration: (organizationId: string, name: string, fileName: string, starConfigurationFormat: string) => request<StarConfiguration>(
-    `/organizations/${organizationId}/configurations`, { method: 'POST', body: JSON.stringify({ name, fileName, starConfigurationFormat }) }),
-  setConfigurationLocations: (organizationId: string, configurationId: string, locationIds: string[], defaultLocationIds: string[]) => request<void>(
-    `/organizations/${organizationId}/configurations/${configurationId}/locations`, { method: 'PUT', body: JSON.stringify({ locationIds, defaultLocationIds }) }),
-  startDeviceRegistration: (organizationId: string, serialNumber: string, locationId: string | null) => request<Pick<DeviceRegistration, 'id' | 'serialNumber' | 'status' | 'createdAt'>>(
-    `/organizations/${organizationId}/device-registrations`, { method: 'POST', body: JSON.stringify({ serialNumber, locationId }) }),
+  createConfiguration: (organizationId: string, name: string, fileName: string, starConfigurationFormat: string, stationId: string | null) => request<StarConfiguration>(
+    `/organizations/${organizationId}/configurations`, { method: 'POST', body: JSON.stringify({ name, fileName, starConfigurationFormat, stationId }) }),
+  startDeviceRegistration: (organizationId: string, serialNumber: string, locationId: string | null, configurationId: string | null, stationId: string | null) => request<Pick<DeviceRegistration, 'id' | 'serialNumber' | 'status' | 'createdAt' | 'starConfigId'>>(
+    `/organizations/${organizationId}/device-registrations`, { method: 'POST', body: JSON.stringify({ serialNumber, locationId, configurationId, stationId }) }),
   setDeviceLocation: (organizationId: string, deviceId: string, locationId: string | null) => request<void>(
     `/organizations/${organizationId}/devices/${deviceId}/location`, { method: 'PATCH', body: JSON.stringify({ locationId }) }),
+  setDeviceStation: (organizationId: string, deviceId: string, stationId: string | null) => request<void>(
+    `/organizations/${organizationId}/devices/${deviceId}/station`, { method: 'PATCH', body: JSON.stringify({ stationId }) }),
   removeDevice: (organizationId: string, deviceId: string) => request<void>(
     `/organizations/${organizationId}/devices/${deviceId}`, { method: 'DELETE' }),
   platformAccess: () => request<{ isPlatformAdmin: boolean }>('/platform/access'),

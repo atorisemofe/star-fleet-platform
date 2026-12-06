@@ -114,7 +114,7 @@ public sealed class TenantFoundationTests
     }
 
     [Fact]
-    public async Task Operator_can_upload_configuration_assign_it_to_many_locations_and_registration_uses_location_default()
+    public async Task Operator_can_create_named_stations_and_register_printers_with_station_specific_configurations()
     {
         var connection = Environment.GetEnvironmentVariable("STARFLEET_TEST_CONNECTION")
             ?? throw new InvalidOperationException("Set STARFLEET_TEST_CONNECTION to a migrated PostgreSQL test database.");
@@ -150,8 +150,20 @@ public sealed class TenantFoundationTests
               "configurations": []
             }
             """;
+        var kitchenStation = await (await operatorClient.PostAsJsonAsync($"/api/v1/organizations/{organization.Id}/locations/{firstLocation!.Id}/stations",
+            new { name = "Kitchen" })).Content.ReadFromJsonAsync<StationResponse>();
+        var kioskStation = await (await operatorClient.PostAsJsonAsync($"/api/v1/organizations/{organization.Id}/locations/{firstLocation.Id}/stations",
+            new { name = "Kiosk" })).Content.ReadFromJsonAsync<StationResponse>();
+        var otherLocationStation = await (await operatorClient.PostAsJsonAsync($"/api/v1/organizations/{organization.Id}/locations/{secondLocation!.Id}/stations",
+            new { name = "Kitchen" })).Content.ReadFromJsonAsync<StationResponse>();
+        Assert.NotNull(kitchenStation);
+        Assert.NotNull(kioskStation);
+        Assert.NotNull(otherLocationStation);
+        Assert.Equal(HttpStatusCode.Conflict, (await operatorClient.PostAsJsonAsync(
+            $"/api/v1/organizations/{organization.Id}/locations/{firstLocation.Id}/stations", new { name = "Kitchen" })).StatusCode);
+
         var configurationResponse = await operatorClient.PostAsJsonAsync($"/api/v1/organizations/{organization.Id}/configurations",
-            new { name = "Standard store setup", fileName = "store.json", starConfigurationFormat = scf });
+            new { name = "Kitchen setup", fileName = "kitchen.json", stationId = kitchenStation!.Id, starConfigurationFormat = scf });
         Assert.Equal(HttpStatusCode.Created, configurationResponse.StatusCode);
         var fakeStar = Assert.IsType<FakeStarEasyDeploymentClient>(factory.Services.GetRequiredService<IStarEasyDeploymentClient>());
         Assert.Equal(JsonValueKind.Object, fakeStar.LastUploadedConfiguration.ValueKind);
@@ -159,19 +171,41 @@ public sealed class TenantFoundationTests
         var configuration = await configurationResponse.Content.ReadFromJsonAsync<ConfigurationResponse>();
         Assert.NotNull(configuration);
 
-        var assignment = await operatorClient.PutAsJsonAsync($"/api/v1/organizations/{organization.Id}/configurations/{configuration.Id}/locations",
-            new { locationIds = new[] { firstLocation!.Id, secondLocation!.Id }, defaultLocationIds = new[] { firstLocation.Id, secondLocation.Id } });
-        Assert.Equal(HttpStatusCode.OK, assignment.StatusCode);
         var catalog = await (await operatorClient.GetAsync($"/api/v1/organizations/{organization.Id}/configurations"))
             .Content.ReadFromJsonAsync<ConfigurationResponse[]>();
-        Assert.Equal(2, Assert.Single(catalog!).Locations.Length);
-        Assert.All(Assert.Single(catalog!).Locations, location => Assert.True(location.IsDefault));
+        Assert.Equal(kitchenStation.Id, Assert.Single(catalog!).Station?.Id);
 
+        var kioskConfigurationResponse = await operatorClient.PostAsJsonAsync($"/api/v1/organizations/{organization.Id}/configurations",
+            new { name = "Kiosk setup", fileName = "kiosk.json", stationId = kioskStation!.Id, starConfigurationFormat = scf });
+        Assert.Equal(HttpStatusCode.Created, kioskConfigurationResponse.StatusCode);
+        var kioskConfiguration = await kioskConfigurationResponse.Content.ReadFromJsonAsync<ConfigurationResponse>();
+        Assert.NotNull(kioskConfiguration);
+
+        var otherLocationConfigurationResponse = await operatorClient.PostAsJsonAsync($"/api/v1/organizations/{organization.Id}/configurations",
+            new { name = "Other store kitchen", fileName = "other-kitchen.json", stationId = otherLocationStation!.Id, starConfigurationFormat = scf });
+        Assert.Equal(HttpStatusCode.Created, otherLocationConfigurationResponse.StatusCode);
+        var otherLocationConfiguration = await otherLocationConfigurationResponse.Content.ReadFromJsonAsync<ConfigurationResponse>();
+        Assert.NotNull(otherLocationConfiguration);
         var registration = await owner.PostAsJsonAsync($"/api/v1/organizations/{organization.Id}/device-registrations",
-            new { serialNumber = "CONFIGURED-PRINTER-1", locationId = firstLocation.Id });
+            new { serialNumber = "CONFIGURED-KIOSK-1", locationId = firstLocation.Id, stationId = kioskStation.Id, configurationId = kioskConfiguration.Id });
         Assert.Equal(HttpStatusCode.Accepted, registration.StatusCode);
         var registrationBody = await registration.Content.ReadFromJsonAsync<RegistrationResponse>();
-        Assert.Equal(configuration.StarConfigId, registrationBody?.StarConfigId);
+        Assert.Equal(kioskConfiguration.StarConfigId, registrationBody?.StarConfigId);
+
+        var defaultRegistration = await owner.PostAsJsonAsync($"/api/v1/organizations/{organization.Id}/device-registrations",
+            new { serialNumber = "CONFIGURED-DEFAULT-1", locationId = secondLocation!.Id, stationId = otherLocationStation!.Id });
+        Assert.Equal(HttpStatusCode.Accepted, defaultRegistration.StatusCode);
+        var defaultRegistrationBody = await defaultRegistration.Content.ReadFromJsonAsync<RegistrationResponse>();
+        Assert.Equal(otherLocationConfiguration.StarConfigId, defaultRegistrationBody?.StarConfigId);
+
+        var wrongLocationRegistration = await owner.PostAsJsonAsync($"/api/v1/organizations/{organization.Id}/device-registrations",
+            new { serialNumber = "CONFIGURED-WRONG-LOCATION-1", locationId = secondLocation.Id, stationId = kioskStation.Id, configurationId = kioskConfiguration.Id });
+        Assert.Equal(HttpStatusCode.BadRequest, wrongLocationRegistration.StatusCode);
+
+        var otherOrganizationResponse = await owner.PostAsJsonAsync("/api/v1/organizations", new { name = "Other tenant" });
+        var otherOrganization = await otherOrganizationResponse.Content.ReadFromJsonAsync<OrganizationResponse>();
+        Assert.NotNull(otherOrganization);
+        Assert.Equal(HttpStatusCode.NotFound, (await owner.GetAsync($"/api/v1/organizations/{otherOrganization.Id}/locations/{firstLocation.Id}/stations")).StatusCode);
     }
 
     private sealed class ApiFactory(string connection) : WebApplicationFactory<Program>
@@ -212,7 +246,8 @@ public sealed class TenantFoundationTests
     private sealed record AuditEventResponse(Guid Id, string Action, string TargetType, Guid? TargetId, DateTimeOffset OccurredAt);
     private sealed record RegistrationResponse(Guid Id, string SerialNumber, string Status, int? Step, string? Prompt,
         string? Error, Guid? ManagedDeviceId, string? StarConfigId, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
+    private sealed record StationResponse(Guid Id, Guid LocationId, string Name, DateTimeOffset CreatedAt);
     private sealed record ConfigurationResponse(Guid Id, string Name, string FileName, string StarConfigId,
-        DateTimeOffset CreatedAt, ConfigurationLocationResponse[] Locations);
-    private sealed record ConfigurationLocationResponse(Guid Id, string Name, bool IsDefault);
+        DateTimeOffset CreatedAt, ConfigurationStationResponse? Station);
+    private sealed record ConfigurationStationResponse(Guid Id, string Name, Guid LocationId, string LocationName);
 }

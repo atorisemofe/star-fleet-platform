@@ -23,7 +23,7 @@ public static class DeviceRegistrationEndpoints
             var sessions = await db.DeviceRegistrationSessions.AsNoTracking()
                 .Where(x => x.OrganizationId == organizationId)
                 .OrderByDescending(x => x.CreatedAt).Take(20)
-                .Select(x => new { x.Id, x.SerialNumber, status = x.Status.ToString(), x.Step, x.Prompt, x.Error, x.ManagedDeviceId, x.StarConfigId, x.CreatedAt, x.UpdatedAt })
+                .Select(x => new { x.Id, x.SerialNumber, status = x.Status.ToString(), x.Step, x.Prompt, x.Error, x.ManagedDeviceId, x.LocationId, x.StationId, x.StarConfigId, x.CreatedAt, x.UpdatedAt })
                 .ToListAsync(ct);
             await tx.CommitAsync(ct);
             return Results.Ok(sessions);
@@ -50,19 +50,37 @@ public static class DeviceRegistrationEndpoints
                 return Results.Conflict(new { error = "A registration for this printer is already in progress." });
             await TenantSqlContext.SetPlatformAdminAsync(db, false, ct);
             await TenantSqlContext.SetAsync(db, organizationId, allowed.UserId, ct);
-            if (request.LocationId is not null && !await db.Locations.AnyAsync(x =>
-                x.OrganizationId == organizationId && x.Id == request.LocationId, ct))
+            var locationId = request.LocationId;
+            PrinterStation? selectedStation = null;
+            if (request.StationId is not null)
+            {
+                selectedStation = await db.PrinterStations.SingleOrDefaultAsync(x => x.OrganizationId == organizationId && x.Id == request.StationId, ct);
+                if (selectedStation is null)
+                    return Results.ValidationProblem(new Dictionary<string, string[]> { ["stationId"] = ["Choose a station in this organization."] });
+                if (locationId is not null && locationId != selectedStation.LocationId)
+                    return Results.ValidationProblem(new Dictionary<string, string[]> { ["stationId"] = ["The selected station does not belong to the selected location."] });
+                locationId = selectedStation.LocationId;
+            }
+            if (locationId is not null && !await db.Locations.AnyAsync(x =>
+                x.OrganizationId == organizationId && x.Id == locationId, ct))
                 return Results.ValidationProblem(new Dictionary<string, string[]> { ["locationId"] = ["The location does not belong to this organization."] });
 
             string? starConfigId = null;
-            if (request.LocationId is not null)
+            if (selectedStation is not null)
             {
-                starConfigId = await db.LocationConfigurations.AsNoTracking()
-                    .Where(x => x.OrganizationId == organizationId && x.LocationId == request.LocationId && x.IsDefault)
-                    .Join(db.OrganizationConfigurations.AsNoTracking(), assignment => new { assignment.OrganizationId, assignment.ConfigurationId },
-                        config => new { config.OrganizationId, ConfigurationId = config.Id }, (_, config) => config.StarConfigId)
-                    .SingleOrDefaultAsync(ct);
+                starConfigId = await db.OrganizationConfigurations.AsNoTracking()
+                    .Where(x => x.OrganizationId == organizationId && x.StationId == selectedStation.Id)
+                    .Select(x => x.StarConfigId).SingleOrDefaultAsync(ct);
+                if (starConfigId is null)
+                    return Results.ValidationProblem(new Dictionary<string, string[]> { ["stationId"] = ["Upload a configuration for this station before registering a printer to it."] });
+                if (request.ConfigurationId is not null && !await db.OrganizationConfigurations.AnyAsync(x =>
+                    x.OrganizationId == organizationId && x.StationId == selectedStation.Id && x.Id == request.ConfigurationId, ct))
+                    return Results.ValidationProblem(new Dictionary<string, string[]> { ["configurationId"] = ["Choose the configuration assigned to this station."] });
             }
+            else if (locationId is not null)
+                return Results.ValidationProblem(new Dictionary<string, string[]> { ["stationId"] = ["Choose a station at the selected location."] });
+            else if (request.ConfigurationId is not null)
+                return Results.ValidationProblem(new Dictionary<string, string[]> { ["configurationId"] = ["Select a location before choosing a configuration."] });
 
             var now = DateTimeOffset.UtcNow;
             var session = new DeviceRegistrationSession
@@ -73,7 +91,8 @@ public static class DeviceRegistrationEndpoints
                 CreatedByUserId = allowed.UserId,
                 CreatedByIssuer = identity.Issuer,
                 CreatedBySubject = identity.Subject,
-                LocationId = request.LocationId,
+                LocationId = locationId,
+                StationId = selectedStation?.Id,
                 StarConfigId = starConfigId,
                 CreatedAt = now,
                 UpdatedAt = now,
@@ -90,5 +109,5 @@ public static class DeviceRegistrationEndpoints
         return api;
     }
 
-    public sealed record StartRegistrationRequest(string? SerialNumber, Guid? LocationId);
+    public sealed record StartRegistrationRequest(string? SerialNumber, Guid? LocationId, Guid? ConfigurationId, Guid? StationId = null);
 }

@@ -80,6 +80,8 @@ public static class LocationEndpoints
             await TenantSqlContext.SetAsync(db, organizationId, allowed.UserId, ct);
             var location = await db.Locations.SingleOrDefaultAsync(x => x.OrganizationId == organizationId && x.Id == locationId, ct);
             if (location is null) return Results.NotFound();
+            if (await db.PrinterStations.AnyAsync(x => x.OrganizationId == organizationId && x.LocationId == locationId, ct))
+                return Results.Conflict(new { error = "Delete the location's printer stations before deleting the location." });
             if (await db.Locations.AnyAsync(x => x.OrganizationId == organizationId && x.Id != locationId && x.Name == name, ct))
                 return Results.Conflict(new { error = "A location with this name already exists." });
             if (location.Name != name || location.TimeZone != timeZone)

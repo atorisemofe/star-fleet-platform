@@ -25,7 +25,7 @@ public sealed class DeviceRegistrationProcessor(
                     && x.NextPollAt <= DateTimeOffset.UtcNow)
                 .OrderBy(x => x.NextPollAt).Take(20)
                 .Select(x => new RegistrationWorkItem(x.OrganizationId, x.Id, x.SerialNumber, x.Status,
-                    x.CreatedByUserId, x.CreatedByIssuer, x.CreatedBySubject, x.LocationId, x.StarConfigId, x.ExpiresAt))
+                    x.CreatedByUserId, x.CreatedByIssuer, x.CreatedBySubject, x.LocationId, x.StationId, x.StarConfigId, x.ExpiresAt))
                 .ToListAsync(ct);
             await tx.CommitAsync(ct);
         }
@@ -143,6 +143,7 @@ public sealed class DeviceRegistrationProcessor(
             ProductType = profile.ProductType,
             ProductName = profile.ProductName,
             LocationId = item.LocationId,
+            StationId = item.StationId,
             AssignedByIssuer = item.CreatedByIssuer,
             AssignedBySubject = item.CreatedBySubject
         };
@@ -159,5 +160,5 @@ public sealed class DeviceRegistrationProcessor(
 
     private sealed record RegistrationWorkItem(Guid OrganizationId, Guid Id, string SerialNumber,
         DeviceRegistrationStatus Status, Guid CreatedByUserId, string CreatedByIssuer,
-        string CreatedBySubject, Guid? LocationId, string? StarConfigId, DateTimeOffset ExpiresAt);
+        string CreatedBySubject, Guid? LocationId, Guid? StationId, string? StarConfigId, DateTimeOffset ExpiresAt);
 }

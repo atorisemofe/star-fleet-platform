@@ -54,6 +54,15 @@ public sealed class Location
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
 }
 
+public sealed class PrinterStation
+{
+    public Guid OrganizationId { get; set; }
+    public Guid LocationId { get; set; }
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public required string Name { get; set; }
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+}
+
 public sealed class ManagedDevice
 {
     public Guid OrganizationId { get; set; }
@@ -64,6 +73,7 @@ public sealed class ManagedDevice
     public string? ProductType { get; set; }
     public string? ProductName { get; set; }
     public Guid? LocationId { get; set; }
+    public Guid? StationId { get; set; }
     public required string AssignedByIssuer { get; set; }
     public required string AssignedBySubject { get; set; }
     public DateTimeOffset AssignedAt { get; set; } = DateTimeOffset.UtcNow;
@@ -104,6 +114,7 @@ public sealed class DeviceRegistrationSession
     public required string CreatedByIssuer { get; set; }
     public required string CreatedBySubject { get; set; }
     public Guid? LocationId { get; set; }
+    public Guid? StationId { get; set; }
     public string? StarConfigId { get; set; }
     public int? Step { get; set; }
     public string? Prompt { get; set; }
@@ -122,22 +133,14 @@ public sealed class OrganizationConfiguration
     public required string Name { get; set; }
     public required string FileName { get; set; }
     public required string StarConfigId { get; set; }
+    public Guid? StationId { get; set; }
     public required string CreatedByIssuer { get; set; }
     public required string CreatedBySubject { get; set; }
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
-}
-
-public sealed class LocationConfiguration
-{
-    public Guid OrganizationId { get; set; }
-    public Guid LocationId { get; set; }
-    public Guid ConfigurationId { get; set; }
-    public bool IsDefault { get; set; }
-    public DateTimeOffset AssignedAt { get; set; } = DateTimeOffset.UtcNow;
 }
 
 public enum OrganizationRole { OrgOwner, OrgAdmin, OrgOperator, OrgViewer }
 public enum MembershipStatus { Invited, Active, Suspended }
 public enum DeviceRegistrationStatus { Starting, Pending, Completed, Failed, TimedOut }
 
-public enum OrganizationPermission { Read, ManageLocations, ManageMembers, ManageConfigurations, ManageBilling }
+public enum OrganizationPermission { Read, ManageLocations, ManageStations, ManageMembers, ManageConfigurations, ManageBilling }
