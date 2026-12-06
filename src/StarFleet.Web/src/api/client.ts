@@ -83,6 +83,8 @@ export const api = {
     `/organizations/${organizationId}/devices/${deviceId}`, { method: 'DELETE' }),
   asbHistory: (organizationId: string, deviceId: string) => request<{ from: string; to: string; history: AsbStatus[] }>(
     `/organizations/${organizationId}/devices/${deviceId}/status/asb`),
+  refreshAsbStatus: (organizationId: string, deviceId: string) => request<{ from: string; to: string; history: AsbStatus[] }>(
+    `/organizations/${organizationId}/devices/${deviceId}/status/asb/refresh`, { method: 'POST' }),
   platformAccess: () => request<{ isPlatformAdmin: boolean }>('/platform/access'),
   platformOverview: () => request<PlatformOverview>('/platform/overview'),
   smcsStatus: () => request<SmcsConnection>('/platform/smcs/status'),
