@@ -7,12 +7,12 @@
 | Application shape | ASP.NET Core modular monolith, grouped by feature | Implemented foundation |
 | Backend | C# / ASP.NET Core targeting .NET 10 | Source scaffolded; SDK unavailable here |
 | Data | PostgreSQL through EF Core; shared database and tenant keys | Initial schema implemented |
-| Tenant isolation | Application membership/role check plus PostgreSQL RLS on locations and audit events | Initial slice implemented; needs PostgreSQL tests |
+| Tenant isolation | Application membership/role check plus PostgreSQL RLS on tenant-owned records | Implemented for current organization, location, station, configuration, device, invitation and audit flows; CI covers integration paths |
 | Identity | External OIDC; SPA Authorization Code + PKCE; API JWT validation outside Development | Provider-neutral browser flow wired; provider registration/configuration remains deployment work |
 | Development identity | Header-based local-only handler registered only in Development | Implemented; never use in production |
-| Frontend | React + TypeScript + Vite | Initial organization/location interface |
-| Star boundary | Two service clients to be implemented in the same module | Not started |
-| Real-time / jobs | Durable PostgreSQL-backed work and SignalR later, after use cases exist | Deferred |
+| Frontend | React + TypeScript + Vite | Customer organization, team, location, station, configuration and device workflows implemented |
+| Star boundary | Easy Deployment and Printer Manager service clients stay server-side | Initial registration, SCF upload and inventory flows implemented |
+| Real-time / jobs | Durable PostgreSQL-backed registration work; SignalR later | Registration worker implemented; SignalR deferred |
 
 ## Tenant request path
 
@@ -46,4 +46,10 @@ The current development identity remains a local-only convenience. It is omitted
 
 Organization owners and admins can create invitations. The API stores only a SHA-256 token digest, limits invitations to seven days, requires a verified identity-provider email match on acceptance, and records acceptance in the tenant audit log. Invitation delivery is currently a copyable link; no email provider is configured. Owners alone can grant Admin or transfer ownership. An active-owner unique index plus explicit transfer operation prevents removal of the last owner. Platform administration uses an exact server-side OIDC issuer/subject allowlist and has a separate, read-only customer overview plus device assignment screen; customer roles never grant platform access.
 
-Customer-visible Star devices are explicit mappings between one organization and one upstream Star device ID. A global unique index prevents assignment to more than one customer. Customer device queries run through tenant checks and PostgreSQL RLS. The initial Star adapter calls only the documented Printer Manager inventory endpoint with a server-held access token and the `devices` read scope; it never requests the receipts scope. Token refresh, Easy Deployment registration, live status, configuration changes, and credentials vaulting remain future work. This initial adapter is a controlled integration hook, not production-ready OAuth token lifecycle management.
+Customer-visible Star devices are explicit mappings between one organization and one upstream Star device ID. A global unique index prevents assignment to more than one customer. Customer device queries run through tenant checks and PostgreSQL RLS. The Printer Manager inventory adapter calls the documented inventory endpoint with a server-held access token and the `devices` read scope; it never requests the receipts scope. Easy Deployment registration uses a durable PostgreSQL-backed worker, checks the printer authorization flow, then maps the returned printer to the selected station.
+
+## Location stations and printer configuration
+
+The customer hierarchy is Organization → Location → Station → Printers. A station has an organization-scoped, user-provided name and belongs to exactly one location. Names are not a fixed set of printer types. One station can contain several printers that use the same setup. Each station has at most one SCF configuration; uploading another SCF to that station replaces the Star configuration ID for future registrations, while existing printers keep their current setup until they are configured through a future device-update workflow.
+
+An SCF configuration belongs to one station in one organization. The API requires a station for new uploads and registration, and the database foreign keys and RLS scope station/configuration relationships by organization. The app does not retain raw SCF JSON. A station at another location needs its own upload, even if its SCF contents are identical. The migration converts old single-location assignments into stations; when an old configuration was assigned to multiple locations, only the first assigned location retains it and the others require their own upload.
