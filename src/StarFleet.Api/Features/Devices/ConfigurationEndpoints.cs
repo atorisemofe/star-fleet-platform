@@ -151,6 +151,30 @@ public static class ConfigurationEndpoints
             }
         });
 
+        group.MapDelete("/{configurationId:guid}", async (Guid organizationId, Guid configurationId,
+            ClaimsPrincipal principal, OrganizationAccessService access, StarFleetDbContext db,
+            AuditWriter audit, CancellationToken ct) =>
+        {
+            var identity = OrganizationAccessService.From(principal);
+            if (identity is null) return Results.Unauthorized();
+            var allowed = await access.CheckAsync(identity, organizationId, OrganizationPermission.ManageConfigurations, ct);
+            if (allowed is null) return Results.NotFound();
+
+            await using var tx = await db.Database.BeginTransactionAsync(ct);
+            await TenantSqlContext.SetAsync(db, organizationId, allowed.UserId, ct);
+            var configuration = await db.OrganizationConfigurations.SingleOrDefaultAsync(x =>
+                x.OrganizationId == organizationId && x.Id == configurationId, ct);
+            if (configuration is null) return Results.NotFound();
+
+            // Easy Deployment does not expose a delete API. This removes only the
+            // Star Fleet catalog/assignment record; the provider-side SCF remains.
+            db.OrganizationConfigurations.Remove(configuration);
+            audit.Add(organizationId, allowed.UserId, "configuration.removed_locally", "configuration", configuration.Id);
+            await db.SaveChangesAsync(ct);
+            await tx.CommitAsync(ct);
+            return Results.NoContent();
+        });
+
         return api;
     }
 
