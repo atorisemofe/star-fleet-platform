@@ -7,7 +7,7 @@ namespace StarFleet.Api.Integrations.Star;
 
 public interface IStarEasyDeploymentClient
 {
-    Task<string> UploadConfigurationAsync(string fileName, string configurationJson, CancellationToken ct);
+    Task<string> UploadConfigurationAsync(string fileName, JsonElement configuration, CancellationToken ct);
     Task StartRegistrationAsync(string serialNumber, string? starConfigId, CancellationToken ct);
     Task<StarRegistrationPoll> PollRegistrationAsync(string serialNumber, CancellationToken ct);
 }
@@ -23,11 +23,11 @@ public sealed class StarEasyDeploymentUploadException(HttpStatusCode statusCode,
 
 public sealed class StarEasyDeploymentClient(HttpClient http, IConfiguration configuration) : IStarEasyDeploymentClient
 {
-    public async Task<string> UploadConfigurationAsync(string fileName, string configurationJson, CancellationToken ct)
+    public async Task<string> UploadConfigurationAsync(string fileName, JsonElement configuration, CancellationToken ct)
     {
         ConfigureClient();
         using var response = await http.PostAsJsonAsync("configurations/upload",
-            new UploadConfigurationRequest(fileName, configurationJson), ct);
+            new UploadConfigurationRequest(fileName, configuration), ct);
         if (!response.IsSuccessStatusCode)
         {
             var providerDetail = await ReadSafeProviderDetailAsync(response, ct);
@@ -124,7 +124,7 @@ public sealed class StarEasyDeploymentClient(HttpClient http, IConfiguration con
 
     private sealed record UploadConfigurationRequest(
         [property: JsonPropertyName("file_name")] string FileName,
-        [property: JsonPropertyName("star_configuration_format")] string StarConfigurationFormat);
+        [property: JsonPropertyName("star_configuration_format")] JsonElement StarConfigurationFormat);
 
     private sealed record UploadConfigurationResponse([property: JsonPropertyName("id")] string? Id);
 

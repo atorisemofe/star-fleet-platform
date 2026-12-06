@@ -57,16 +57,24 @@ See JSON inventory for full captured request and response schemas and source lin
 
 Source line 598.
 
-- Upload a reusable SCF file as a JSON string inside an outer JSON object.
+- Upload a reusable SCF file in the outer JSON request.
 - Response id is used as configuration ID in subsequent requests; source describes it as setting change request ID.
+
+**Verified request behavior (2026-12-06):** a successful Postman request sends `star_configuration_format` as a nested JSON object. This differs from the captured schema below, which declares the field as a string. The API client sends the verified object form.
 
 Request example (as documented):
 ```json
 {
   "file_name": "xxxxxxxxxxxxxxxx",
-  "star_configuration_format": "Specify the JSON string of the Star Configuration File as is."
+  "star_configuration_format": {
+    "title": "star_configuration",
+    "version": "1.4.0",
+    "configurations": []
+  }
 }
 ```
+
+The source documentation labels `star_configuration_format` as a string; retain this note until Star clarifies the mismatch.
 
 | HTTP status | Example response |
 |---|---|

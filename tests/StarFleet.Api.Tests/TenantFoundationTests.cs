@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -153,8 +154,8 @@ public sealed class TenantFoundationTests
             new { name = "Standard store setup", fileName = "store.json", starConfigurationFormat = scf });
         Assert.Equal(HttpStatusCode.Created, configurationResponse.StatusCode);
         var fakeStar = Assert.IsType<FakeStarEasyDeploymentClient>(factory.Services.GetRequiredService<IStarEasyDeploymentClient>());
-        Assert.Equal("{\"title\":\"star_configuration\",\"version\":\"1.4.0\",\"configurations\":[]}",
-            fakeStar.LastUploadedConfigurationJson);
+        Assert.Equal(JsonValueKind.Object, fakeStar.LastUploadedConfiguration.ValueKind);
+        Assert.Equal("star_configuration", fakeStar.LastUploadedConfiguration.GetProperty("title").GetString());
         var configuration = await configurationResponse.Content.ReadFromJsonAsync<ConfigurationResponse>();
         Assert.NotNull(configuration);
 
@@ -193,10 +194,10 @@ public sealed class TenantFoundationTests
 
     private sealed class FakeStarEasyDeploymentClient : IStarEasyDeploymentClient
     {
-        public string? LastUploadedConfigurationJson { get; private set; }
-        public Task<string> UploadConfigurationAsync(string fileName, string configurationJson, CancellationToken ct)
+        public JsonElement LastUploadedConfiguration { get; private set; }
+        public Task<string> UploadConfigurationAsync(string fileName, JsonElement configuration, CancellationToken ct)
         {
-            LastUploadedConfigurationJson = configurationJson;
+            LastUploadedConfiguration = configuration.Clone();
             return Task.FromResult(Guid.NewGuid().ToString("N"));
         }
         public Task StartRegistrationAsync(string serialNumber, string? starConfigId, CancellationToken ct) => Task.CompletedTask;
