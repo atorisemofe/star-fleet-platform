@@ -1,17 +1,31 @@
 const apiBase = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:5080/api/v1';
+let accessTokenProvider: (() => Promise<string | null>) | null = null;
+export function setAccessTokenProvider(provider: () => Promise<string | null>) { accessTokenProvider = provider; }
 
 export type Organization = { id: string; name: string; role: string };
 export type Location = { id: string; name: string; timeZone: string | null; createdAt: string };
+export type AuditEvent = { id: string; actorUserId: string; action: string; targetType: string; targetId: string | null; detailsJson: string | null; occurredAt: string };
+export type OrganizationMember = { userId: string; isCurrentUser: boolean; name: string | null; email: string | null; role: string; status: string; joinedAt: string };
+export type Invitation = { id: string; email: string; role: string; createdAt: string; expiresAt: string };
+export type ManagedDevice = { id: string; starDeviceId: string; serialNumber: string | null; deviceName: string | null; productType: string | null; productName: string | null; locationId: string | null; stationId: string | null; assignedAt: string };
+export type DeviceRegistration = { id: string; serialNumber: string; status: 'Starting' | 'Pending' | 'Completed' | 'Failed' | 'TimedOut'; step: number | null; prompt: string | null; error: string | null; managedDeviceId: string | null; locationId: string | null; stationId: string | null; starConfigId: string | null; createdAt: string; updatedAt: string };
+export type PrinterStation = { id: string; locationId: string; name: string; createdAt: string; configuration: { id: string; name: string; fileName: string; starConfigId: string } | null };
+export type StarConfiguration = { id: string; name: string; fileName: string; starConfigId: string; createdAt: string; station: { id: string; name: string; locationId: string; locationName: string } | null };
+export type UpstreamDevice = { deviceId: string; deviceName: string | null; serialNumber: string | null; productType: string | null; productName: string | null; owned: boolean; active: boolean; assignedOrganizationId: string | null; assignedOrganizationName: string | null };
+export type PlatformOverview = { organizationCount: number; organizations: Array<{ id: string; name: string; createdAt: string; memberCount: number; locationCount: number }> };
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const token = await accessTokenProvider?.();
+  const headers = new Headers(init?.headers);
+  headers.set('Content-Type', 'application/json');
+  if (import.meta.env.DEV) {
+    headers.set('X-Dev-Subject', 'local-operator');
+    headers.set('X-Dev-Name', 'Local workspace user');
+  }
+  if (token) headers.set('Authorization', `Bearer ${token}`);
   const response = await fetch(`${apiBase}${path}`, {
     ...init,
-    headers: {
-      'Content-Type': 'application/json',
-      'X-Dev-Subject': 'local-operator',
-      'X-Dev-Name': 'Local workspace user',
-      ...init?.headers
-    }
+    headers
   });
   if (!response.ok) {
     const body = await response.json().catch(() => null);
@@ -25,6 +39,47 @@ export const api = {
   organizations: () => request<Organization[]>('/organizations'),
   createOrganization: (name: string) => request<Organization>('/organizations', { method: 'POST', body: JSON.stringify({ name }) }),
   locations: (organizationId: string) => request<Location[]>(`/organizations/${organizationId}/locations`),
+  stations: (organizationId: string, locationId: string) => request<PrinterStation[]>(`/organizations/${organizationId}/locations/${locationId}/stations`),
+  createStation: (organizationId: string, locationId: string, name: string) => request<PrinterStation>(`/organizations/${organizationId}/locations/${locationId}/stations`, { method: 'POST', body: JSON.stringify({ name }) }),
+  updateStation: (organizationId: string, locationId: string, stationId: string, name: string) => request<PrinterStation>(`/organizations/${organizationId}/locations/${locationId}/stations/${stationId}`, { method: 'PATCH', body: JSON.stringify({ name }) }),
+  deleteStation: (organizationId: string, locationId: string, stationId: string) => request<void>(`/organizations/${organizationId}/locations/${locationId}/stations/${stationId}`, { method: 'DELETE' }),
   createLocation: (organizationId: string, name: string, timeZone: string) =>
-    request<Location>(`/organizations/${organizationId}/locations`, { method: 'POST', body: JSON.stringify({ name, timeZone: timeZone || null }) })
+    request<Location>(`/organizations/${organizationId}/locations`, { method: 'POST', body: JSON.stringify({ name, timeZone: timeZone || null }) }),
+  updateLocation: (organizationId: string, locationId: string, name: string, timeZone: string | null) =>
+    request<Location>(`/organizations/${organizationId}/locations/${locationId}`, { method: 'PATCH', body: JSON.stringify({ name, timeZone }) }),
+  deleteLocation: (organizationId: string, locationId: string) =>
+    request<void>(`/organizations/${organizationId}/locations/${locationId}`, { method: 'DELETE' }),
+  auditEvents: (organizationId: string) => request<AuditEvent[]>(`/organizations/${organizationId}/audit-events`),
+  members: (organizationId: string) => request<OrganizationMember[]>(`/organizations/${organizationId}/members`),
+  invitations: (organizationId: string) => request<Invitation[]>(`/organizations/${organizationId}/invitations`),
+  inviteMember: (organizationId: string, email: string, role: string) => request<Invitation & { inviteToken: string }>(
+    `/organizations/${organizationId}/invitations`, { method: 'POST', body: JSON.stringify({ email, role }) }),
+  revokeInvitation: (organizationId: string, invitationId: string) => request<void>(
+    `/organizations/${organizationId}/invitations/${invitationId}`, { method: 'DELETE' }),
+  acceptInvitation: (organizationId: string, token: string) => request<{ organizationId: string; role: string }>(
+    `/organizations/${organizationId}/invitations/accept`, { method: 'POST', body: JSON.stringify({ token }) }),
+  updateMemberRole: (organizationId: string, memberId: string, role: string) => request<void>(
+    `/organizations/${organizationId}/members/${memberId}/role`, { method: 'PATCH', body: JSON.stringify({ role }) }),
+  suspendMember: (organizationId: string, memberId: string) => request<void>(
+    `/organizations/${organizationId}/members/${memberId}`, { method: 'DELETE' }),
+  transferOwnership: (organizationId: string, newOwnerUserId: string) => request<void>(
+    `/organizations/${organizationId}/ownership/transfer`, { method: 'POST', body: JSON.stringify({ newOwnerUserId }) }),
+  devices: (organizationId: string) => request<ManagedDevice[]>(`/organizations/${organizationId}/devices`),
+  deviceRegistrations: (organizationId: string) => request<DeviceRegistration[]>(`/organizations/${organizationId}/device-registrations`),
+  configurations: (organizationId: string) => request<StarConfiguration[]>(`/organizations/${organizationId}/configurations`),
+  createConfiguration: (organizationId: string, name: string, fileName: string, starConfigurationFormat: string, stationId: string | null) => request<StarConfiguration>(
+    `/organizations/${organizationId}/configurations`, { method: 'POST', body: JSON.stringify({ name, fileName, starConfigurationFormat, stationId }) }),
+  startDeviceRegistration: (organizationId: string, serialNumber: string, locationId: string | null, configurationId: string | null, stationId: string | null) => request<Pick<DeviceRegistration, 'id' | 'serialNumber' | 'status' | 'createdAt' | 'starConfigId'>>(
+    `/organizations/${organizationId}/device-registrations`, { method: 'POST', body: JSON.stringify({ serialNumber, locationId, configurationId, stationId }) }),
+  setDeviceLocation: (organizationId: string, deviceId: string, locationId: string | null) => request<void>(
+    `/organizations/${organizationId}/devices/${deviceId}/location`, { method: 'PATCH', body: JSON.stringify({ locationId }) }),
+  setDeviceStation: (organizationId: string, deviceId: string, stationId: string | null) => request<void>(
+    `/organizations/${organizationId}/devices/${deviceId}/station`, { method: 'PATCH', body: JSON.stringify({ stationId }) }),
+  removeDevice: (organizationId: string, deviceId: string) => request<void>(
+    `/organizations/${organizationId}/devices/${deviceId}`, { method: 'DELETE' }),
+  platformAccess: () => request<{ isPlatformAdmin: boolean }>('/platform/access'),
+  platformOverview: () => request<PlatformOverview>('/platform/overview'),
+  upstreamDevices: () => request<UpstreamDevice[]>('/platform/devices/upstream'),
+  assignDevice: (organizationId: string, starDeviceId: string) => request<ManagedDevice>(
+    `/platform/organizations/${organizationId}/devices`, { method: 'POST', body: JSON.stringify({ starDeviceId, locationId: null }) })
 };

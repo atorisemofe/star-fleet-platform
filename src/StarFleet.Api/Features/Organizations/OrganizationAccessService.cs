@@ -5,7 +5,7 @@ using StarFleet.Api.Domain;
 
 namespace StarFleet.Api.Features.Organizations;
 
-public sealed record CurrentIdentity(string Issuer, string Subject);
+public sealed record CurrentIdentity(string Issuer, string Subject, string? Email = null, bool EmailVerified = false, string? DisplayName = null);
 public sealed record OrganizationAccess(Guid UserId, OrganizationRole Role);
 
 public sealed class OrganizationAccessService(StarFleetDbContext db)
@@ -14,15 +14,31 @@ public sealed class OrganizationAccessService(StarFleetDbContext db)
     {
         var subject = principal.FindFirst("sub")?.Value;
         var issuer = principal.FindFirst("iss")?.Value;
-        return string.IsNullOrWhiteSpace(subject) || string.IsNullOrWhiteSpace(issuer)
-            ? null : new CurrentIdentity(issuer, subject);
+        if (string.IsNullOrWhiteSpace(subject) || string.IsNullOrWhiteSpace(issuer)) return null;
+        var emailVerified = string.Equals(principal.FindFirst("email_verified")?.Value, "true", StringComparison.OrdinalIgnoreCase);
+        var email = emailVerified ? principal.FindFirst("email")?.Value?.Trim().ToLowerInvariant() : null;
+        return new CurrentIdentity(issuer, subject, email, emailVerified, principal.FindFirst("name")?.Value ?? principal.Identity?.Name);
     }
 
     public async Task<Guid> EnsureUserAsync(CurrentIdentity identity, CancellationToken ct)
     {
         var user = await db.Users.SingleOrDefaultAsync(x => x.Issuer == identity.Issuer && x.Subject == identity.Subject, ct);
-        if (user is not null) return user.Id;
-        user = new ApplicationUser { Issuer = identity.Issuer, Subject = identity.Subject };
+        if (user is not null)
+        {
+            var changed = false;
+            if (identity.EmailVerified && !string.IsNullOrWhiteSpace(identity.Email) && (user.Email != identity.Email || !user.EmailVerified))
+            { user.Email = identity.Email; user.EmailVerified = true; changed = true; }
+            if (!string.IsNullOrWhiteSpace(identity.DisplayName) && user.DisplayName != identity.DisplayName)
+            { user.DisplayName = identity.DisplayName; changed = true; }
+            if (changed) await db.SaveChangesAsync(ct);
+            return user.Id;
+        }
+        user = new ApplicationUser
+        {
+            Issuer = identity.Issuer, Subject = identity.Subject,
+            Email = identity.EmailVerified ? identity.Email : null, EmailVerified = identity.EmailVerified,
+            DisplayName = identity.DisplayName
+        };
         db.Users.Add(user);
         try
         {
@@ -66,7 +82,9 @@ public sealed class OrganizationAccessService(StarFleetDbContext db)
     {
         OrganizationPermission.Read => true,
         OrganizationPermission.ManageLocations => role is OrganizationRole.OrgOwner or OrganizationRole.OrgAdmin,
+        OrganizationPermission.ManageStations => role is OrganizationRole.OrgOwner or OrganizationRole.OrgAdmin or OrganizationRole.OrgOperator,
         OrganizationPermission.ManageMembers => role is OrganizationRole.OrgOwner or OrganizationRole.OrgAdmin,
+        OrganizationPermission.ManageConfigurations => role is OrganizationRole.OrgOwner or OrganizationRole.OrgAdmin or OrganizationRole.OrgOperator,
         OrganizationPermission.ManageBilling => role is OrganizationRole.OrgOwner,
         _ => false
     };

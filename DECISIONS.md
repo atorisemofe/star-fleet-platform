@@ -27,3 +27,7 @@ Organization creation assigns creator as OrgOwner. OrgOwner and OrgAdmin may cre
 ## D007 — Unknown Star behavior stays unknown
 
 Supplied rendered docs are the primary evidence. Derived inventories aid navigation. No live API calls were made. Do not infer rate limits, batch guarantees, idempotency, completion meaning or webhook security from missing documentation.
+
+## D008 — Customer signup and first organization
+
+Customers authenticate through an external OIDC provider using SPA Authorization Code + PKCE. The identity provider handles registration. On first sign-in, the customer creates an organization in Star Fleet; the API assigns that authenticated identity `OrgOwner`. Organization lists and tenant routes are limited to active memberships. Tokens stay in browser memory. Provider-specific signup configuration is supplied through deployment settings.

@@ -5,6 +5,9 @@ public sealed class ApplicationUser
     public Guid Id { get; set; } = Guid.NewGuid();
     public required string Issuer { get; set; }
     public required string Subject { get; set; }
+    public string? Email { get; set; }
+    public bool EmailVerified { get; set; }
+    public string? DisplayName { get; set; }
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
     public List<OrganizationMember> Memberships { get; set; } = [];
 }
@@ -28,6 +31,20 @@ public sealed class OrganizationMember
     public ApplicationUser User { get; set; } = null!;
 }
 
+public sealed class OrganizationInvitation
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid OrganizationId { get; set; }
+    public required string Email { get; set; }
+    public OrganizationRole Role { get; set; }
+    public required string TokenHash { get; set; }
+    public Guid InvitedByUserId { get; set; }
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public DateTimeOffset ExpiresAt { get; set; }
+    public DateTimeOffset? AcceptedAt { get; set; }
+    public DateTimeOffset? RevokedAt { get; set; }
+}
+
 public sealed class Location
 {
     public Guid OrganizationId { get; set; }
@@ -35,6 +52,31 @@ public sealed class Location
     public required string Name { get; set; }
     public string? TimeZone { get; set; }
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+}
+
+public sealed class PrinterStation
+{
+    public Guid OrganizationId { get; set; }
+    public Guid LocationId { get; set; }
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public required string Name { get; set; }
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+}
+
+public sealed class ManagedDevice
+{
+    public Guid OrganizationId { get; set; }
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public required string StarDeviceId { get; set; }
+    public string? SerialNumber { get; set; }
+    public string? DeviceName { get; set; }
+    public string? ProductType { get; set; }
+    public string? ProductName { get; set; }
+    public Guid? LocationId { get; set; }
+    public Guid? StationId { get; set; }
+    public required string AssignedByIssuer { get; set; }
+    public required string AssignedBySubject { get; set; }
+    public DateTimeOffset AssignedAt { get; set; } = DateTimeOffset.UtcNow;
 }
 
 public sealed class AuditEvent
@@ -49,7 +91,56 @@ public sealed class AuditEvent
     public DateTimeOffset OccurredAt { get; set; } = DateTimeOffset.UtcNow;
 }
 
+public sealed class PlatformAuditEvent
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public required string ActorIssuer { get; set; }
+    public required string ActorSubject { get; set; }
+    public Guid OrganizationId { get; set; }
+    public required string Action { get; set; }
+    public required string TargetType { get; set; }
+    public Guid? TargetId { get; set; }
+    public string? DetailsJson { get; set; }
+    public DateTimeOffset OccurredAt { get; set; } = DateTimeOffset.UtcNow;
+}
+
+public sealed class DeviceRegistrationSession
+{
+    public Guid OrganizationId { get; set; }
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public required string SerialNumber { get; set; }
+    public DeviceRegistrationStatus Status { get; set; } = DeviceRegistrationStatus.Starting;
+    public Guid CreatedByUserId { get; set; }
+    public required string CreatedByIssuer { get; set; }
+    public required string CreatedBySubject { get; set; }
+    public Guid? LocationId { get; set; }
+    public Guid? StationId { get; set; }
+    public string? StarConfigId { get; set; }
+    public int? Step { get; set; }
+    public string? Prompt { get; set; }
+    public Guid? ManagedDeviceId { get; set; }
+    public string? Error { get; set; }
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public DateTimeOffset ExpiresAt { get; set; }
+    public DateTimeOffset NextPollAt { get; set; } = DateTimeOffset.UtcNow;
+}
+
+public sealed class OrganizationConfiguration
+{
+    public Guid OrganizationId { get; set; }
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public required string Name { get; set; }
+    public required string FileName { get; set; }
+    public required string StarConfigId { get; set; }
+    public Guid? StationId { get; set; }
+    public required string CreatedByIssuer { get; set; }
+    public required string CreatedBySubject { get; set; }
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+}
+
 public enum OrganizationRole { OrgOwner, OrgAdmin, OrgOperator, OrgViewer }
 public enum MembershipStatus { Invited, Active, Suspended }
+public enum DeviceRegistrationStatus { Starting, Pending, Completed, Failed, TimedOut }
 
-public enum OrganizationPermission { Read, ManageLocations, ManageMembers, ManageBilling }
+public enum OrganizationPermission { Read, ManageLocations, ManageStations, ManageMembers, ManageConfigurations, ManageBilling }
