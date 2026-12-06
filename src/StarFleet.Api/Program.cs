@@ -15,16 +15,19 @@ var connectionString = builder.Configuration.GetConnectionString("StarFleet")
         ? "Host=localhost;Port=5432;Database=starfleet;Username=starfleet_app;Password=dev-only-change-me"
         : throw new InvalidOperationException("ConnectionStrings:StarFleet is required."));
 
-builder.Services.AddDbContext<StarFleetDbContext>(options => options.UseNpgsql(connectionString));
+builder.Services.AddDbContextFactory<StarFleetDbContext>(options => options.UseNpgsql(connectionString));
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 builder.Services.AddScoped<OrganizationAccessService>();
 builder.Services.AddScoped<AuditWriter>();
 builder.Services.AddSingleton<PlatformAdminAccess>();
+builder.Services.AddSingleton<StarSmcsOAuthService>();
+builder.Services.AddHttpClient("StarOAuth");
 builder.Services.AddHttpClient<IStarPrinterManagerClient, StarPrinterManagerClient>();
 builder.Services.AddHttpClient<IStarEasyDeploymentClient, StarEasyDeploymentClient>();
 builder.Services.AddScoped<DeviceRegistrationProcessor>();
 builder.Services.AddHostedService<DeviceRegistrationWorker>();
+builder.Services.AddHostedService<StarAsbCollectionWorker>();
 
 if (builder.Environment.IsDevelopment())
 {
@@ -90,6 +93,8 @@ api.MapDeviceEndpoints();
 api.MapDeviceRegistrationEndpoints();
 api.MapConfigurationEndpoints();
 api.MapAuditEndpoints();
+api.MapStarSmcsOAuthEndpoints();
+app.MapStarSmcsOAuthEndpoints();
 
 app.Run();
 

@@ -15,6 +15,8 @@ services:
       - ./db/migrations/0004_device_registration.sql:/docker-entrypoint-initdb.d/004-device-registration.sql:ro
       - ./db/migrations/0005_organization_configurations.sql:/docker-entrypoint-initdb.d/005-organization-configurations.sql:ro
       - ./db/migrations/0006_printer_stations.sql:/docker-entrypoint-initdb.d/006-printer-stations.sql:ro
+      - ./db/migrations/0007_smcs_oauth.sql:/docker-entrypoint-initdb.d/007-smcs-oauth.sql:ro
+      - ./db/migrations/0008_device_status_cache.sql:/docker-entrypoint-initdb.d/008-device-status-cache.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U starfleet_admin -d starfleet"]
       interval: 5s

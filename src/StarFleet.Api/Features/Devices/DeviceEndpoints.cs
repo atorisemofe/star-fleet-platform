@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using System.Text.Json;
 using StarFleet.Api.Data;
 using StarFleet.Api.Domain;
 using StarFleet.Api.Features.Organizations;
@@ -10,6 +11,8 @@ namespace StarFleet.Api.Features.Devices;
 
 public static class DeviceEndpoints
 {
+    private static readonly JsonSerializerOptions SnapshotJson = new(JsonSerializerDefaults.Web);
+
     public static RouteGroupBuilder MapDeviceEndpoints(this RouteGroupBuilder api)
     {
         var organizationGroup = api.MapGroup("/organizations/{organizationId:guid}/devices");
@@ -26,8 +29,58 @@ public static class DeviceEndpoints
                 .OrderBy(x => x.DeviceName ?? x.SerialNumber)
                 .Select(x => new { x.Id, x.StarDeviceId, x.SerialNumber, x.DeviceName, x.ProductType, x.ProductName, x.LocationId, x.StationId, x.AssignedAt })
                 .ToListAsync(ct);
+            var statusCache = await db.DeviceStatusCache.AsNoTracking()
+                .Where(x => x.OrganizationId == organizationId)
+                .ToDictionaryAsync(x => x.ManagedDeviceId, ct);
             await tx.CommitAsync(ct);
-            return Results.Ok(devices);
+            var staleAfter = DateTimeOffset.UtcNow.AddMinutes(-10);
+            return Results.Ok(devices.Select(device =>
+            {
+                statusCache.TryGetValue(device.Id, out var cached);
+                var lastChecked = cached?.LastSuccessfulCheckAt;
+                var providerUpdatedAt = cached?.ProviderUpdatedAt;
+                var latestStatus = cached?.StatusJson is { } json ? JsonSerializer.Deserialize<AsbStatusSnapshot>(json, SnapshotJson) : null;
+                return new
+                {
+                    device.Id, device.StarDeviceId, device.SerialNumber, device.DeviceName, device.ProductType,
+                    device.ProductName, device.LocationId, device.StationId, device.AssignedAt,
+                    latestStatus,
+                    lastStatusCheckedAt = lastChecked,
+                    statusIsStale = !lastChecked.HasValue || lastChecked.Value < staleAfter ||
+                        !providerUpdatedAt.HasValue || providerUpdatedAt.Value < staleAfter
+                };
+            }));
+        });
+
+        organizationGroup.MapGet("/{deviceId:guid}/status/asb", async (Guid organizationId, Guid deviceId,
+            DateTimeOffset? from, DateTimeOffset? to, System.Security.Claims.ClaimsPrincipal principal,
+            OrganizationAccessService access, StarFleetDbContext db, IStarPrinterManagerClient star, CancellationToken ct) =>
+        {
+            var identity = OrganizationAccessService.From(principal);
+            if (identity is null) return Results.Unauthorized();
+            var allowed = await access.CheckAsync(identity, organizationId, OrganizationPermission.Read, ct);
+            if (allowed is null) return Results.NotFound();
+            var end = to?.ToUniversalTime() ?? DateTimeOffset.UtcNow;
+            var start = from?.ToUniversalTime() ?? end.AddHours(-24);
+            if (start >= end || end - start > TimeSpan.FromDays(31))
+                return Results.ValidationProblem(new Dictionary<string, string[]> { ["range"] = ["Choose a valid time range of 31 days or less."] });
+
+            await using var tx = await db.Database.BeginTransactionAsync(ct);
+            await TenantSqlContext.SetAsync(db, organizationId, allowed.UserId, ct);
+            var device = await db.ManagedDevices.AsNoTracking()
+                .SingleOrDefaultAsync(x => x.OrganizationId == organizationId && x.Id == deviceId, ct);
+            if (device is null) return Results.NotFound();
+            var starDeviceId = device.StarDeviceId;
+            await tx.CommitAsync(ct);
+            try
+            {
+                var history = await star.GetAsbHistoryAsync(starDeviceId, start, end, ct);
+                return Results.Ok(new { from = start, to = end, history = history.Select(AsbStatusSnapshot.From) });
+            }
+            catch (StarIntegrationNotConfiguredException ex) { return Results.Problem(ex.Message, statusCode: 503); }
+            catch (StarOAuthReauthorizationRequiredException) { return Results.Problem("The platform owner must reconnect the shared SMCS account.", statusCode: 503); }
+            catch (JsonException) { return Results.Problem("Star Printer Manager returned an invalid status history response.", statusCode: 502); }
+            catch (HttpRequestException) { return Results.Problem("Star Printer Manager status history request failed.", statusCode: 502); }
         });
 
         organizationGroup.MapDelete("/{deviceId:guid}", async (Guid organizationId, Guid deviceId,
@@ -113,6 +166,7 @@ public static class DeviceEndpoints
             IReadOnlyList<StarDevice> upstream;
             try { upstream = await star.ListDevicesAsync(ct); }
             catch (StarIntegrationNotConfiguredException) { return Results.Problem("Star Printer Manager access token is not configured on the server.", statusCode: 503); }
+            catch (StarOAuthReauthorizationRequiredException) { return Results.Problem("The platform owner must reconnect the shared SMCS account.", statusCode: 503); }
             catch (HttpRequestException) { return Results.Problem("Star Printer Manager inventory request failed.", statusCode: 502); }
             await using var tx = await db.Database.BeginTransactionAsync(ct);
             await TenantSqlContext.SetPlatformAdminAsync(db, ct);
@@ -146,6 +200,7 @@ public static class DeviceEndpoints
             IReadOnlyList<StarDevice> upstream;
             try { upstream = await star.ListDevicesAsync(ct); }
             catch (StarIntegrationNotConfiguredException) { return Results.Problem("Star Printer Manager access token is not configured on the server.", statusCode: 503); }
+            catch (StarOAuthReauthorizationRequiredException) { return Results.Problem("The platform owner must reconnect the shared SMCS account.", statusCode: 503); }
             catch (HttpRequestException) { return Results.Problem("Star Printer Manager inventory request failed.", statusCode: 502); }
             var matches = upstream.Where(x => string.Equals(x.DeviceId, starDeviceId, StringComparison.Ordinal)).Take(2).ToArray();
             if (matches.Length == 0) return Results.ValidationProblem(new Dictionary<string, string[]> { ["starDeviceId"] = ["The device ID was not returned by the configured Star account."] });

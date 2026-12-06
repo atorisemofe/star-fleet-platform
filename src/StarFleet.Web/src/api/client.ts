@@ -1,4 +1,4 @@
-const apiBase = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:5080/api/v1';
+const apiBase = import.meta.env.VITE_API_BASE_URL ?? 'https://localhost:8888/api/v1';
 let accessTokenProvider: (() => Promise<string | null>) | null = null;
 export function setAccessTokenProvider(provider: () => Promise<string | null>) { accessTokenProvider = provider; }
 
@@ -7,12 +7,14 @@ export type Location = { id: string; name: string; timeZone: string | null; crea
 export type AuditEvent = { id: string; actorUserId: string; action: string; targetType: string; targetId: string | null; detailsJson: string | null; occurredAt: string };
 export type OrganizationMember = { userId: string; isCurrentUser: boolean; name: string | null; email: string | null; role: string; status: string; joinedAt: string };
 export type Invitation = { id: string; email: string; role: string; createdAt: string; expiresAt: string };
-export type ManagedDevice = { id: string; starDeviceId: string; serialNumber: string | null; deviceName: string | null; productType: string | null; productName: string | null; locationId: string | null; stationId: string | null; assignedAt: string };
+export type ManagedDevice = { id: string; starDeviceId: string; serialNumber: string | null; deviceName: string | null; productType: string | null; productName: string | null; locationId: string | null; stationId: string | null; assignedAt: string; latestStatus: AsbStatus | null; lastStatusCheckedAt: string | null; statusIsStale: boolean };
 export type DeviceRegistration = { id: string; serialNumber: string; status: 'Starting' | 'Pending' | 'Completed' | 'Failed' | 'TimedOut'; step: number | null; prompt: string | null; error: string | null; managedDeviceId: string | null; locationId: string | null; stationId: string | null; starConfigId: string | null; createdAt: string; updatedAt: string };
 export type PrinterStation = { id: string; locationId: string; name: string; createdAt: string; configuration: { id: string; name: string; fileName: string; starConfigId: string } | null };
 export type StarConfiguration = { id: string; name: string; fileName: string; starConfigId: string; createdAt: string; station: { id: string; name: string; locationId: string; locationName: string } | null };
 export type UpstreamDevice = { deviceId: string; deviceName: string | null; serialNumber: string | null; productType: string | null; productName: string | null; owned: boolean; active: boolean; assignedOrganizationId: string | null; assignedOrganizationName: string | null };
 export type PlatformOverview = { organizationCount: number; organizations: Array<{ id: string; name: string; createdAt: string; memberCount: number; locationCount: number }> };
+export type SmcsConnection = { status: 'NotConfigured' | 'AuthorizationPending' | 'Connected' | 'ReauthorizationRequired'; connectedAt: string | null; lastSuccessfulCallAt: string | null };
+export type AsbStatus = { updatedAt: string; onOffStatus: boolean | null; coverStatus: boolean | null; paperEnd: boolean | null; paperNearEnd: boolean | null; autoCutterError: boolean | null; paperJamError: boolean | null; headThermistorError: boolean | null; unrecoverableError: boolean | null; highTempStopping: boolean | null; holdPrintStatus: boolean | null; cleaningNotification: boolean | null; partsReplacementNotification: boolean | null; detectedPaperWidth: string | null };
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const token = await accessTokenProvider?.();
@@ -77,8 +79,12 @@ export const api = {
     `/organizations/${organizationId}/devices/${deviceId}/station`, { method: 'PATCH', body: JSON.stringify({ stationId }) }),
   removeDevice: (organizationId: string, deviceId: string) => request<void>(
     `/organizations/${organizationId}/devices/${deviceId}`, { method: 'DELETE' }),
+  asbHistory: (organizationId: string, deviceId: string) => request<{ from: string; to: string; history: AsbStatus[] }>(
+    `/organizations/${organizationId}/devices/${deviceId}/status/asb`),
   platformAccess: () => request<{ isPlatformAdmin: boolean }>('/platform/access'),
   platformOverview: () => request<PlatformOverview>('/platform/overview'),
+  smcsStatus: () => request<SmcsConnection>('/platform/smcs/status'),
+  smcsConnect: () => request<{ authorizationUrl: string }>('/platform/smcs/connect', { method: 'POST' }),
   upstreamDevices: () => request<UpstreamDevice[]>('/platform/devices/upstream'),
   assignDevice: (organizationId: string, starDeviceId: string) => request<ManagedDevice>(
     `/platform/organizations/${organizationId}/devices`, { method: 'POST', body: JSON.stringify({ starDeviceId, locationId: null }) })
