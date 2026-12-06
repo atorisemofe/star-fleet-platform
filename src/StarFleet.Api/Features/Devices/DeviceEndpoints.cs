@@ -118,7 +118,7 @@ public static class DeviceEndpoints
             var latest = history.Count > 0 ? AsbStatusSnapshot.From(history[^1]) : null;
             await using (var tx = await db.Database.BeginTransactionAsync(ct))
             {
-                await TenantSqlContext.SetAsync(db, organizationId, allowed.UserId, ct);
+                await TenantSqlContext.SetPlatformAdminAsync(db, ct);
                 var cache = await db.DeviceStatusCache.SingleOrDefaultAsync(x =>
                     x.OrganizationId == organizationId && x.ManagedDeviceId == deviceId, ct);
                 if (cache is null)
