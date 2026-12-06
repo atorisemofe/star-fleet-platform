@@ -26,12 +26,8 @@ The current execution workspace does not have .NET, Docker or PostgreSQL install
 
 ## Run locally
 
-1. Start a fresh local database: `docker compose up -d postgres`. The six SQL bootstrap files run only when the database volume is first created. If you already have a volume from an earlier slice, apply the missing migrations from the repository root:
+1. Start a fresh local database: `docker compose up -d postgres`. The six SQL bootstrap files run only when the database volume is first created. If you already have a volume from an earlier slice, apply only migrations that have not yet been run, in order; these SQL files are not safe to rerun. If your database already has migrations 0001–0005, apply only 0006:
    ```sh
-   docker compose exec -T postgres psql -U starfleet_admin -d starfleet < db/migrations/0002_team_invitations.sql
-   docker compose exec -T postgres psql -U starfleet_admin -d starfleet < db/migrations/0003_managed_devices.sql
-   docker compose exec -T postgres psql -U starfleet_admin -d starfleet < db/migrations/0004_device_registration.sql
-   docker compose exec -T postgres psql -U starfleet_admin -d starfleet < db/migrations/0005_organization_configurations.sql
    docker compose exec -T postgres psql -U starfleet_admin -d starfleet < db/migrations/0006_printer_stations.sql
    ```
 2. Run the API: `dotnet run --project src/StarFleet.Api`.
