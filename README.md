@@ -11,7 +11,7 @@ Independent Star Micronics fleet-management SaaS build. This repository is isola
 - Customer self-service entry: a customer signs up with the configured identity provider, then creates an organization; the first organization creator becomes its owner.
 - Tenant-scoped team invitations and member roles, plus a separate platform-owner overview.
 - Platform-owner SMCS OAuth 2.0 Authorization Code + PKCE connection with encrypted token persistence and refresh-token support.
-- Read-only ASB monitoring for mapped printers. The API caches only the latest allow-listed status observation; customer history is fetched from Star on demand.
+- Read-only ASB monitoring for mapped printers. A background worker checks every 15 minutes by default; the Devices view refreshes its cached summary every minute while open. Manual refresh fetches Star history and updates the cached latest observation.
 - Supplied Star API references stored under `docs/star-api/`. No live Star API calls have been made.
 
 See [PROJECT_STATE.md](PROJECT_STATE.md) for implemented scope and the next tasks.
