@@ -90,6 +90,7 @@ api.MapLocationEndpoints();
 api.MapStationEndpoints();
 api.MapPlatformEndpoints();
 api.MapDeviceEndpoints();
+api.MapMonitoringAlertEndpoints();
 api.MapDeviceRegistrationEndpoints();
 api.MapConfigurationEndpoints();
 api.MapAuditEndpoints();
