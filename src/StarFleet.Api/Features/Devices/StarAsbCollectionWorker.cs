@@ -80,9 +80,14 @@ public sealed class StarAsbCollectionWorker(
                 cache.LastAttemptedCheckAt = attemptedAt;
                 if (errorCategory is null && history is { Count: > 0 })
                 {
-                    var latest = AsbStatusSnapshot.From(history[^1]);
-                    cache.StatusJson = JsonSerializer.Serialize(latest, JsonOptions);
-                    cache.ProviderUpdatedAt = latest.UpdatedAt;
+                    var newest = history.MaxBy(x => x.UpdatedAt)!;
+                    var latest = AsbStatusSnapshot.From(newest);
+                    if (!cache.ProviderUpdatedAt.HasValue || latest.UpdatedAt >= cache.ProviderUpdatedAt.Value)
+                    {
+                        cache.StatusJson = JsonSerializer.Serialize(latest, JsonOptions);
+                        cache.ProviderUpdatedAt = latest.UpdatedAt;
+                        await MonitoringAlertEvaluator.ApplySnapshotAsync(db, device.OrganizationId, device.DeviceId, latest, ct);
+                    }
                     cache.LastSuccessfulCheckAt = attemptedAt;
                     cache.LastErrorCategory = null;
                 }
