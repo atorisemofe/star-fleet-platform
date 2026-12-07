@@ -167,6 +167,24 @@ public sealed class DeviceStatusCache
     public string? LastErrorCategory { get; set; }
 }
 
+public sealed class MonitoringAlert
+{
+    public Guid OrganizationId { get; set; }
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid ManagedDeviceId { get; set; }
+    public required string ConditionCode { get; set; }
+    public required string Severity { get; set; }
+    public required string State { get; set; } = "Open";
+    public required string Summary { get; set; }
+    public DateTimeOffset FirstObservedAt { get; set; }
+    public DateTimeOffset LastObservedAt { get; set; }
+    public int OccurrenceCount { get; set; } = 1;
+    public DateTimeOffset? AcknowledgedAt { get; set; }
+    public Guid? AcknowledgedByUserId { get; set; }
+    public DateTimeOffset? ResolvedAt { get; set; }
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+}
+
 public enum OrganizationRole { OrgOwner, OrgAdmin, OrgOperator, OrgViewer }
 public enum MembershipStatus { Invited, Active, Suspended }
 public enum DeviceRegistrationStatus { Starting, Pending, Completed, Failed, TimedOut }
