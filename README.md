@@ -26,14 +26,15 @@ The current execution workspace does not have .NET, Docker or PostgreSQL install
 
 ## Run locally
 
-1. Start a fresh local database: `docker compose up -d postgres`. All eight SQL bootstrap files run only when the database volume is first created. If you already have a volume from an earlier slice, apply only migrations that have not yet been run, in order; these SQL files are not safe to rerun. If your database already has migrations 0001–0005, first apply 0006:
+1. Start a fresh local database: `docker compose up -d postgres`. All nine SQL bootstrap files run only when the database volume is first created. If you already have a volume from an earlier slice, apply only migrations that have not yet been run, in order; these SQL files are not safe to rerun. If your database already has migrations 0001–0005, first apply 0006:
    ```sh
    docker compose exec -T postgres psql -U starfleet_admin -d starfleet < db/migrations/0006_printer_stations.sql
    ```
-   Then, for any existing database through migration 0006, apply 0007 and 0008:
+   Then, for any existing database through migration 0006, apply 0007 through 0009:
    ```sh
    docker compose exec -T postgres psql -U starfleet_admin -d starfleet < db/migrations/0007_smcs_oauth.sql
    docker compose exec -T postgres psql -U starfleet_admin -d starfleet < db/migrations/0008_device_status_cache.sql
+   docker compose exec -T postgres psql -U starfleet_admin -d starfleet < db/migrations/0009_monitoring_alerts.sql
    ```
 2. Trust the local ASP.NET HTTPS development certificate so Star can redirect to the registered callback: `dotnet dev-certs https --trust`. Configure the SMCS application client ID and generate a durable encryption key in the API's local user-secrets store:
    ```sh
