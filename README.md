@@ -1,6 +1,6 @@
 # Star Fleet
 
-Independent Star Micronics fleet-management SaaS build. This repository is isolated from the separate Claude implementation. The current checkpoint contains customer onboarding, tenant management, printer-station configuration, and the first Phase 4 read-only SMCS monitoring slice.
+Independent Star Micronics fleet-management SaaS build. This repository is isolated from the separate Claude implementation. The current checkpoint contains customer onboarding, tenant management, printer-station configuration, Phase 4 read-only SMCS monitoring, and the first Phase 5 in-app alert slice.
 
 ## Current checkpoint
 
@@ -11,8 +11,8 @@ Independent Star Micronics fleet-management SaaS build. This repository is isola
 - Customer self-service entry: a customer signs up with the configured identity provider, then creates an organization; the first organization creator becomes its owner.
 - Tenant-scoped team invitations and member roles, plus a separate platform-owner overview.
 - Platform-owner SMCS OAuth 2.0 Authorization Code + PKCE connection with encrypted token persistence and refresh-token support.
-- Read-only ASB monitoring for mapped printers. A background worker checks every 15 minutes by default; the Devices view refreshes its cached summary every minute while open. Manual refresh fetches Star history and updates the cached latest observation.
-- Supplied Star API references stored under `docs/star-api/`. No live Star API calls have been made.
+- Read-only ASB monitoring for mapped printers. A background worker checks every 15 minutes by default; the Devices view refreshes its cached summary every minute while open. Manual refresh fetches Star history and updates the cached latest observation. The first Phase 5 slice adds fixed-condition in-app alert episodes with acknowledgment and recovery; email/SMS and customer-defined rules are not included.
+- Supplied Star API references stored under `docs/star-api/`. CI uses a fake Star client and does not make live provider calls.
 
 See [PROJECT_STATE.md](PROJECT_STATE.md) for implemented scope and the next tasks.
 
@@ -84,7 +84,7 @@ The local PostgreSQL script uses fixed development-only passwords. Replace them 
 - `GET /api/v1/organizations/{organizationId}/members`
 - `POST /api/v1/organizations/{organizationId}/invitations` and `/invitations/accept`
 - `GET /api/v1/organizations/{organizationId}/devices`
-- `GET /api/v1/organizations/{organizationId}/devices/{deviceId}/status/asb` (default last 24 hours; max range 31 days)
+- `GET /api/v1/organizations/{organizationId}/devices/{deviceId}/status/asb` (default last 24 hours; max range 31 days)\n- `POST /api/v1/organizations/{organizationId}/devices/{deviceId}/status/asb/refresh`\n- `GET /api/v1/organizations/{organizationId}/alerts` (optional `state` and `deviceId` filters)\n- `POST /api/v1/organizations/{organizationId}/alerts/{alertId}/acknowledge`
 - `GET` / `POST /api/v1/organizations/{organizationId}/device-registrations`
 - `GET` / `POST` `/api/v1/organizations/{organizationId}/configurations`
 - `GET /api/v1/platform/smcs/status`, `POST /api/v1/platform/smcs/connect`, OAuth callback `/callback`
