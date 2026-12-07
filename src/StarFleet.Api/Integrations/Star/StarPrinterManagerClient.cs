@@ -96,11 +96,19 @@ public sealed record AsbStatusSnapshot(
     bool? PartsReplacementNotification,
     string? DetectedPaperWidth)
 {
-    public static AsbStatusSnapshot From(StarAsbStatus status) => new(
-        status.UpdatedAt, status.OnOffStatus, status.CoverStatus, status.PaperEnd, status.PaperNearEnd,
-        status.AutoCutterError, status.PaperJamError, status.HeadThermistorError, status.UnrecoverableError,
-        status.HighTempStopping, status.HoldPrintStatus, status.CleaningNotification,
-        status.PartsReplacementNotification, status.DetectedPaperWidth);
+    public static AsbStatusSnapshot From(StarAsbStatus status)
+    {
+        // PostgreSQL timestamptz stores at microsecond precision. Normalize provider
+        // timestamps before persistence so rereading the same observation cannot look
+        // newer merely because the source value carried sub-microsecond ticks.
+        var utc = status.UpdatedAt.UtcDateTime;
+        var normalized = new DateTimeOffset(utc.AddTicks(-(utc.Ticks % 10)), TimeSpan.Zero);
+        return new AsbStatusSnapshot(
+            normalized, status.OnOffStatus, status.CoverStatus, status.PaperEnd, status.PaperNearEnd,
+            status.AutoCutterError, status.PaperJamError, status.HeadThermistorError, status.UnrecoverableError,
+            status.HighTempStopping, status.HoldPrintStatus, status.CleaningNotification,
+            status.PartsReplacementNotification, status.DetectedPaperWidth);
+    }
 }
 
 public sealed record StarDevice(
