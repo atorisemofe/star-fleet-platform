@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { api, type AsbStatus, type AuditEvent, type DeviceRegistration, type Invitation, type Location, type ManagedDevice, type Organization, type OrganizationMember, type PlatformOverview, type PrinterStation, type SmcsConnection, type StarConfiguration, type UpstreamDevice } from '../api/client';
+import { api, type AsbStatus, type AuditEvent, type DeviceRegistration, type Invitation, type Location, type ManagedDevice, type MonitoringAlert, type Organization, type OrganizationMember, type PlatformOverview, type PrinterStation, type SmcsConnection, type StarConfiguration, type UpstreamDevice } from '../api/client';
 import { useAuth } from '../auth/AuthProvider';
 
 function initials(name: string) { return name.split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase(); }
@@ -25,6 +25,8 @@ export default function App() {
   const [stationDrafts, setStationDrafts] = useState<Record<string, string>>({});
   const [auditEvents, setAuditEvents] = useState<AuditEvent[]>([]);
   const [devices, setDevices] = useState<ManagedDevice[]>([]);
+  const [alerts, setAlerts] = useState<MonitoringAlert[]>([]);
+  const [alertState, setAlertState] = useState<'' | MonitoringAlert['state']>('');
   const [registrations, setRegistrations] = useState<DeviceRegistration[]>([]);
   const [configurations, setConfigurations] = useState<StarConfiguration[]>([]);
   const [members, setMembers] = useState<OrganizationMember[]>([]);
@@ -53,6 +55,7 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const current = organizations.find(org => org.id === selected);
+  const openAlertCount = alerts.filter(alert => alert.state !== 'Resolved').length;
   const locationStations = stations.filter(station => station.locationId === registrationLocation);
   const selectedStation = stations.find(station => station.id === registrationStation);
   const configurationTargetStation = stations.find(station => station.id === configurationStation);
@@ -91,6 +94,11 @@ export default function App() {
   }, [auth.configured, auth.user, selected]);
 
   useEffect(() => {
+    if (!selected || (auth.configured && !auth.user)) { setAlerts([]); return; }
+    api.alerts(selected, alertState || undefined).then(setAlerts).catch(err => setError(err.message));
+  }, [alertState, auth.configured, auth.user, selected]);
+
+  useEffect(() => {
     if (!selected || (auth.configured && !auth.user)) { setRegistrations([]); return; }
     api.deviceRegistrations(selected).then(setRegistrations).catch(err => setError(err.message));
   }, [auth.configured, auth.user, selected]);
@@ -117,6 +125,7 @@ export default function App() {
     const refreshDevices = () => {
       if (document.visibilityState !== 'visible') return;
       api.devices(selected).then(setDevices).catch(err => setError(err.message));
+      api.alerts(selected, alertState || undefined).then(setAlerts).catch(err => setError(err.message));
     };
     const timer = window.setInterval(refreshDevices, 60_000);
     window.addEventListener('focus', refreshDevices);
@@ -124,15 +133,17 @@ export default function App() {
       window.clearInterval(timer);
       window.removeEventListener('focus', refreshDevices);
     };
-  }, [auth.configured, auth.user, selected]);
+  }, [alertState, auth.configured, auth.user, selected]);
+
   useEffect(() => {
     if (!selected || !hasActiveRegistration || (auth.configured && !auth.user)) return;
     const timer = window.setInterval(() => {
       api.deviceRegistrations(selected).then(setRegistrations).catch(err => setError(err.message));
       api.devices(selected).then(setDevices).catch(err => setError(err.message));
+      api.alerts(selected, alertState || undefined).then(setAlerts).catch(err => setError(err.message));
     }, 2500);
     return () => window.clearInterval(timer);
-  }, [auth.configured, auth.user, hasActiveRegistration, selected]);
+  }, [alertState, auth.configured, auth.user, hasActiveRegistration, selected]);
 
   useEffect(() => {
     if (!auth.ready || (auth.configured && !auth.user)) { setIsPlatformAdmin(false); return; }
@@ -378,9 +389,19 @@ export default function App() {
     try {
       const response = await api.refreshAsbStatus(selected, device.id);
       setAsbHistory(current => ({ ...current, [device.id]: response.history }));
-      setDevices(await api.devices(selected));
+      const [updatedDevices, updatedAlerts] = await Promise.all([api.devices(selected), api.alerts(selected, alertState || undefined)]);
+      setDevices(updatedDevices); setAlerts(updatedAlerts);
     } catch (err) { setError((err as Error).message); }
     finally { setLoadingHistory(current => ({ ...current, [device.id]: false })); }
+  }
+
+  async function acknowledgeMonitoringAlert(alert: MonitoringAlert) {
+    if (!selected) return;
+    try {
+      await api.acknowledgeAlert(selected, alert.id);
+      const [updatedAlerts, updatedAudit] = await Promise.all([api.alerts(selected, alertState || undefined), api.auditEvents(selected)]);
+      setAlerts(updatedAlerts); setAuditEvents(updatedAudit);
+    } catch (err) { setError((err as Error).message); }
   }
 
   if (!auth.ready) return <div className="auth-screen"><section className="auth-card"><div className="brand-mark">SF</div><h1>Loading your session…</h1></section></div>;
@@ -400,6 +421,7 @@ export default function App() {
         <a className="nav-item" href="#locations"><span className="nav-icon">⌖</span>Locations</a>
         <a className="nav-item" href="#configurations"><span className="nav-icon">⚙</span>Configurations</a>
         <a className="nav-item" href="#devices"><span className="nav-icon">▣</span>Devices</a>
+        <a className="nav-item" href="#alerts"><span className="nav-icon">!</span>Alerts{openAlertCount > 0 && <span className="nav-count">{openAlertCount}</span>}</a>
         <a className="nav-item" href="#team"><span className="nav-icon">♧</span>Team</a>
         {isPlatformAdmin && <button className="nav-item" onClick={() => setPlatformView(true)}><span className="nav-icon">⚙</span>Platform owner</button>}
       </nav>
@@ -438,6 +460,20 @@ export default function App() {
           <div className="panel-heading"><div><h2>Star Configurations</h2><p>{current ? `Reusable printer setup profiles for ${current.name}.` : 'Select an organization to manage its printer configurations.'}</p></div><span className="count-pill">{configurations.length}</span></div>
           {!current ? <div className="state">Choose an organization to view its configurations.</div> : configurations.length === 0 ? <div className="empty-state compact"><div className="empty-art">⚙</div><h3>No configurations saved</h3><p>Create a station under a location, then upload its printer setup here.</p></div> : <div className="admin-device-list">{configurations.map(configuration => <div className="configuration-row" key={configuration.id}><div className="configuration-summary"><strong>{configuration.name}</strong><small>{configuration.fileName}</small><small>{configuration.station ? `${configuration.station.locationName} / ${configuration.station.name}` : 'Not assigned to a printer station'}</small></div>{(current.role === 'OrgOwner' || current.role === 'OrgAdmin' || current.role === 'OrgOperator') && <button className="link-button danger" disabled={busy} onClick={() => void removeConfiguration(configuration)}>Remove from Star Fleet</button>}</div>)}</div>}
           {current && (current.role === 'OrgOwner' || current.role === 'OrgAdmin' || current.role === 'OrgOperator') && <form className="create-form configuration-form" onSubmit={createConfiguration}><label htmlFor="configuration-name">Upload a station configuration</label><div className="field-row"><input id="configuration-name" value={configurationName} onChange={e => setConfigurationName(e.target.value)} placeholder="Setup name" maxLength={120} required /><select aria-label="Station for configuration" value={configurationStation} onChange={e => { const station = stations.find(item => item.id === e.target.value); setConfigurationStation(e.target.value); if (station?.configuration) setConfigurationName(station.configuration.name); }} required><option value="">Choose a station</option>{locations.map(location => <optgroup key={location.id} label={location.name}>{stations.filter(station => station.locationId === location.id).map(station => <option key={station.id} value={station.id}>{station.name}{station.configuration ? ' · replace setup' : ''}</option>)}</optgroup>)}</select><input id="configuration-file" type="file" accept=".json,.scf,application/json" onChange={e => setConfigurationFile(e.target.files?.[0] ?? null)} required /><button className="primary-button" disabled={busy || !configurationFile || !configurationStation}>{configurationTargetStation?.configuration ? 'Replace setup' : 'Upload'}</button></div><small>Each station has its own configuration. Replacing it updates the setup used by new registrations; existing printers are unchanged. The SCF is sent to Star and not stored in Star Fleet because it may contain Wi-Fi or printer passwords. Re-upload a file for another station if it needs the same setup.</small></form>}
+        </section>
+        <section className="panel team-panel alerts-panel" id="alerts">
+          <div className="panel-heading"><div><h2>Printer alerts</h2><p>{current ? `Status conditions reported for ${current.name}.` : 'Select an organization to view its alerts.'}</p></div><select aria-label="Filter printer alerts" value={alertState} onChange={e => setAlertState(e.target.value as '' | MonitoringAlert['state'])}><option value="">Active and recent</option><option value="Open">Open</option><option value="Acknowledged">Acknowledged</option><option value="Resolved">Resolved</option></select><span className="count-pill">{openAlertCount} active</span></div>
+          {!current ? <div className="state">Choose an organization to view its alerts.</div> : alerts.length === 0 ? <div className="empty-state compact"><div className="empty-art">✓</div><h3>No alerts in this view</h3><p>Star status observations will appear here when a supported condition is reported.</p></div> : <div className="monitoring-alert-list">{alerts.map(alert => {
+            const device = devices.find(item => item.id === alert.managedDeviceId);
+            const locationName = locations.find(location => location.id === device?.locationId)?.name;
+            const stationName = stations.find(station => station.id === device?.stationId)?.name;
+            const canAcknowledge = current.role !== 'OrgViewer' && alert.state === 'Open';
+            return <article className={`monitoring-alert severity-${alert.severity.toLowerCase()}`} key={alert.id}>
+              <div className="monitoring-alert-main"><div className="monitoring-alert-title"><strong>{alert.summary}</strong><span className={`alert-state state-${alert.state.toLowerCase()}`}>{alert.state}</span><span className="alert-severity">{alert.severity}</span></div><p>{device?.deviceName || device?.productName || device?.serialNumber || 'Star printer'}{device?.serialNumber ? ` · ${device.serialNumber}` : ''}{locationName ? ` · ${locationName}` : ''}{stationName ? ` / ${stationName}` : ''}</p><small>First observed {new Date(alert.firstObservedAt).toLocaleString()} · Last reported {new Date(alert.lastObservedAt).toLocaleString()} · {alert.occurrenceCount} observation{alert.occurrenceCount === 1 ? '' : 's'}</small></div>
+              {canAcknowledge && <button className="secondary-button" onClick={() => void acknowledgeMonitoringAlert(alert)}>Acknowledge</button>}
+            </article>;
+          })}</div>}
+          <p className="monitoring-note">Alerts are based on Star's latest reported ASB status, not a live connection. A stale observation does not by itself mean the printer is offline. Email notifications are not enabled yet.</p>
         </section>
         <section className="panel team-panel" id="devices">
           <div className="panel-heading"><div><h2>Devices</h2><p>{current ? `Star printers assigned to ${current.name}.` : 'Select an organization to view its devices.'}</p></div>{current && <button className="secondary-button" onClick={() => void api.devices(selected).then(setDevices).catch(err => setError(err.message))}>Refresh status</button>}<span className="count-pill">{devices.length}</span></div>
