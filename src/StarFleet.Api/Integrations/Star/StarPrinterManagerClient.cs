@@ -7,26 +7,100 @@ namespace StarFleet.Api.Integrations.Star;
 public interface IStarPrinterManagerClient
 {
     Task<IReadOnlyList<StarDevice>> ListDevicesAsync(CancellationToken ct);
+    Task<IReadOnlyList<StarAsbStatus>> GetAsbHistoryAsync(string deviceId, DateTimeOffset from, DateTimeOffset to, CancellationToken ct);
 }
 
-public sealed class StarIntegrationNotConfiguredException() : Exception("Star Printer Manager access is not configured.");
+public sealed class StarIntegrationNotConfiguredException(string message = "Star Printer Manager access is not configured.") : Exception(message);
 
-public sealed class StarPrinterManagerClient(HttpClient http, IConfiguration configuration) : IStarPrinterManagerClient
+public sealed class StarPrinterManagerClient(HttpClient http, IConfiguration configuration, StarSmcsOAuthService oauth) : IStarPrinterManagerClient
 {
     public async Task<IReadOnlyList<StarDevice>> ListDevicesAsync(CancellationToken ct)
     {
-        var token = configuration["Star:PrinterManager:AccessToken"];
-        if (string.IsNullOrWhiteSpace(token)) throw new StarIntegrationNotConfiguredException();
+        var token = await oauth.GetAccessTokenAsync(ct);
         var baseUrl = configuration["Star:PrinterManager:BaseUrl"] ?? "https://device-manager.smcs.io/printer/";
-        http.BaseAddress = new Uri(baseUrl.EndsWith('/') ? baseUrl : baseUrl + "/", UriKind.Absolute);
-        using var request = new HttpRequestMessage(HttpMethod.Get, "api/v1/devices");
+        var root = new Uri(baseUrl.EndsWith('/') ? baseUrl : baseUrl + "/", UriKind.Absolute);
+        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(root, "api/v1/devices"));
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
         if (!response.IsSuccessStatusCode)
             throw new HttpRequestException($"Star Printer Manager returned HTTP {(int)response.StatusCode}.");
         var devices = await response.Content.ReadFromJsonAsync<List<StarDevice>>(cancellationToken: ct);
+        await oauth.MarkSuccessfulCallAsync(ct);
         return devices ?? [];
     }
+
+    public async Task<IReadOnlyList<StarAsbStatus>> GetAsbHistoryAsync(string deviceId, DateTimeOffset from, DateTimeOffset to, CancellationToken ct)
+    {
+        var token = await oauth.GetAccessTokenAsync(ct);
+        var baseUrl = configuration["Star:PrinterManager:BaseUrl"] ?? "https://device-manager.smcs.io/printer/";
+        var root = new Uri(baseUrl.EndsWith('/') ? baseUrl : baseUrl + "/", UriKind.Absolute);
+        var path = $"api/v1/devices/{Uri.EscapeDataString(deviceId)}/status/asb?from={Uri.EscapeDataString(from.ToUniversalTime().ToString("O"))}&to={Uri.EscapeDataString(to.ToUniversalTime().ToString("O"))}";
+        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(root, path));
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
+        if (!response.IsSuccessStatusCode)
+            throw new HttpRequestException($"Star Printer Manager status history returned HTTP {(int)response.StatusCode}.");
+        var history = await response.Content.ReadFromJsonAsync<List<StarAsbStatus>>(cancellationToken: ct) ?? [];
+        await oauth.MarkSuccessfulCallAsync(ct);
+        return history.OrderBy(x => x.UpdatedAt).ToArray();
+    }
+}
+
+public sealed record StarAsbStatus(
+    [property: JsonPropertyName("asb_version_number")] string? AsbVersionNumber,
+    [property: JsonPropertyName("auto_cutter_error")] bool AutoCutterError,
+    [property: JsonPropertyName("cover_status")] bool CoverStatus,
+    [property: JsonPropertyName("eeprom_access_error")] bool EepromAccessError,
+    [property: JsonPropertyName("etb_comand")] bool EtbComand,
+    [property: JsonPropertyName("etb_counter")] string? EtbCounter,
+    [property: JsonPropertyName("flash_access_error")] bool FlashAccessError,
+    [property: JsonPropertyName("head_thermistor_error")] bool HeadThermistorError,
+    [property: JsonPropertyName("black_mark_error")] bool BlackMarkError,
+    [property: JsonPropertyName("paper_jam_error")] bool PaperJamError,
+    [property: JsonPropertyName("high_temp_stopping")] bool HighTempStopping,
+    [property: JsonPropertyName("if_communication")] string? IfCommunication,
+    [property: JsonPropertyName("on_off_status")] bool OnOffStatus,
+    [property: JsonPropertyName("paper_end")] bool PaperEnd,
+    [property: JsonPropertyName("paper_near_end")] bool PaperNearEnd,
+    [property: JsonPropertyName("hold_print_status")] bool HoldPrintStatus,
+    [property: JsonPropertyName("printer_status_bytes")] string? PrinterStatusBytes,
+    [property: JsonPropertyName("sensor_adjustment_error")] bool SensorAdjustmentError,
+    [property: JsonPropertyName("sram_access_error")] bool SramAccessError,
+    [property: JsonPropertyName("substrate_on_stopping")] bool SubstrateOnStopping,
+    [property: JsonPropertyName("supply_voltge_error")] bool SupplyVoltgeError,
+    [property: JsonPropertyName("roll_position_error")] bool RollPositionError,
+    [property: JsonPropertyName("unrecoverable_error")] bool UnrecoverableError,
+    [property: JsonPropertyName("updated_at")] DateTimeOffset UpdatedAt,
+    [property: JsonPropertyName("cash_drawer_status")] bool CashDrawerStatus,
+    [property: JsonPropertyName("cash_drawer_status11")] int CashDrawerStatus11,
+    [property: JsonPropertyName("cash_drawer_status12")] int CashDrawerStatus12,
+    [property: JsonPropertyName("cash_drawer_status21")] int CashDrawerStatus21,
+    [property: JsonPropertyName("cash_drawer_status22")] int CashDrawerStatus22,
+    [property: JsonPropertyName("parts_replacement_notification")] bool PartsReplacementNotification,
+    [property: JsonPropertyName("cleaning_notification")] bool CleaningNotification,
+    [property: JsonPropertyName("detected_paper_width")] string? DetectedPaperWidth);
+
+public sealed record AsbStatusSnapshot(
+    DateTimeOffset UpdatedAt,
+    bool? OnOffStatus,
+    bool? CoverStatus,
+    bool? PaperEnd,
+    bool? PaperNearEnd,
+    bool? AutoCutterError,
+    bool? PaperJamError,
+    bool? HeadThermistorError,
+    bool? UnrecoverableError,
+    bool? HighTempStopping,
+    bool? HoldPrintStatus,
+    bool? CleaningNotification,
+    bool? PartsReplacementNotification,
+    string? DetectedPaperWidth)
+{
+    public static AsbStatusSnapshot From(StarAsbStatus status) => new(
+        status.UpdatedAt, status.OnOffStatus, status.CoverStatus, status.PaperEnd, status.PaperNearEnd,
+        status.AutoCutterError, status.PaperJamError, status.HeadThermistorError, status.UnrecoverableError,
+        status.HighTempStopping, status.HoldPrintStatus, status.CleaningNotification,
+        status.PartsReplacementNotification, status.DetectedPaperWidth);
 }
 
 public sealed record StarDevice(

@@ -16,6 +16,8 @@ public sealed class StarFleetDbContext(DbContextOptions<StarFleetDbContext> opti
     public DbSet<PlatformAuditEvent> PlatformAuditEvents => Set<PlatformAuditEvent>();
     public DbSet<DeviceRegistrationSession> DeviceRegistrationSessions => Set<DeviceRegistrationSession>();
     public DbSet<OrganizationConfiguration> OrganizationConfigurations => Set<OrganizationConfiguration>();
+    public DbSet<StarSmcsConnection> StarSmcsConnections => Set<StarSmcsConnection>();
+    public DbSet<DeviceStatusCache> DeviceStatusCache => Set<DeviceStatusCache>();
 
     protected override void OnModelCreating(ModelBuilder model)
     {
@@ -195,6 +197,37 @@ public sealed class StarFleetDbContext(DbContextOptions<StarFleetDbContext> opti
             b.HasIndex(x => new { x.OrganizationId, x.StarConfigId }).IsUnique();
             b.HasIndex(x => new { x.OrganizationId, x.StationId }).IsUnique().HasFilter("station_id IS NOT NULL");
             b.HasOne<PrinterStation>().WithMany().HasForeignKey(x => new { x.OrganizationId, x.StationId });
+        });
+        model.Entity<StarSmcsConnection>(b =>
+        {
+            b.ToTable("star_smcs_connections");
+            b.HasKey(x => x.Id);
+            b.Property(x => x.Id).HasColumnName("id");
+            b.Property(x => x.AccessTokenCiphertext).HasColumnName("access_token_ciphertext");
+            b.Property(x => x.RefreshTokenCiphertext).HasColumnName("refresh_token_ciphertext");
+            b.Property(x => x.AccessTokenExpiresAt).HasColumnName("access_token_expires_at");
+            b.Property(x => x.Status).HasColumnName("status").HasMaxLength(30).IsRequired();
+            b.Property(x => x.PendingStateHash).HasColumnName("pending_state_hash").HasMaxLength(64);
+            b.Property(x => x.PendingVerifierCiphertext).HasColumnName("pending_verifier_ciphertext");
+            b.Property(x => x.PendingInitiatorIssuer).HasColumnName("pending_initiator_issuer").HasMaxLength(500);
+            b.Property(x => x.PendingInitiatorSubject).HasColumnName("pending_initiator_subject").HasMaxLength(300);
+            b.Property(x => x.PendingExpiresAt).HasColumnName("pending_expires_at");
+            b.Property(x => x.ConnectedAt).HasColumnName("connected_at");
+            b.Property(x => x.LastSuccessfulCallAt).HasColumnName("last_successful_call_at");
+            b.Property(x => x.UpdatedAt).HasColumnName("updated_at");
+        });
+        model.Entity<DeviceStatusCache>(b =>
+        {
+            b.ToTable("device_status_cache");
+            b.HasKey(x => new { x.OrganizationId, x.ManagedDeviceId });
+            b.Property(x => x.OrganizationId).HasColumnName("organization_id");
+            b.Property(x => x.ManagedDeviceId).HasColumnName("managed_device_id");
+            b.Property(x => x.StatusJson).HasColumnName("status_json").HasColumnType("jsonb");
+            b.Property(x => x.ProviderUpdatedAt).HasColumnName("provider_updated_at");
+            b.Property(x => x.LastSuccessfulCheckAt).HasColumnName("last_successful_check_at");
+            b.Property(x => x.LastAttemptedCheckAt).HasColumnName("last_attempted_check_at");
+            b.Property(x => x.LastErrorCategory).HasColumnName("last_error_category").HasMaxLength(40);
+            b.HasOne<ManagedDevice>().WithMany().HasForeignKey(x => new { x.OrganizationId, Id = x.ManagedDeviceId }).OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

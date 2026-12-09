@@ -139,6 +139,34 @@ public sealed class OrganizationConfiguration
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
 }
 
+public sealed class StarSmcsConnection
+{
+    public int Id { get; set; } = 1;
+    public string? AccessTokenCiphertext { get; set; }
+    public string? RefreshTokenCiphertext { get; set; }
+    public DateTimeOffset? AccessTokenExpiresAt { get; set; }
+    public string Status { get; set; } = "NotConfigured";
+    public string? PendingStateHash { get; set; }
+    public string? PendingVerifierCiphertext { get; set; }
+    public string? PendingInitiatorIssuer { get; set; }
+    public string? PendingInitiatorSubject { get; set; }
+    public DateTimeOffset? PendingExpiresAt { get; set; }
+    public DateTimeOffset? ConnectedAt { get; set; }
+    public DateTimeOffset? LastSuccessfulCallAt { get; set; }
+    public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
+}
+
+public sealed class DeviceStatusCache
+{
+    public Guid OrganizationId { get; set; }
+    public Guid ManagedDeviceId { get; set; }
+    public string? StatusJson { get; set; }
+    public DateTimeOffset? ProviderUpdatedAt { get; set; }
+    public DateTimeOffset? LastSuccessfulCheckAt { get; set; }
+    public DateTimeOffset LastAttemptedCheckAt { get; set; } = DateTimeOffset.UtcNow;
+    public string? LastErrorCategory { get; set; }
+}
+
 public enum OrganizationRole { OrgOwner, OrgAdmin, OrgOperator, OrgViewer }
 public enum MembershipStatus { Invited, Active, Suspended }
 public enum DeviceRegistrationStatus { Starting, Pending, Completed, Failed, TimedOut }
