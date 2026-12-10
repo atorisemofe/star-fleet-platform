@@ -15,7 +15,8 @@ public static class MonitoringAlertEvaluator
         var observedAt = status.UpdatedAt.ToUniversalTime();
         var conditions = new[]
         {
-            new Condition("PrinterOffline", "Warning", "Printer is offline", status.OnOffStatus is null ? null : !status.OnOffStatus.Value),
+            new Condition("PrinterDisconnected", "Warning", "Printer disconnected from SMCS", status.OnOffStatus is null ? null : !status.OnOffStatus.Value && status.AsbVersionNumber == "0000"),
+            new Condition("PrinterOffline", "Warning", "Printer is offline", status.OnOffStatus is null ? null : !status.OnOffStatus.Value && status.AsbVersionNumber != "0000"),
             new Condition("PaperOut", "Warning", "Paper out", status.PaperEnd),
             new Condition("PaperNearEnd", "Warning", "Paper near end", status.PaperNearEnd),
             new Condition("CoverOpen", "Warning", "Cover open", status.CoverStatus),
