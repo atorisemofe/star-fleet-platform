@@ -7,7 +7,7 @@
 
 ## 1. Goal
 
-Help an organization notice printer conditions that need attention without confusing an old observation or a Star integration failure with a printer being offline. Alerts are derived from Star's ASB history through the API, attached to the Star Fleet managed device and organization, and visible only to active members of that organization.
+Help an organization notice printer conditions that need attention without confusing an old observation or a Star integration failure with a printer that needs attention. Alerts are derived from Star's ASB history through the API, attached to the Star Fleet managed device and organization, and visible only to active members of that organization.
 
 Phase 5's first slice uses the application's existing local development identity and current API membership enforcement. It does not choose or integrate a customer OIDC provider. Provider choice and production customer sign-in work remain a separate later decision and are not a prerequisite for implementing or testing the alert feature.
 
@@ -31,12 +31,12 @@ Star's platform-owner SMCS OAuth connection remains separate from customer ident
 
 ## 4. Initial fixed alert conditions
 
-The first release uses a fixed mapping in the API; it has no customer-authored rules or configurable thresholds. A condition opens only when its relevant field is explicitly `true`, except the connection conditions: `PrinterDisconnected` opens when `on_off_status` is `false` and `asb_version_number` is `0000`; `PrinterOffline` opens for `on_off_status: false` when the version is not `0000`.
+The first release uses a fixed mapping in the API; it has no customer-authored rules or configurable thresholds. A condition opens only when its relevant field is explicitly `true`, except the connection conditions: `PrinterDisconnected` opens when `on_off_status` is `false` and `asb_version_number` is `0000`; the printer needs-attention condition opens for `on_off_status: false` when the version is not `0000`.
 
 | Condition code | ASB field | Severity | Customer summary |
 | --- | --- | --- | --- |
 | `PrinterDisconnected` | `on_off_status == false` and `asb_version_number == "0000"` | Warning | Printer disconnected from SMCS |
-| `PrinterOffline` | `on_off_status == false` and `asb_version_number != "0000"` | Warning | Printer is offline |
+| `PrinterOffline` | `on_off_status == false` and `asb_version_number != "0000"` | Warning | Printer needs attention |
 | `PaperOut` | `paper_end == true` | Warning | Paper out |
 | `PaperNearEnd` | `paper_near_end == true` | Warning | Paper near end |
 | `CoverOpen` | `cover_status == true` | Warning | Cover open |
@@ -105,9 +105,9 @@ The customer workspace has an Alerts section and navigation link. It lists the l
 
 The alert count and data refresh with the Star Fleet API while the browser page is visible. A status note explains that ASB is the latest reported observation rather than a live connection and that email delivery is not enabled. No email or SMS provider is configured.
 
-The Devices overview also contains a color-coded donut chart for the selected organization's current fleet. Each printer contributes to one segment: Online, Low paper, Paper empty, Offline, Disconnected from SMCS (`on_off_status: false` plus `asb_version_number: "0000"`), Monitoring delayed (under 24 hours), Monitoring unavailable (over 24 hours), No status data yet, or Printer state unknown. The chart uses the latest cached ASB result and collector check timestamp. It does not reconstruct a timeline or replace Star's ASB change history; users can still load that history for an individual printer below.
+The Devices overview also contains a color-coded donut chart for the selected organization's current fleet. Each printer contributes to one segment: Ready, Low paper, Paper empty, Needs attention, Disconnected from SMCS (`on_off_status: false` plus `asb_version_number: "0000"`), Monitoring delayed (under 24 hours), Monitoring unavailable (over 24 hours), No status data yet, or Printer state unknown. The chart uses the latest cached ASB result and collector check timestamp. It does not reconstruct a timeline or replace Star's ASB change history; users can still load that history for an individual printer below.
 
-A monitoring banner appears when any device's last successful check is delayed, unavailable, or has not occurred. It explicitly distinguishes monitoring freshness from confirmed printer connectivity. Only a recent successful ASB observation with `on_off_status == false` and `asb_version_number != "0000"` is categorized as Offline. A recent false value with version `0000` is categorized as Disconnected from SMCS; stale status remains a monitoring-freshness category.
+A monitoring banner appears when any device's last successful check is delayed, unavailable, or has not occurred. It explicitly distinguishes monitoring freshness from confirmed printer connectivity. Only a recent successful ASB observation with `on_off_status == false` and `asb_version_number != "0000"` is categorized as Needs attention. A recent false value with version `0000` is categorized as Disconnected from SMCS; stale status remains a monitoring-freshness category.
 
 ## 10. Authorization and auditing
 
@@ -134,7 +134,7 @@ A monitoring banner appears when any device's last successful check is delayed, 
 4. A later explicit false value resolves the active episode; missing/null status does not open or resolve it.
 5. If a resolved condition returns, a new episode can be inserted while the resolved record remains visible in history.
 6. Manual refresh and scheduled collection use the same newest-`updated_at` selection and evaluator.
-7. A shared Star auth failure, empty history range, invalid JSON, or timeout does not become an offline or paper-out alert and does not erase the cached last good observation.
+7. A shared Star auth failure, empty history range, invalid JSON, or timeout does not become a needs-attention or paper-out alert and does not erase the cached last good observation.
 8. An owner/admin/operator can acknowledge; a viewer cannot; repeated acknowledgment is idempotent; a resolved alert cannot be acknowledged.
 9. A non-member cannot list, inspect, or acknowledge another organization's alert by changing organization or alert IDs. Tests exercise PostgreSQL RLS using the restricted application role.
 10. Removing a device removes its alert rows through the explicit database cascade and records the device removal in the existing audit history.
