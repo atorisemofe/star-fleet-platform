@@ -82,6 +82,7 @@ public sealed record StarAsbStatus(
 
 public sealed record AsbStatusSnapshot(
     DateTimeOffset UpdatedAt,
+    string? AsbVersionNumber,
     bool? OnOffStatus,
     bool? CoverStatus,
     bool? PaperEnd,
@@ -104,7 +105,7 @@ public sealed record AsbStatusSnapshot(
         var utc = status.UpdatedAt.UtcDateTime;
         var normalized = new DateTimeOffset(utc.AddTicks(-(utc.Ticks % 10)), TimeSpan.Zero);
         return new AsbStatusSnapshot(
-            normalized, status.OnOffStatus, status.CoverStatus, status.PaperEnd, status.PaperNearEnd,
+            normalized, status.AsbVersionNumber, status.OnOffStatus, status.CoverStatus, status.PaperEnd, status.PaperNearEnd,
             status.AutoCutterError, status.PaperJamError, status.HeadThermistorError, status.UnrecoverableError,
             status.HighTempStopping, status.HoldPrintStatus, status.CleaningNotification,
             status.PartsReplacementNotification, status.DetectedPaperWidth);
