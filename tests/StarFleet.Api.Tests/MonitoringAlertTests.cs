@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -64,16 +65,36 @@ public sealed class MonitoringAlertTests
         Assert.Equal(HttpStatusCode.NotFound, (await outsider.GetAsync($"/api/v1/organizations/{organization.Id}/alerts")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await outsider.PostAsync($"/api/v1/organizations/{organization.Id}/alerts/{paperAlert.Id}/acknowledge", content: null)).StatusCode);
 
-        fakeStar.SetStatus(Status(firstObservation.AddMinutes(1), online: true, paperEnd: false, coverOpen: false));
+        fakeStar.SetStatus(Status(firstObservation.AddSeconds(30), online: false, paperEnd: false, coverOpen: false, asbVersionNumber: "0000"));
+        Assert.Equal(HttpStatusCode.OK, (await owner.PostAsync(refreshPath, content: null)).StatusCode);
+        var disconnectedAlerts = await (await owner.GetAsync($"/api/v1/organizations/{organization.Id}/alerts?state=Open"))
+            .Content.ReadFromJsonAsync<AlertResponse[]>();
+        Assert.Single(disconnectedAlerts!);
+        Assert.Equal("PrinterDisconnected", disconnectedAlerts![0].ConditionCode);
+        var devicesResponse = await owner.GetAsync($"/api/v1/organizations/{organization.Id}/devices");
+        using (var devicesJson = JsonDocument.Parse(await devicesResponse.Content.ReadAsStringAsync()))
+        {
+            Assert.Equal("0000", devicesJson.RootElement[0].GetProperty("latestStatus").GetProperty("asbVersionNumber").GetString());
+        }
+
+        fakeStar.SetStatus(Status(firstObservation.AddMinutes(1), online: false, paperEnd: false, coverOpen: true));
+        Assert.Equal(HttpStatusCode.OK, (await owner.PostAsync(refreshPath, content: null)).StatusCode);
+        var offlineAlerts = await (await owner.GetAsync($"/api/v1/organizations/{organization.Id}/alerts?state=Open"))
+            .Content.ReadFromJsonAsync<AlertResponse[]>();
+        Assert.Contains(offlineAlerts!, x => x.ConditionCode == "PrinterOffline");
+        Assert.Contains(offlineAlerts!, x => x.ConditionCode == "CoverOpen");
+        Assert.DoesNotContain(offlineAlerts!, x => x.ConditionCode == "PrinterDisconnected");
+
+        fakeStar.SetStatus(Status(firstObservation.AddMinutes(2), online: true, paperEnd: false, coverOpen: false));
         Assert.Equal(HttpStatusCode.OK, (await owner.PostAsync(refreshPath, content: null)).StatusCode);
         var resolvedAlerts = await (await owner.GetAsync($"/api/v1/organizations/{organization.Id}/alerts?state=Resolved"))
             .Content.ReadFromJsonAsync<AlertResponse[]>();
-        Assert.Equal(2, resolvedAlerts?.Length);
+        Assert.Equal(4, resolvedAlerts?.Length);
         Assert.All(resolvedAlerts!, x => Assert.NotNull(x.ResolvedAt));
     }
 
-    private static StarAsbStatus Status(DateTimeOffset updatedAt, bool online, bool paperEnd, bool coverOpen) => new(
-        AsbVersionNumber: "0842", AutoCutterError: false, CoverStatus: coverOpen,
+    private static StarAsbStatus Status(DateTimeOffset updatedAt, bool online, bool paperEnd, bool coverOpen, string asbVersionNumber = "0842") => new(
+        AsbVersionNumber: asbVersionNumber, AutoCutterError: false, CoverStatus: coverOpen,
         EepromAccessError: false, EtbComand: false, EtbCounter: "00000", FlashAccessError: false,
         HeadThermistorError: false, BlackMarkError: false, PaperJamError: false, HighTempStopping: false,
         IfCommunication: "0042", OnOffStatus: online, PaperEnd: paperEnd, PaperNearEnd: false,
