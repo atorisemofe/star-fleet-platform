@@ -5,12 +5,12 @@ import { useAuth } from '../auth/AuthProvider';
 function initials(name: string) { return name.split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase(); }
 
 
-type FleetStatusCategory = 'online' | 'low-paper' | 'paper-empty' | 'offline' | 'disconnected' | 'monitoring-delayed' | 'monitoring-unavailable' | 'no-data' | 'unknown';
+type FleetStatusCategory = 'online' | 'low-paper' | 'paper-empty' | 'needs-attention' | 'disconnected' | 'monitoring-delayed' | 'monitoring-unavailable' | 'no-data' | 'unknown';
 const fleetStatusMeta: Record<FleetStatusCategory, { label: string; color: string }> = {
   online: { label: 'Online', color: '#7ab6e8' },
   'low-paper': { label: 'Low paper', color: '#84e8d2' },
   'paper-empty': { label: 'Paper empty', color: '#ffc68f' },
-  offline: { label: 'Offline', color: '#df876b' },
+  'needs-attention': { label: 'Needs attention', color: '#df876b' },
   disconnected: { label: 'Disconnected from SMCS', color: '#f08ea9' },
   'monitoring-delayed': { label: 'Monitoring delayed · under 24h', color: '#9c91c8' },
   'monitoring-unavailable': { label: 'Monitoring unavailable · over 24h', color: '#d95c5c' },
@@ -24,7 +24,7 @@ function fleetStatusCategory(device: ManagedDevice, now = Date.now()): FleetStat
   if (age > 24 * 60 * 60 * 1000) return 'monitoring-unavailable';
   if (device.statusIsStale || !device.latestStatus) return 'monitoring-delayed';
   if (device.latestStatus.onOffStatus === false && device.latestStatus.asbVersionNumber === '0000') return 'disconnected';
-  if (device.latestStatus.onOffStatus === false) return 'offline';
+  if (device.latestStatus.onOffStatus === false) return 'needs-attention';
   if (device.latestStatus.paperEnd === true) return 'paper-empty';
   if (device.latestStatus.paperNearEnd === true) return 'low-paper';
   if (device.latestStatus.onOffStatus === true) return 'online';
@@ -33,7 +33,7 @@ function fleetStatusCategory(device: ManagedDevice, now = Date.now()): FleetStat
 
 function printerState(status: AsbStatus) {
   if (status.onOffStatus === false && status.asbVersionNumber === '0000') return 'Disconnected from SMCS';
-  if (status.onOffStatus === false) return 'Offline';
+  if (status.onOffStatus === false) return 'Needs attention';
   if (status.onOffStatus === true) return 'Online';
   return 'Unknown';
 }
@@ -64,7 +64,7 @@ function FleetStatusChart({ devices }: { devices: ManagedDevice[] }) {
       </div>
       <ul className="fleet-status-legend">{counts.filter(item => item.count > 0).map(({ category, count }) => <li key={category}><span className="fleet-status-swatch" style={{ backgroundColor: fleetStatusMeta[category].color }} /><span>{fleetStatusMeta[category].label}</span><strong>{count}</strong></li>)}</ul>
     </div>}
-    <p className="fleet-status-note">Disconnected from SMCS means a fresh ASB status reports `on_off_status: false` and `asb_version_number: "0000"`. Other recent false on/off values are Offline. Delayed or unavailable monitoring describes Star Fleet's check freshness, not the printer's connection state. Open a device below for its ASB change history.</p>
+    <p className="fleet-status-note">Disconnected from SMCS means a fresh ASB status reports `on_off_status: false` and `asb_version_number: "0000"`. Other recent false on/off values mean the printer Needs attention. Delayed or unavailable monitoring describes Star Fleet's check freshness, not the printer's connection state. Open a device below for its ASB change history.</p>
   </section>;
 }
 
@@ -540,7 +540,7 @@ export default function App() {
               {canAcknowledge && <button className="secondary-button" onClick={() => void acknowledgeMonitoringAlert(alert)}>Acknowledge</button>}
             </article>;
           })}</div>}
-          <p className="monitoring-note">Alerts are based on Star's latest reported ASB status, not a live connection. A stale observation does not by itself mean the printer is offline. Email notifications are not enabled yet.</p>
+          <p className="monitoring-note">Alerts are based on Star's latest reported ASB status, not a live connection. A stale observation does not by itself mean the printer needs attention or has lost its SMCS connection. Email notifications are not enabled yet.</p>
         </section>
         <section className="panel team-panel" id="devices">
           <div className="panel-heading"><div><h2>Devices</h2><p>{current ? `Star printers assigned to ${current.name}.` : 'Select an organization to view its devices.'}</p></div>{current && <button className="secondary-button" onClick={() => void api.devices(selected).then(setDevices).catch(err => setError(err.message))}>Refresh status</button>}<span className="count-pill">{devices.length}</span></div>
