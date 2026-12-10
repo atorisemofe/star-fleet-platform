@@ -81,7 +81,8 @@ public sealed class MonitoringAlertTests
         Assert.Equal(HttpStatusCode.OK, (await owner.PostAsync(refreshPath, content: null)).StatusCode);
         var offlineAlerts = await (await owner.GetAsync($"/api/v1/organizations/{organization.Id}/alerts?state=Open"))
             .Content.ReadFromJsonAsync<AlertResponse[]>();
-        Assert.Contains(offlineAlerts!, x => x.ConditionCode == "PrinterOffline");
+        var needsAttentionAlert = Assert.Single(offlineAlerts!, x => x.ConditionCode == "PrinterOffline");
+        Assert.Equal("Printer needs attention", needsAttentionAlert.Summary);
         Assert.Contains(offlineAlerts!, x => x.ConditionCode == "CoverOpen");
         Assert.DoesNotContain(offlineAlerts!, x => x.ConditionCode == "PrinterDisconnected");
 
