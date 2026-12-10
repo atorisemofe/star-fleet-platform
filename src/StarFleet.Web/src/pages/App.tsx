@@ -32,10 +32,13 @@ function fleetStatusCategory(device: ManagedDevice, now = Date.now()): FleetStat
 function FleetStatusChart({ devices }: { devices: ManagedDevice[] }) {
   const categories = Object.keys(fleetStatusMeta) as FleetStatusCategory[];
   const counts = categories.map(category => ({ category, count: devices.filter(device => fleetStatusCategory(device) === category).length }));
+  const delayedCount = counts.find(item => item.category === 'monitoring-delayed')?.count ?? 0;
+  const unavailableCount = (counts.find(item => item.category === 'monitoring-unavailable')?.count ?? 0) + (counts.find(item => item.category === 'no-data')?.count ?? 0);
   const circumference = 2 * Math.PI * 78;
   let offset = 0;
   return <section className="panel fleet-status-panel" aria-labelledby="fleet-status-title">
     <div className="panel-heading"><div><h2 id="fleet-status-title">Printer status overview</h2><p>Latest fleet status and monitoring freshness for this organization.</p></div><span className="count-pill">{devices.length} total</span></div>
+    {(delayedCount > 0 || unavailableCount > 0) && <div className="monitoring-health-banner" role="status"><strong>Monitoring data may be out of date</strong><span>{[delayedCount > 0 ? `${delayedCount} delayed` : '', unavailableCount > 0 ? `${unavailableCount} unavailable or not checked yet` : ''].filter(Boolean).join(' · ')}. These counts describe Star Fleet’s checks, not confirmed printer disconnections.</span></div>}
     {devices.length === 0 ? <div className="state">Register or assign printers to see the fleet status breakdown.</div> : <div className="fleet-status-content">
       <div className="fleet-donut-wrap">
         <svg className="fleet-donut" viewBox="0 0 200 200" role="img" aria-label={`Status overview for ${devices.length} printers`}>
