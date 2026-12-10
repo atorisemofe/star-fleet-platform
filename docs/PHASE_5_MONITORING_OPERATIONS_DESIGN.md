@@ -7,7 +7,7 @@
 
 ## 1. Goal
 
-Help an organization notice printer conditions that need attention without confusing an old observation or a Star integration failure with a printer that needs attention. Alerts are derived from Star's ASB history through the API, attached to the Star Fleet managed device and organization, and visible only to active members of that organization.
+Help an organization understand printer readiness and SMCS connectivity without treating stale data or a shared Star integration failure as a printer condition. Alerts are derived from Star's ASB history through the API, attached to the Star Fleet managed device and organization, and visible only to active members of that organization.
 
 Phase 5's first slice uses the application's existing local development identity and current API membership enforcement. It does not choose or integrate a customer OIDC provider. Provider choice and production customer sign-in work remain a separate later decision and are not a prerequisite for implementing or testing the alert feature.
 
@@ -25,7 +25,7 @@ Star's platform-owner SMCS OAuth connection remains separate from customer ident
 - Manual **Refresh status & history** fetches Star's ASB history and updates the latest cache and alert lifecycle.
 - The provider history response is ordered using `updated_at`; do not assume the last array item is newest.
 - A Star history row is an observation, not proof of a continuous live connection. Show the provider observation time separately from the last successful check.
-- A stale or unavailable observation is **Unknown/Stale**, not proof of printer offline. Shared OAuth failure, network error, empty history, and malformed provider data do not create per-device printer alerts.
+- A stale or unavailable observation is **Unknown/Stale**, not proof that the printer is disconnected or needs attention. Shared OAuth failure, network error, empty history, and malformed provider data do not create per-device printer alerts.
 - The cache and alerts retain only allow-listed status fields, including `asb_version_number`. Star remains the source for detailed ASB history.
 - Star documents `on_off_status: false` with `asb_version_number: "0000"` as an indication that the persistent printer-to-SMCS connection has been lost. SMCS can take several tens of seconds to detect that loss. Preserve the version number in status snapshots, history, and API responses so the UI and alert evaluator can distinguish this from an operational offline state.
 
@@ -62,7 +62,7 @@ An alert represents one active condition episode for one organization-owned devi
 
 Repeated polls with the same `updated_at` do not increment the occurrence count or create another alert. A later timestamp while the condition remains active updates `last_observed_at` and `occurrence_count`. A partial unique database index permits only one unresolved episode for a device/condition/organization. An acknowledged episode stays acknowledged during subsequent active observations.
 
-A stale collector, invalid refresh token, empty response, or provider outage does not resolve existing alerts and does not create an offline alert. Preserve the last good status and show monitoring freshness independently.
+A stale collector, invalid refresh token, empty response, or provider outage does not resolve existing alerts and does not create a printer needs-attention or SMCS-disconnected alert. Preserve the last good status and show monitoring freshness independently.
 
 ## 6. Data model and tenant boundaries
 
@@ -176,4 +176,4 @@ Production customer OIDC configuration remains a later launch requirement, but i
 - Customer-authored alert policies, per-device thresholds, and scripting.
 - Firmware discovery/update, printer configuration writes, remote reboot/reset, and other device mutations.
 - Customer-owned SMCS OAuth grants, multi-vendor monitoring, real-time push/SignalR, or a local copy of Star's full ASB history.
-- Interpreting a stale or missing observation as proof the printer is offline.
+- Interpreting a stale or missing observation as proof the printer is disconnected or needs attention.
