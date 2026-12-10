@@ -103,6 +103,10 @@ The customer workspace has an Alerts section and navigation link. It lists the l
 
 The alert count and data refresh with the Star Fleet API while the browser page is visible. A status note explains that ASB is the latest reported observation rather than a live connection and that email delivery is not enabled. No email or SMS provider is configured.
 
+The Devices overview also contains a color-coded donut chart for the selected organization's current fleet. Each printer contributes to one segment: Online, Low paper, Paper empty, Offline, Monitoring delayed (under 24 hours), Monitoring unavailable (over 24 hours), No status data yet, or Printer state unknown. The chart uses the latest cached ASB result and collector check timestamp. It does not reconstruct a timeline or replace Star's ASB change history; users can still load that history for an individual printer below.
+
+A monitoring banner appears when any device's last successful check is delayed, unavailable, or has not occurred. It explicitly distinguishes monitoring freshness from confirmed printer connectivity. Only a recent successful ASB observation with `on_off_status == false` is categorized as Offline; stale status is never counted as offline. This matches the reference legend's purpose while avoiding labeling a shared SMCS outage as device disconnection.
+
 ## 10. Authorization and auditing
 
 - All alert list queries verify active membership in the requested organization, then set the PostgreSQL tenant context.
