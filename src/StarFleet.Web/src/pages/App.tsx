@@ -3,6 +3,59 @@ import { api, type AsbStatus, type AuditEvent, type DeviceRegistration, type Inv
 import { useAuth } from '../auth/AuthProvider';
 
 function initials(name: string) { return name.split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase(); }
+
+
+type FleetStatusCategory = 'online' | 'low-paper' | 'paper-empty' | 'offline' | 'monitoring-delayed' | 'monitoring-unavailable' | 'no-data' | 'unknown';
+const fleetStatusMeta: Record<FleetStatusCategory, { label: string; color: string }> = {
+  online: { label: 'Online', color: '#7ab6e8' },
+  'low-paper': { label: 'Low paper', color: '#84e8d2' },
+  'paper-empty': { label: 'Paper empty', color: '#ffc68f' },
+  offline: { label: 'Offline', color: '#df876b' },
+  'monitoring-delayed': { label: 'Monitoring delayed · under 24h', color: '#f08ea9' },
+  'monitoring-unavailable': { label: 'Monitoring unavailable · over 24h', color: '#d95c5c' },
+  'no-data': { label: 'No status data yet', color: '#9aa3af' },
+  unknown: { label: 'Printer state unknown', color: '#c7ccd4' }
+};
+
+function fleetStatusCategory(device: ManagedDevice, now = Date.now()): FleetStatusCategory {
+  if (!device.lastStatusCheckedAt) return 'no-data';
+  const age = now - new Date(device.lastStatusCheckedAt).getTime();
+  if (age > 24 * 60 * 60 * 1000) return 'monitoring-unavailable';
+  if (device.statusIsStale || !device.latestStatus) return 'monitoring-delayed';
+  if (device.latestStatus.onOffStatus === false) return 'offline';
+  if (device.latestStatus.paperEnd === true) return 'paper-empty';
+  if (device.latestStatus.paperNearEnd === true) return 'low-paper';
+  if (device.latestStatus.onOffStatus === true) return 'online';
+  return 'unknown';
+}
+
+function FleetStatusChart({ devices }: { devices: ManagedDevice[] }) {
+  const categories = Object.keys(fleetStatusMeta) as FleetStatusCategory[];
+  const counts = categories.map(category => ({ category, count: devices.filter(device => fleetStatusCategory(device) === category).length }));
+  const circumference = 2 * Math.PI * 78;
+  let offset = 0;
+  return <section className="panel fleet-status-panel" aria-labelledby="fleet-status-title">
+    <div className="panel-heading"><div><h2 id="fleet-status-title">Printer status overview</h2><p>Latest fleet status and monitoring freshness for this organization.</p></div><span className="count-pill">{devices.length} total</span></div>
+    {devices.length === 0 ? <div className="state">Register or assign printers to see the fleet status breakdown.</div> : <div className="fleet-status-content">
+      <div className="fleet-donut-wrap">
+        <svg className="fleet-donut" viewBox="0 0 200 200" role="img" aria-label={`Status overview for ${devices.length} printers`}>
+          <circle className="fleet-donut-track" cx="100" cy="100" r="78" />
+          <g transform="rotate(-90 100 100)">{counts.filter(item => item.count > 0).map(({ category, count }) => {
+            const length = circumference * count / devices.length;
+            const currentOffset = offset;
+            offset += length;
+            return <circle key={category} className="fleet-donut-segment" cx="100" cy="100" r="78" stroke={fleetStatusMeta[category].color} strokeDasharray={`${length} ${circumference - length}`} strokeDashoffset={-currentOffset} />;
+          })}</g>
+          <text className="fleet-donut-total" x="100" y="96" textAnchor="middle">{devices.length}</text>
+          <text className="fleet-donut-caption" x="100" y="118" textAnchor="middle">PRINTERS</text>
+        </svg>
+      </div>
+      <ul className="fleet-status-legend">{counts.filter(item => item.count > 0).map(({ category, count }) => <li key={category}><span className="fleet-status-swatch" style={{ backgroundColor: fleetStatusMeta[category].color }} /><span>{fleetStatusMeta[category].label}</span><strong>{count}</strong></li>)}</ul>
+    </div>}
+    <p className="fleet-status-note">Offline means Star reported the printer as off during a recent successful check. Delayed or unavailable monitoring means Star Fleet has not received a fresh successful check; it does not prove the printer is disconnected. Open a device below for its ASB change history.</p>
+  </section>;
+}
+
 function asbHighlights(status: AsbStatus) {
   const fields = [status.paperEnd, status.paperNearEnd, status.coverStatus, status.paperJamError, status.autoCutterError, status.unrecoverableError, status.highTempStopping, status.holdPrintStatus, status.cleaningNotification, status.partsReplacementNotification];
   if (fields.every(value => value === null)) return 'Status flags unavailable';
@@ -437,6 +490,7 @@ export default function App() {
         <article className="summary-card"><span className="summary-icon blue">⌖</span><div><small>Locations</small><strong>{locations.length}</strong></div><span className="card-hint">in selected organization</span></article>
         <article className="summary-card"><span className="summary-icon mint">♧</span><div><small>Your access</small><strong className="role-value">{current?.role ?? '—'}</strong></div><span className="card-hint">organization role</span></article>
       </div>
+      <FleetStatusChart devices={devices} />
       <div className="content-grid">
         <section className="panel organization-panel">
           <div className="panel-heading"><div><h2>Your organizations</h2><p>Choose a workspace to manage its locations.</p></div><span className="count-pill">{organizations.length}</span></div>
