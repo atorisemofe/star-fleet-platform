@@ -30,7 +30,7 @@ public sealed class MonitoringAlertTests
         Assert.NotNull(organization);
 
         var fakeStar = factory.Services.GetRequiredService<FakeStarPrinterManagerClient>();
-        var firstObservation = DateTimeOffset.UtcNow.AddSeconds(-2);
+        var firstObservation = DateTimeOffset.UtcNow.AddMinutes(-3);
         fakeStar.SetStatus(Status(firstObservation, online: true, paperEnd: true, coverOpen: true));
         var assignment = await owner.PostAsJsonAsync($"/api/v1/platform/organizations/{organization.Id}/devices",
             new { starDeviceId = fakeStar.DeviceId, locationId = (Guid?)null });
@@ -89,7 +89,8 @@ public sealed class MonitoringAlertTests
         Assert.Equal(HttpStatusCode.OK, (await owner.PostAsync(refreshPath, content: null)).StatusCode);
         var resolvedAlerts = await (await owner.GetAsync($"/api/v1/organizations/{organization.Id}/alerts?state=Resolved"))
             .Content.ReadFromJsonAsync<AlertResponse[]>();
-        Assert.Equal(4, resolvedAlerts?.Length);
+        Assert.Equal(5, resolvedAlerts?.Length);
+        Assert.Contains(resolvedAlerts!, x => x.ConditionCode == "PrinterDisconnected");
         Assert.All(resolvedAlerts!, x => Assert.NotNull(x.ResolvedAt));
     }
 
