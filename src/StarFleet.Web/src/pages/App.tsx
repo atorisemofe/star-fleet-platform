@@ -7,7 +7,7 @@ function initials(name: string) { return name.split(/\s+/).slice(0, 2).map(part 
 
 type FleetStatusCategory = 'online' | 'low-paper' | 'paper-empty' | 'needs-attention' | 'disconnected' | 'monitoring-delayed' | 'monitoring-unavailable' | 'no-data' | 'unknown';
 const fleetStatusMeta: Record<FleetStatusCategory, { label: string; color: string }> = {
-  online: { label: 'Online', color: '#7ab6e8' },
+  online: { label: 'Ready', color: '#7ab6e8' },
   'low-paper': { label: 'Low paper', color: '#84e8d2' },
   'paper-empty': { label: 'Paper empty', color: '#ffc68f' },
   'needs-attention': { label: 'Needs attention', color: '#df876b' },
@@ -34,7 +34,7 @@ function fleetStatusCategory(device: ManagedDevice, now = Date.now()): FleetStat
 function printerState(status: AsbStatus) {
   if (status.onOffStatus === false && status.asbVersionNumber === '0000') return 'Disconnected from SMCS';
   if (status.onOffStatus === false) return 'Needs attention';
-  if (status.onOffStatus === true) return 'Online';
+  if (status.onOffStatus === true) return 'Ready';
   return 'Unknown';
 }
 
