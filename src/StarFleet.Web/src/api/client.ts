@@ -14,7 +14,8 @@ export type StarConfiguration = { id: string; name: string; fileName: string; st
 export type UpstreamDevice = { deviceId: string; deviceName: string | null; serialNumber: string | null; productType: string | null; productName: string | null; owned: boolean; active: boolean; assignedOrganizationId: string | null; assignedOrganizationName: string | null };
 export type PlatformOverview = { organizationCount: number; organizations: Array<{ id: string; name: string; createdAt: string; memberCount: number; locationCount: number }> };
 export type SmcsConnection = { status: 'NotConfigured' | 'AuthorizationPending' | 'Connected' | 'ReauthorizationRequired'; connectedAt: string | null; lastSuccessfulCallAt: string | null };
-export type AsbStatus = { updatedAt: string; onOffStatus: boolean | null; coverStatus: boolean | null; paperEnd: boolean | null; paperNearEnd: boolean | null; autoCutterError: boolean | null; paperJamError: boolean | null; headThermistorError: boolean | null; unrecoverableError: boolean | null; highTempStopping: boolean | null; holdPrintStatus: boolean | null; cleaningNotification: boolean | null; partsReplacementNotification: boolean | null; detectedPaperWidth: string | null };
+export type AsbStatus = { updatedAt: string; asbVersionNumber: string | null; onOffStatus: boolean | null; coverStatus: boolean | null; paperEnd: boolean | null; paperNearEnd: boolean | null; autoCutterError: boolean | null; paperJamError: boolean | null; headThermistorError: boolean | null; unrecoverableError: boolean | null; highTempStopping: boolean | null; holdPrintStatus: boolean | null; cleaningNotification: boolean | null; partsReplacementNotification: boolean | null; detectedPaperWidth: string | null };
+export type MonitoringAlert = { id: string; managedDeviceId: string; conditionCode: string; severity: 'Info' | 'Warning' | 'Critical' | 'Maintenance'; state: 'Open' | 'Acknowledged' | 'Resolved'; summary: string; firstObservedAt: string; lastObservedAt: string; occurrenceCount: number; acknowledgedAt: string | null; acknowledgedByUserId: string | null; resolvedAt: string | null };
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const token = await accessTokenProvider?.();
@@ -67,6 +68,10 @@ export const api = {
   transferOwnership: (organizationId: string, newOwnerUserId: string) => request<void>(
     `/organizations/${organizationId}/ownership/transfer`, { method: 'POST', body: JSON.stringify({ newOwnerUserId }) }),
   devices: (organizationId: string) => request<ManagedDevice[]>(`/organizations/${organizationId}/devices`),
+  alerts: (organizationId: string, state?: MonitoringAlert['state']) => request<MonitoringAlert[]>(
+    `/organizations/${organizationId}/alerts${state ? `?state=${encodeURIComponent(state)}` : ''}`),
+  acknowledgeAlert: (organizationId: string, alertId: string) => request<MonitoringAlert>(
+    `/organizations/${organizationId}/alerts/${alertId}/acknowledge`, { method: 'POST' }),
   deviceRegistrations: (organizationId: string) => request<DeviceRegistration[]>(`/organizations/${organizationId}/device-registrations`),
   configurations: (organizationId: string) => request<StarConfiguration[]>(`/organizations/${organizationId}/configurations`),
   deleteConfiguration: (organizationId: string, configurationId: string) => request<void>(

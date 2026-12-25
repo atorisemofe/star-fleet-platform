@@ -1,12 +1,78 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { api, type AsbStatus, type AuditEvent, type DeviceRegistration, type Invitation, type Location, type ManagedDevice, type Organization, type OrganizationMember, type PlatformOverview, type PrinterStation, type SmcsConnection, type StarConfiguration, type UpstreamDevice } from '../api/client';
+import { api, type AsbStatus, type AuditEvent, type DeviceRegistration, type Invitation, type Location, type ManagedDevice, type MonitoringAlert, type Organization, type OrganizationMember, type PlatformOverview, type PrinterStation, type SmcsConnection, type StarConfiguration, type UpstreamDevice } from '../api/client';
 import { useAuth } from '../auth/AuthProvider';
 
 function initials(name: string) { return name.split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase(); }
+
+
+type FleetStatusCategory = 'online' | 'low-paper' | 'paper-empty' | 'needs-attention' | 'disconnected' | 'monitoring-delayed' | 'monitoring-unavailable' | 'no-data' | 'unknown';
+const fleetStatusMeta: Record<FleetStatusCategory, { label: string; color: string }> = {
+  online: { label: 'Ready', color: '#7ab6e8' },
+  'low-paper': { label: 'Low paper', color: '#84e8d2' },
+  'paper-empty': { label: 'Paper empty', color: '#ffc68f' },
+  'needs-attention': { label: 'Needs attention', color: '#df876b' },
+  disconnected: { label: 'Disconnected from SMCS', color: '#f08ea9' },
+  'monitoring-delayed': { label: 'Monitoring delayed · under 24h', color: '#9c91c8' },
+  'monitoring-unavailable': { label: 'Monitoring unavailable · over 24h', color: '#d95c5c' },
+  'no-data': { label: 'No status data yet', color: '#9aa3af' },
+  unknown: { label: 'Printer state unknown', color: '#c7ccd4' }
+};
+
+function fleetStatusCategory(device: ManagedDevice, now = Date.now()): FleetStatusCategory {
+  if (!device.lastStatusCheckedAt) return 'no-data';
+  const age = now - new Date(device.lastStatusCheckedAt).getTime();
+  if (age > 24 * 60 * 60 * 1000) return 'monitoring-unavailable';
+  if (device.statusIsStale || !device.latestStatus) return 'monitoring-delayed';
+  if (device.latestStatus.onOffStatus === false && device.latestStatus.asbVersionNumber === '0000') return 'disconnected';
+  if (device.latestStatus.onOffStatus === false) return 'needs-attention';
+  if (device.latestStatus.paperEnd === true) return 'paper-empty';
+  if (device.latestStatus.paperNearEnd === true) return 'low-paper';
+  if (device.latestStatus.onOffStatus === true) return 'online';
+  return 'unknown';
+}
+
+function printerState(status: AsbStatus) {
+  if (status.onOffStatus === false && status.asbVersionNumber === '0000') return 'Disconnected from SMCS';
+  if (status.onOffStatus === false) return 'Needs attention';
+  if (status.onOffStatus === true) return 'Ready';
+  return 'Unknown';
+}
+
+function FleetStatusChart({ devices }: { devices: ManagedDevice[] }) {
+  const categories = Object.keys(fleetStatusMeta) as FleetStatusCategory[];
+  const counts = categories.map(category => ({ category, count: devices.filter(device => fleetStatusCategory(device) === category).length }));
+  const delayedCount = counts.find(item => item.category === 'monitoring-delayed')?.count ?? 0;
+  const unavailableCount = (counts.find(item => item.category === 'monitoring-unavailable')?.count ?? 0) + (counts.find(item => item.category === 'no-data')?.count ?? 0);
+  const circumference = 2 * Math.PI * 78;
+  let offset = 0;
+  return <section className="panel fleet-status-panel" aria-labelledby="fleet-status-title">
+    <div className="panel-heading"><div><h2 id="fleet-status-title">Printer status overview</h2><p>Latest fleet status and monitoring freshness for this organization.</p></div><span className="count-pill">{devices.length} total</span></div>
+    {(delayedCount > 0 || unavailableCount > 0) && <div className="monitoring-health-banner" role="status"><strong>Monitoring data may be out of date</strong><span>{[delayedCount > 0 ? `${delayedCount} delayed` : '', unavailableCount > 0 ? `${unavailableCount} unavailable or not checked yet` : ''].filter(Boolean).join(' · ')}. These counts describe Star Fleet’s checks, not confirmed printer disconnections.</span></div>}
+    {devices.length === 0 ? <div className="state">Register or assign printers to see the fleet status breakdown.</div> : <div className="fleet-status-content">
+      <div className="fleet-donut-wrap">
+        <svg className="fleet-donut" viewBox="0 0 200 200" role="img" aria-label={`Status overview for ${devices.length} printers`}>
+          <circle className="fleet-donut-track" cx="100" cy="100" r="78" />
+          <g transform="rotate(-90 100 100)">{counts.filter(item => item.count > 0).map(({ category, count }) => {
+            const length = circumference * count / devices.length;
+            const currentOffset = offset;
+            offset += length;
+            return <circle key={category} className="fleet-donut-segment" cx="100" cy="100" r="78" stroke={fleetStatusMeta[category].color} strokeDasharray={`${length} ${circumference - length}`} strokeDashoffset={-currentOffset} />;
+          })}</g>
+          <text className="fleet-donut-total" x="100" y="96" textAnchor="middle">{devices.length}</text>
+          <text className="fleet-donut-caption" x="100" y="118" textAnchor="middle">PRINTERS</text>
+        </svg>
+      </div>
+      <ul className="fleet-status-legend">{counts.filter(item => item.count > 0).map(({ category, count }) => <li key={category}><span className="fleet-status-swatch" style={{ backgroundColor: fleetStatusMeta[category].color }} /><span>{fleetStatusMeta[category].label}</span><strong>{count}</strong></li>)}</ul>
+    </div>}
+    <p className="fleet-status-note">Disconnected from SMCS means a fresh ASB status reports `on_off_status: false` and `asb_version_number: "0000"`. Other recent false on/off values mean the printer Needs attention. Delayed or unavailable monitoring describes Star Fleet's check freshness, not the printer's connection state. Open a device below for its ASB change history.</p>
+  </section>;
+}
+
 function asbHighlights(status: AsbStatus) {
   const fields = [status.paperEnd, status.paperNearEnd, status.coverStatus, status.paperJamError, status.autoCutterError, status.unrecoverableError, status.highTempStopping, status.holdPrintStatus, status.cleaningNotification, status.partsReplacementNotification];
   if (fields.every(value => value === null)) return 'Status flags unavailable';
   const flags = [
+    status.onOffStatus === false && status.asbVersionNumber === '0000' && 'SMCS connection lost',
     status.paperEnd && 'Paper out', status.paperNearEnd && 'Paper near end', status.coverStatus && 'Cover open',
     status.paperJamError && 'Paper jam', status.autoCutterError && 'Cutter error',
     status.unrecoverableError && 'Unrecoverable error', status.highTempStopping && 'High temperature stop',
@@ -25,6 +91,8 @@ export default function App() {
   const [stationDrafts, setStationDrafts] = useState<Record<string, string>>({});
   const [auditEvents, setAuditEvents] = useState<AuditEvent[]>([]);
   const [devices, setDevices] = useState<ManagedDevice[]>([]);
+  const [alerts, setAlerts] = useState<MonitoringAlert[]>([]);
+  const [alertState, setAlertState] = useState<'' | MonitoringAlert['state']>('');
   const [registrations, setRegistrations] = useState<DeviceRegistration[]>([]);
   const [configurations, setConfigurations] = useState<StarConfiguration[]>([]);
   const [members, setMembers] = useState<OrganizationMember[]>([]);
@@ -53,6 +121,7 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const current = organizations.find(org => org.id === selected);
+  const openAlertCount = alerts.filter(alert => alert.state !== 'Resolved').length;
   const locationStations = stations.filter(station => station.locationId === registrationLocation);
   const selectedStation = stations.find(station => station.id === registrationStation);
   const configurationTargetStation = stations.find(station => station.id === configurationStation);
@@ -91,6 +160,11 @@ export default function App() {
   }, [auth.configured, auth.user, selected]);
 
   useEffect(() => {
+    if (!selected || (auth.configured && !auth.user)) { setAlerts([]); return; }
+    api.alerts(selected, alertState || undefined).then(setAlerts).catch(err => setError(err.message));
+  }, [alertState, auth.configured, auth.user, selected]);
+
+  useEffect(() => {
     if (!selected || (auth.configured && !auth.user)) { setRegistrations([]); return; }
     api.deviceRegistrations(selected).then(setRegistrations).catch(err => setError(err.message));
   }, [auth.configured, auth.user, selected]);
@@ -117,6 +191,7 @@ export default function App() {
     const refreshDevices = () => {
       if (document.visibilityState !== 'visible') return;
       api.devices(selected).then(setDevices).catch(err => setError(err.message));
+      api.alerts(selected, alertState || undefined).then(setAlerts).catch(err => setError(err.message));
     };
     const timer = window.setInterval(refreshDevices, 60_000);
     window.addEventListener('focus', refreshDevices);
@@ -124,15 +199,17 @@ export default function App() {
       window.clearInterval(timer);
       window.removeEventListener('focus', refreshDevices);
     };
-  }, [auth.configured, auth.user, selected]);
+  }, [alertState, auth.configured, auth.user, selected]);
+
   useEffect(() => {
     if (!selected || !hasActiveRegistration || (auth.configured && !auth.user)) return;
     const timer = window.setInterval(() => {
       api.deviceRegistrations(selected).then(setRegistrations).catch(err => setError(err.message));
       api.devices(selected).then(setDevices).catch(err => setError(err.message));
+      api.alerts(selected, alertState || undefined).then(setAlerts).catch(err => setError(err.message));
     }, 2500);
     return () => window.clearInterval(timer);
-  }, [auth.configured, auth.user, hasActiveRegistration, selected]);
+  }, [alertState, auth.configured, auth.user, hasActiveRegistration, selected]);
 
   useEffect(() => {
     if (!auth.ready || (auth.configured && !auth.user)) { setIsPlatformAdmin(false); return; }
@@ -378,9 +455,19 @@ export default function App() {
     try {
       const response = await api.refreshAsbStatus(selected, device.id);
       setAsbHistory(current => ({ ...current, [device.id]: response.history }));
-      setDevices(await api.devices(selected));
+      const [updatedDevices, updatedAlerts] = await Promise.all([api.devices(selected), api.alerts(selected, alertState || undefined)]);
+      setDevices(updatedDevices); setAlerts(updatedAlerts);
     } catch (err) { setError((err as Error).message); }
     finally { setLoadingHistory(current => ({ ...current, [device.id]: false })); }
+  }
+
+  async function acknowledgeMonitoringAlert(alert: MonitoringAlert) {
+    if (!selected) return;
+    try {
+      await api.acknowledgeAlert(selected, alert.id);
+      const [updatedAlerts, updatedAudit] = await Promise.all([api.alerts(selected, alertState || undefined), api.auditEvents(selected)]);
+      setAlerts(updatedAlerts); setAuditEvents(updatedAudit);
+    } catch (err) { setError((err as Error).message); }
   }
 
   if (!auth.ready) return <div className="auth-screen"><section className="auth-card"><div className="brand-mark">SF</div><h1>Loading your session…</h1></section></div>;
@@ -400,6 +487,7 @@ export default function App() {
         <a className="nav-item" href="#locations"><span className="nav-icon">⌖</span>Locations</a>
         <a className="nav-item" href="#configurations"><span className="nav-icon">⚙</span>Configurations</a>
         <a className="nav-item" href="#devices"><span className="nav-icon">▣</span>Devices</a>
+        <a className="nav-item" href="#alerts"><span className="nav-icon">!</span>Alerts{openAlertCount > 0 && <span className="nav-count">{openAlertCount}</span>}</a>
         <a className="nav-item" href="#team"><span className="nav-icon">♧</span>Team</a>
         {isPlatformAdmin && <button className="nav-item" onClick={() => setPlatformView(true)}><span className="nav-icon">⚙</span>Platform owner</button>}
       </nav>
@@ -415,6 +503,7 @@ export default function App() {
         <article className="summary-card"><span className="summary-icon blue">⌖</span><div><small>Locations</small><strong>{locations.length}</strong></div><span className="card-hint">in selected organization</span></article>
         <article className="summary-card"><span className="summary-icon mint">♧</span><div><small>Your access</small><strong className="role-value">{current?.role ?? '—'}</strong></div><span className="card-hint">organization role</span></article>
       </div>
+      <FleetStatusChart devices={devices} />
       <div className="content-grid">
         <section className="panel organization-panel">
           <div className="panel-heading"><div><h2>Your organizations</h2><p>Choose a workspace to manage its locations.</p></div><span className="count-pill">{organizations.length}</span></div>
@@ -439,9 +528,23 @@ export default function App() {
           {!current ? <div className="state">Choose an organization to view its configurations.</div> : configurations.length === 0 ? <div className="empty-state compact"><div className="empty-art">⚙</div><h3>No configurations saved</h3><p>Create a station under a location, then upload its printer setup here.</p></div> : <div className="admin-device-list">{configurations.map(configuration => <div className="configuration-row" key={configuration.id}><div className="configuration-summary"><strong>{configuration.name}</strong><small>{configuration.fileName}</small><small>{configuration.station ? `${configuration.station.locationName} / ${configuration.station.name}` : 'Not assigned to a printer station'}</small></div>{(current.role === 'OrgOwner' || current.role === 'OrgAdmin' || current.role === 'OrgOperator') && <button className="link-button danger" disabled={busy} onClick={() => void removeConfiguration(configuration)}>Remove from Star Fleet</button>}</div>)}</div>}
           {current && (current.role === 'OrgOwner' || current.role === 'OrgAdmin' || current.role === 'OrgOperator') && <form className="create-form configuration-form" onSubmit={createConfiguration}><label htmlFor="configuration-name">Upload a station configuration</label><div className="field-row"><input id="configuration-name" value={configurationName} onChange={e => setConfigurationName(e.target.value)} placeholder="Setup name" maxLength={120} required /><select aria-label="Station for configuration" value={configurationStation} onChange={e => { const station = stations.find(item => item.id === e.target.value); setConfigurationStation(e.target.value); if (station?.configuration) setConfigurationName(station.configuration.name); }} required><option value="">Choose a station</option>{locations.map(location => <optgroup key={location.id} label={location.name}>{stations.filter(station => station.locationId === location.id).map(station => <option key={station.id} value={station.id}>{station.name}{station.configuration ? ' · replace setup' : ''}</option>)}</optgroup>)}</select><input id="configuration-file" type="file" accept=".json,.scf,application/json" onChange={e => setConfigurationFile(e.target.files?.[0] ?? null)} required /><button className="primary-button" disabled={busy || !configurationFile || !configurationStation}>{configurationTargetStation?.configuration ? 'Replace setup' : 'Upload'}</button></div><small>Each station has its own configuration. Replacing it updates the setup used by new registrations; existing printers are unchanged. The SCF is sent to Star and not stored in Star Fleet because it may contain Wi-Fi or printer passwords. Re-upload a file for another station if it needs the same setup.</small></form>}
         </section>
+        <section className="panel team-panel alerts-panel" id="alerts">
+          <div className="panel-heading"><div><h2>Printer alerts</h2><p>{current ? `Status conditions reported for ${current.name}.` : 'Select an organization to view its alerts.'}</p></div><select aria-label="Filter printer alerts" value={alertState} onChange={e => setAlertState(e.target.value as '' | MonitoringAlert['state'])}><option value="">Active and recent</option><option value="Open">Open</option><option value="Acknowledged">Acknowledged</option><option value="Resolved">Resolved</option></select><span className="count-pill">{openAlertCount} active</span></div>
+          {!current ? <div className="state">Choose an organization to view its alerts.</div> : alerts.length === 0 ? <div className="empty-state compact"><div className="empty-art">✓</div><h3>No alerts in this view</h3><p>Star status observations will appear here when a supported condition is reported.</p></div> : <div className="monitoring-alert-list">{alerts.map(alert => {
+            const device = devices.find(item => item.id === alert.managedDeviceId);
+            const locationName = locations.find(location => location.id === device?.locationId)?.name;
+            const stationName = stations.find(station => station.id === device?.stationId)?.name;
+            const canAcknowledge = current.role !== 'OrgViewer' && alert.state === 'Open';
+            return <article className={`monitoring-alert severity-${alert.severity.toLowerCase()}`} key={alert.id}>
+              <div className="monitoring-alert-main"><div className="monitoring-alert-title"><strong>{alert.summary}</strong><span className={`alert-state state-${alert.state.toLowerCase()}`}>{alert.state}</span><span className="alert-severity">{alert.severity}</span></div><p>{device?.deviceName || device?.productName || device?.serialNumber || 'Star printer'}{device?.serialNumber ? ` · ${device.serialNumber}` : ''}{locationName ? ` · ${locationName}` : ''}{stationName ? ` / ${stationName}` : ''}</p><small>First observed {new Date(alert.firstObservedAt).toLocaleString()} · Last reported {new Date(alert.lastObservedAt).toLocaleString()} · {alert.occurrenceCount} observation{alert.occurrenceCount === 1 ? '' : 's'}</small></div>
+              {canAcknowledge && <button className="secondary-button" onClick={() => void acknowledgeMonitoringAlert(alert)}>Acknowledge</button>}
+            </article>;
+          })}</div>}
+          <p className="monitoring-note">Alerts are based on Star's latest reported ASB status, not a live connection. A stale observation does not by itself mean the printer needs attention or has lost its SMCS connection. Email notifications are not enabled yet.</p>
+        </section>
         <section className="panel team-panel" id="devices">
           <div className="panel-heading"><div><h2>Devices</h2><p>{current ? `Star printers assigned to ${current.name}.` : 'Select an organization to view its devices.'}</p></div>{current && <button className="secondary-button" onClick={() => void api.devices(selected).then(setDevices).catch(err => setError(err.message))}>Refresh status</button>}<span className="count-pill">{devices.length}</span></div>
-          {!current ? <div className="state">Choose an organization to view its devices.</div> : devices.length === 0 ? <div className="empty-state compact"><div className="empty-art">▣</div><h3>No devices assigned</h3><p>Your organization will see devices assigned by the platform owner or completed through device registration.</p></div> : <div className="admin-device-list">{devices.map(device => <div className="device-monitor-card" key={device.id}><div className="admin-device-row"><div><strong>{device.deviceName || device.productName || device.serialNumber || 'Star device'}</strong><small>{device.serialNumber || 'Serial unavailable'} · {device.productType || device.productName || 'Star printer'}</small><small>{device.latestStatus ? `Latest Star observation: ${device.latestStatus.onOffStatus === null ? 'Unknown' : device.latestStatus.onOffStatus ? 'On' : 'Off'} · ${new Date(device.latestStatus.updatedAt).toLocaleString()}` : 'No Star status observation collected yet.'}</small><small>{device.latestStatus ? asbHighlights(device.latestStatus) : ''}</small><small>{`${device.statusIsStale ? (device.latestStatus ? 'No recent successful Star check' : 'Status unavailable') : 'Last checked'} · ${device.lastStatusCheckedAt ? new Date(device.lastStatusCheckedAt).toLocaleString() : 'not checked yet'}`}</small></div>{(current.role === 'OrgOwner' || current.role === 'OrgAdmin') ? <><select aria-label={`Location for ${device.deviceName || device.serialNumber || 'device'}`} value={device.locationId || ''} onChange={e => void changeDeviceLocation(device, e.target.value)}><option value="">No location</option>{locations.map(location => <option key={location.id} value={location.id}>{location.name}</option>)}</select><select aria-label={`Station for ${device.deviceName || device.serialNumber || 'device'}`} value={device.stationId || ''} onChange={e => void changeDeviceStation(device, e.target.value)}><option value="">No station</option>{stations.filter(station => station.locationId === device.locationId && station.configuration).map(station => <option key={station.id} value={station.id}>{station.name}</option>)}</select><button className="link-button danger" onClick={() => void removeManagedDevice(device)}>Remove</button></> : <span className="role-pill">{stations.find(station => station.id === device.stationId)?.name || locations.find(x => x.id === device.locationId)?.name || 'Unassigned'}</span>}<button className="secondary-button" disabled={loadingHistory[device.id]} onClick={() => void loadAsbHistory(device)}>{loadingHistory[device.id] ? 'Checking…' : 'Refresh status & history'}</button></div>{asbHistory[device.id] && <div className="asb-history"><strong>ASB history · last 24 hours · {asbHistory[device.id].length} observations</strong>{asbHistory[device.id].length === 0 ? <p>Star returned no status changes for this period.</p> : <div className="asb-observations">{[...asbHistory[device.id]].reverse().map((item, index) => <div className="asb-observation" key={`${item.updatedAt}-${index}`}><time>{new Date(item.updatedAt).toLocaleString()}</time><span>Printer state: {item.onOffStatus === null ? 'Unknown' : item.onOffStatus ? 'On' : 'Off'}</span>{item.paperEnd && <span className="status-flag">Paper out</span>}{item.paperNearEnd && <span className="status-flag">Paper near end</span>}{item.coverStatus && <span className="status-flag">Cover open</span>}{item.paperJamError && <span className="status-flag">Paper jam</span>}{item.autoCutterError && <span className="status-flag">Cutter error</span>}{item.unrecoverableError && <span className="status-flag">Unrecoverable error</span>}{item.highTempStopping && <span className="status-flag">High temperature stop</span>}{item.holdPrintStatus && <span className="status-flag">Hold print</span>}{item.cleaningNotification && <span className="status-flag">Cleaning required</span>}{item.partsReplacementNotification && <span className="status-flag">Parts replacement</span>}</div>)}</div>}</div>}</div>)}</div>}
+          {!current ? <div className="state">Choose an organization to view its devices.</div> : devices.length === 0 ? <div className="empty-state compact"><div className="empty-art">▣</div><h3>No devices assigned</h3><p>Your organization will see devices assigned by the platform owner or completed through device registration.</p></div> : <div className="admin-device-list">{devices.map(device => <div className="device-monitor-card" key={device.id}><div className="admin-device-row"><div><strong>{device.deviceName || device.productName || device.serialNumber || 'Star device'}</strong><small>{device.serialNumber || 'Serial unavailable'} · {device.productType || device.productName || 'Star printer'}</small><small>{device.latestStatus ? `Latest Star observation: ${printerState(device.latestStatus)} · ${new Date(device.latestStatus.updatedAt).toLocaleString()}` : 'No Star status observation collected yet.'}</small><small>{device.latestStatus ? asbHighlights(device.latestStatus) : ''}</small><small>{`${device.statusIsStale ? (device.latestStatus ? 'No recent successful Star check' : 'Status unavailable') : 'Last checked'} · ${device.lastStatusCheckedAt ? new Date(device.lastStatusCheckedAt).toLocaleString() : 'not checked yet'}`}</small></div>{(current.role === 'OrgOwner' || current.role === 'OrgAdmin') ? <><select aria-label={`Location for ${device.deviceName || device.serialNumber || 'device'}`} value={device.locationId || ''} onChange={e => void changeDeviceLocation(device, e.target.value)}><option value="">No location</option>{locations.map(location => <option key={location.id} value={location.id}>{location.name}</option>)}</select><select aria-label={`Station for ${device.deviceName || device.serialNumber || 'device'}`} value={device.stationId || ''} onChange={e => void changeDeviceStation(device, e.target.value)}><option value="">No station</option>{stations.filter(station => station.locationId === device.locationId && station.configuration).map(station => <option key={station.id} value={station.id}>{station.name}</option>)}</select><button className="link-button danger" onClick={() => void removeManagedDevice(device)}>Remove</button></> : <span className="role-pill">{stations.find(station => station.id === device.stationId)?.name || locations.find(x => x.id === device.locationId)?.name || 'Unassigned'}</span>}<button className="secondary-button" disabled={loadingHistory[device.id]} onClick={() => void loadAsbHistory(device)}>{loadingHistory[device.id] ? 'Checking…' : 'Refresh status & history'}</button></div>{asbHistory[device.id] && <div className="asb-history"><strong>ASB history · last 24 hours · {asbHistory[device.id].length} observations</strong>{asbHistory[device.id].length === 0 ? <p>Star returned no status changes for this period.</p> : <div className="asb-observations">{[...asbHistory[device.id]].reverse().map((item, index) => <div className="asb-observation" key={`${item.updatedAt}-${index}`}><time>{new Date(item.updatedAt).toLocaleString()}</time><span>Printer state: {printerState(item)}</span>{item.paperEnd && <span className="status-flag">Paper out</span>}{item.paperNearEnd && <span className="status-flag">Paper near end</span>}{item.coverStatus && <span className="status-flag">Cover open</span>}{item.paperJamError && <span className="status-flag">Paper jam</span>}{item.autoCutterError && <span className="status-flag">Cutter error</span>}{item.unrecoverableError && <span className="status-flag">Unrecoverable error</span>}{item.highTempStopping && <span className="status-flag">High temperature stop</span>}{item.holdPrintStatus && <span className="status-flag">Hold print</span>}{item.cleaningNotification && <span className="status-flag">Cleaning required</span>}{item.partsReplacementNotification && <span className="status-flag">Parts replacement</span>}</div>)}</div>}</div>}</div>)}</div>}
           {current && (current.role === 'OrgOwner' || current.role === 'OrgAdmin') && <form className="create-form registration-form" onSubmit={startDeviceRegistration}><label htmlFor="device-serial">Register a Star printer</label><div className="field-row"><input id="device-serial" value={deviceSerialNumber} onChange={e => setDeviceSerialNumber(e.target.value)} placeholder="Serial number on the printer" maxLength={100} required /><select aria-label="Assign registration to location" value={registrationLocation} onChange={e => { setRegistrationLocation(e.target.value); setRegistrationStation(''); }}><option value="">No location</option>{locations.map(location => <option key={location.id} value={location.id}>{location.name}</option>)}</select><select aria-label="Printer station" value={registrationStation} onChange={e => setRegistrationStation(e.target.value)} disabled={!registrationLocation || locationStations.length === 0} required={!!registrationLocation}><option value="">{locationStations.length ? 'Choose a station' : 'Create a station first'}</option>{locationStations.map(station => <option key={station.id} value={station.id}>{station.name}{station.configuration ? ` · ${station.configuration.name}` : ' · setup needed'}</option>)}</select><button className="primary-button" disabled={busy}>Start registration</button></div><small>{selectedStation?.configuration ? `Station setup: ${selectedStation.configuration.name}. ` : 'Create a station and upload its SCF configuration first. ' }The printer will be registered to the selected station. Follow the printer cover prompts within 30 seconds.</small></form>}
           {registrations.length > 0 && <div className="pending-invites"><h3>Registration activity</h3>{registrations.map(registration => <div className="invite-row" key={registration.id}><span><strong>{registration.serialNumber}</strong><small>{registration.status}{registration.prompt ? ` · ${registration.prompt}` : ''}{registration.error ? ` · ${registration.error}` : ''}</small></span>{registration.status === 'Pending' && <span className="role-pill">Waiting for printer</span>}</div>)}</div>}
         </section>

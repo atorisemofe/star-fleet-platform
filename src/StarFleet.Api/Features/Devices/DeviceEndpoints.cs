@@ -115,7 +115,7 @@ public static class DeviceEndpoints
             catch (HttpRequestException) { return Results.Problem("Star Printer Manager status history request failed.", statusCode: 502); }
 
             var checkedAt = DateTimeOffset.UtcNow;
-            var latest = history.Count > 0 ? AsbStatusSnapshot.From(history[^1]) : null;
+            var latest = history.Count > 0 ? AsbStatusSnapshot.From(history.MaxBy(x => x.UpdatedAt)!) : null;
             await using (var tx = await db.Database.BeginTransactionAsync(ct))
             {
                 await TenantSqlContext.SetPlatformAdminAsync(db, ct);
@@ -133,6 +133,7 @@ public static class DeviceEndpoints
                     {
                         cache.StatusJson = JsonSerializer.Serialize(latest, SnapshotJson);
                         cache.ProviderUpdatedAt = latest.UpdatedAt;
+                        await MonitoringAlertEvaluator.ApplySnapshotAsync(db, organizationId, deviceId, latest, ct);
                     }
                     cache.LastSuccessfulCheckAt = checkedAt;
                     cache.LastErrorCategory = null;

@@ -1,6 +1,6 @@
 # Star Fleet
 
-Independent Star Micronics fleet-management SaaS build. This repository is isolated from the separate Claude implementation. The current checkpoint contains customer onboarding, tenant management, printer-station configuration, and the first Phase 4 read-only SMCS monitoring slice.
+Independent Star Micronics fleet-management SaaS build. This repository is isolated from the separate Claude implementation. The current checkpoint contains customer onboarding, tenant management, printer-station configuration, Phase 4 read-only SMCS monitoring, and the first Phase 5 in-app alert slice.
 
 ## Current checkpoint
 
@@ -11,8 +11,8 @@ Independent Star Micronics fleet-management SaaS build. This repository is isola
 - Customer self-service entry: a customer signs up with the configured identity provider, then creates an organization; the first organization creator becomes its owner.
 - Tenant-scoped team invitations and member roles, plus a separate platform-owner overview.
 - Platform-owner SMCS OAuth 2.0 Authorization Code + PKCE connection with encrypted token persistence and refresh-token support.
-- Read-only ASB monitoring for mapped printers. A background worker checks every 15 minutes by default; the Devices view refreshes its cached summary every minute while open. Manual refresh fetches Star history and updates the cached latest observation.
-- Supplied Star API references stored under `docs/star-api/`. No live Star API calls have been made.
+- Read-only ASB monitoring for mapped printers. A background worker checks every 15 minutes by default; the Devices view refreshes its cached summary every minute while open. Manual refresh fetches Star history and updates the cached latest observation. The first Phase 5 slice adds fixed-condition in-app alert episodes with acknowledgment and recovery; email/SMS and customer-defined rules are not included.
+- Supplied Star API references stored under `docs/star-api/`. CI uses a fake Star client and does not make live provider calls.
 
 See [PROJECT_STATE.md](PROJECT_STATE.md) for implemented scope and the next tasks.
 
@@ -26,14 +26,15 @@ The current execution workspace does not have .NET, Docker or PostgreSQL install
 
 ## Run locally
 
-1. Start a fresh local database: `docker compose up -d postgres`. All eight SQL bootstrap files run only when the database volume is first created. If you already have a volume from an earlier slice, apply only migrations that have not yet been run, in order; these SQL files are not safe to rerun. If your database already has migrations 0001–0005, first apply 0006:
+1. Start a fresh local database: `docker compose up -d postgres`. All nine SQL bootstrap files run only when the database volume is first created. If you already have a volume from an earlier slice, apply only migrations that have not yet been run, in order; these SQL files are not safe to rerun. If your database already has migrations 0001–0005, first apply 0006:
    ```sh
    docker compose exec -T postgres psql -U starfleet_admin -d starfleet < db/migrations/0006_printer_stations.sql
    ```
-   Then, for any existing database through migration 0006, apply 0007 and 0008:
+   Then, for any existing database through migration 0006, apply 0007 through 0009:
    ```sh
    docker compose exec -T postgres psql -U starfleet_admin -d starfleet < db/migrations/0007_smcs_oauth.sql
    docker compose exec -T postgres psql -U starfleet_admin -d starfleet < db/migrations/0008_device_status_cache.sql
+   docker compose exec -T postgres psql -U starfleet_admin -d starfleet < db/migrations/0009_monitoring_alerts.sql
    ```
 2. Trust the local ASP.NET HTTPS development certificate so Star can redirect to the registered callback: `dotnet dev-certs https --trust`. Configure the SMCS application client ID and generate a durable encryption key in the API's local user-secrets store:
    ```sh
@@ -83,7 +84,7 @@ The local PostgreSQL script uses fixed development-only passwords. Replace them 
 - `GET /api/v1/organizations/{organizationId}/members`
 - `POST /api/v1/organizations/{organizationId}/invitations` and `/invitations/accept`
 - `GET /api/v1/organizations/{organizationId}/devices`
-- `GET /api/v1/organizations/{organizationId}/devices/{deviceId}/status/asb` (default last 24 hours; max range 31 days)
+- `GET /api/v1/organizations/{organizationId}/devices/{deviceId}/status/asb` (default last 24 hours; max range 31 days)\n- `POST /api/v1/organizations/{organizationId}/devices/{deviceId}/status/asb/refresh`\n- `GET /api/v1/organizations/{organizationId}/alerts` (optional `state` and `deviceId` filters)\n- `POST /api/v1/organizations/{organizationId}/alerts/{alertId}/acknowledge`
 - `GET` / `POST /api/v1/organizations/{organizationId}/device-registrations`
 - `GET` / `POST` `/api/v1/organizations/{organizationId}/configurations`
 - `GET /api/v1/platform/smcs/status`, `POST /api/v1/platform/smcs/connect`, OAuth callback `/callback`
