@@ -22,10 +22,11 @@ public sealed class DeviceRegistrationProcessor(
             await TenantSqlContext.SetPlatformAdminAsync(db, ct);
             due = await db.DeviceRegistrationSessions.AsNoTracking()
                 .Where(x => (x.Status == DeviceRegistrationStatus.Starting || x.Status == DeviceRegistrationStatus.Pending)
+                    && (!x.UsesInlineConfiguration || x.Status == DeviceRegistrationStatus.Pending || x.ExpiresAt <= DateTimeOffset.UtcNow)
                     && x.NextPollAt <= DateTimeOffset.UtcNow)
                 .OrderBy(x => x.NextPollAt).Take(20)
                 .Select(x => new RegistrationWorkItem(x.OrganizationId, x.Id, x.SerialNumber, x.Status,
-                    x.CreatedByUserId, x.CreatedByIssuer, x.CreatedBySubject, x.LocationId, x.StationId, x.StarConfigId, x.ExpiresAt))
+                    x.CreatedByUserId, x.CreatedByIssuer, x.CreatedBySubject, x.LocationId, x.StationId, x.StarConfigId, x.UsesInlineConfiguration, x.ExpiresAt))
                 .ToListAsync(ct);
             await tx.CommitAsync(ct);
         }
@@ -38,12 +39,14 @@ public sealed class DeviceRegistrationProcessor(
                 if (item.ExpiresAt <= DateTimeOffset.UtcNow)
                 {
                     await SetTerminalStateAsync(item, DeviceRegistrationStatus.TimedOut,
-                        "The printer did not complete authorization within 30 seconds. Start a new registration and retry.", ct);
+                        item.UsesInlineConfiguration
+                            ? "The one-time configuration registration session expired before it could start. Start a new registration and retry."
+                            : "The printer did not complete authorization within 30 seconds. Start a new registration and retry.", ct);
                     continue;
                 }
                 if (item.Status == DeviceRegistrationStatus.Starting)
                 {
-                    await star.StartRegistrationAsync(item.SerialNumber, item.StarConfigId, ct);
+                    await star.StartRegistrationAsync(item.SerialNumber, item.StarConfigId, null, ct);
                     await SetPendingAsync(item, null, null, ct);
                     continue;
                 }
@@ -160,5 +163,6 @@ public sealed class DeviceRegistrationProcessor(
 
     private sealed record RegistrationWorkItem(Guid OrganizationId, Guid Id, string SerialNumber,
         DeviceRegistrationStatus Status, Guid CreatedByUserId, string CreatedByIssuer,
-        string CreatedBySubject, Guid? LocationId, Guid? StationId, string? StarConfigId, DateTimeOffset ExpiresAt);
+        string CreatedBySubject, Guid? LocationId, Guid? StationId, string? StarConfigId,
+        bool UsesInlineConfiguration, DateTimeOffset ExpiresAt);
 }
