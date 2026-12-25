@@ -78,8 +78,8 @@ export const api = {
     `/organizations/${organizationId}/configurations/${configurationId}`, { method: 'DELETE' }),
   createConfiguration: (organizationId: string, name: string, fileName: string, starConfigurationFormat: string, stationId: string | null) => request<StarConfiguration>(
     `/organizations/${organizationId}/configurations`, { method: 'POST', body: JSON.stringify({ name, fileName, starConfigurationFormat, stationId }) }),
-  startDeviceRegistration: (organizationId: string, serialNumber: string, locationId: string | null, configurationId: string | null, stationId: string | null) => request<Pick<DeviceRegistration, 'id' | 'serialNumber' | 'status' | 'createdAt' | 'starConfigId'>>(
-    `/organizations/${organizationId}/device-registrations`, { method: 'POST', body: JSON.stringify({ serialNumber, locationId, configurationId, stationId }) }),
+  startDeviceRegistration: (organizationId: string, serialNumber: string, locationId: string | null, configurationId: string | null, stationId: string | null, starConfiguration: object | null = null) => request<Pick<DeviceRegistration, 'id' | 'serialNumber' | 'status' | 'createdAt' | 'starConfigId'>>(
+    `/organizations/${organizationId}/device-registrations`, { method: 'POST', body: JSON.stringify({ serialNumber, locationId, configurationId, stationId, starConfiguration }) }),
   setDeviceLocation: (organizationId: string, deviceId: string, locationId: string | null) => request<void>(
     `/organizations/${organizationId}/devices/${deviceId}/location`, { method: 'PATCH', body: JSON.stringify({ locationId }) }),
   setDeviceStation: (organizationId: string, deviceId: string, stationId: string | null) => request<void>(
