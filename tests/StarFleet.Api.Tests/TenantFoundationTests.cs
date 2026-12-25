@@ -234,7 +234,7 @@ public sealed class TenantFoundationTests
             LastUploadedConfiguration = configuration.Clone();
             return Task.FromResult(Guid.NewGuid().ToString("N"));
         }
-        public Task StartRegistrationAsync(string serialNumber, string? starConfigId, CancellationToken ct) => Task.CompletedTask;
+        public Task StartRegistrationAsync(string serialNumber, string? starConfigId, JsonElement? starConfiguration, CancellationToken ct) => Task.CompletedTask;
         public Task<StarRegistrationPoll> PollRegistrationAsync(string serialNumber, CancellationToken ct) =>
             Task.FromResult(StarRegistrationPoll.Pending);
     }
