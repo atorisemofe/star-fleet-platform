@@ -8,7 +8,7 @@ namespace StarFleet.Api.Integrations.Star;
 public interface IStarEasyDeploymentClient
 {
     Task<string> UploadConfigurationAsync(string fileName, JsonElement configuration, CancellationToken ct);
-    Task StartRegistrationAsync(string serialNumber, string? starConfigId, CancellationToken ct);
+    Task StartRegistrationAsync(string serialNumber, string? starConfigId, JsonElement? starConfiguration, CancellationToken ct);
     Task<StarRegistrationPoll> PollRegistrationAsync(string serialNumber, CancellationToken ct);
 }
 
@@ -91,11 +91,11 @@ public sealed class StarEasyDeploymentClient(HttpClient http, IConfiguration con
         return null;
     }
 
-    public async Task StartRegistrationAsync(string serialNumber, string? starConfigId, CancellationToken ct)
+    public async Task StartRegistrationAsync(string serialNumber, string? starConfigId, JsonElement? starConfiguration, CancellationToken ct)
     {
         ConfigureClient();
         using var response = await http.PostAsJsonAsync("accounts/device-operation/start",
-            new StartRegistrationRequest(serialNumber, starConfigId), ct);
+            new StartRegistrationRequest(serialNumber, starConfigId, starConfiguration), ct);
         if (!response.IsSuccessStatusCode)
             throw new HttpRequestException("Star Easy Deployment could not start registration.", null, response.StatusCode);
     }
@@ -131,7 +131,9 @@ public sealed class StarEasyDeploymentClient(HttpClient http, IConfiguration con
     private sealed record StartRegistrationRequest(
         [property: JsonPropertyName("serial_number")] string SerialNumber,
         [property: JsonPropertyName("star_config_id")]
-        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? StarConfigId);
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? StarConfigId,
+        [property: JsonPropertyName("star_configuration")]
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] JsonElement? StarConfiguration);
 
     private sealed record RegistrationResponse(
         [property: JsonPropertyName("authorize")] bool Authorize,
