@@ -11,15 +11,23 @@ Source line 26.
 
 - Start a registration/authentication operation.
 - The reference says repeat start returns 503 until the process succeeds or fails.
-- star_config_id optional; omitted value may select a common configuration. Example uses string "null"; explicit no-configuration semantics unverified.
+- `star_config_id` and `star_configuration` are mutually exclusive.
+- `star_configuration` is a temporary SCF JSON object for this registration and does not appear in the saved configuration list.
+- If neither property is supplied, the common configuration may be selected; if none is configured, setup is not performed.
 
-Request example (as documented):
+Request example:
 ```json
 {
   "serial_number": "xxxxxxxxxxxxxxxx",
-  "star_config_id": "null"
+  "star_configuration": {
+    "title": "star_configuration",
+    "version": "1.7.0",
+    "configurations": []
+  }
 }
 ```
+
+Omit `star_config_id` when using `star_configuration`. Do not send the string `"null"` as a configuration ID.
 
 | HTTP status | Example response |
 |---|---|
