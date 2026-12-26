@@ -277,7 +277,7 @@ export default function DeviceConfigurationEditor({ organizationId, device, canM
       {open ? 'Close configuration' : 'Configure printer'}
     </button>
     {open && <div className="device-configuration-body">
-      <div className="scf-section-heading"><div><strong>SMCS device configuration</strong><small>{device.productName || device.productType || 'Printer'} · settings apply to this registered printer</small></div></div>
+      <div className="scf-section-heading"><div><strong>SMCS device configuration</strong><small>{device.productName || device.productType || 'Printer'} · SCF target: {targetModel || 'select model'} · blank fields leave current settings unchanged</small></div></div>
       {!detectedModel ? <div className="state">The guided editor has reviewed SCF profiles for mC-Label3 and mC-Print3. This model is not identified, so configuration is disabled until its SCF support is mapped.</div> : <>
         {error && <div className="alert compact-alert" role="alert"><span>Something needs attention</span><p>{error}</p></div>}
         {message && <div className="success-note" role="status">{message}</div>}
