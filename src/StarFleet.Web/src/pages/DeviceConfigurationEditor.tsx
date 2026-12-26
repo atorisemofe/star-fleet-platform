@@ -80,7 +80,7 @@ const mcp3FieldGroups: { title: string; fields: ModelField[] }[] = [
     { key: 'printer_button.power_button', label: 'power_button', kind: 'select', options: ['default', 'enabled', 'disabled'] }
   ]},
   { title: 'Reduced printing and paper saving', fields: [
-    { key: 'reduced_printing.horizontal_reduced_printing', label: 'horizontal_reduced_printing', kind: 'select', options: ['default', 'disabled', 'enabled'] },
+    { key: 'reduced_printing.horizontal_reduced_printing', label: 'horizontal_reduced_printing', kind: 'select', options: ['default', 'disabled', '67%'] },
     { key: 'reduced_printing.barcode_reduced_printing', label: 'barcode_reduced_printing', kind: 'select', options: ['default', 'disabled', 'enabled'] },
     { key: 'reduced_printing.horizontal_paper_saving', label: 'horizontal_paper_saving', kind: 'select', options: ['default', 'disabled', 'enabled'] },
     { key: 'reduced_printing.vertical_paper_saving', label: 'vertical_paper_saving', kind: 'select', options: ['default', 'disabled', 'enabled'] }
@@ -88,7 +88,7 @@ const mcp3FieldGroups: { title: string; fields: ModelField[] }[] = [
   { title: 'Interface and USB', fields: [
     { key: 'interface.general.interface_lock_timeout', label: 'interface_lock_timeout', kind: 'number', hint: 'Timeout value in seconds.' },
     { key: 'interface.general.communication_detection', label: 'communication_detection', kind: 'select', options: ['default', 'disabled', 'enabled'] },
-    { key: 'interface.usb.usb_c_function', label: 'usb_c_function', kind: 'select', options: ['default', 'printer', 'serial'] },
+    { key: 'interface.usb.usb_c_function', label: 'usb_c_function', kind: 'select', options: ['default', 'power_communication', 'power', 'communication'] },
     { key: 'interface.usb.serial_number', label: 'usb.serial_number', kind: 'select', options: ['default', 'disabled', 'enabled'] }
   ]},
   { title: 'Character', fields: [
@@ -174,10 +174,10 @@ function buildConfiguration(draft: Draft, model: string) {
         if (!target[part] || typeof target[part] !== 'object') target[part] = {};
         target = target[part] as Record<string, unknown>;
       }
-      target[parts.at(-1)!] = path.endsWith('interface_lock_timeout') ? Number(rawValue) : rawValue;
+      target[parts.at(-1)!] = rawValue;
     }
   }
-  if (draft.includeCloudPrnt || draft.includeInterface || draft.includePrinterControl || draft.includePrinterStatus) {
+  if (draft.includeCloudPrnt || draft.includeInterface || draft.includePrinterControl || draft.includePrinterStatus || Object.values(draft.modelFields).some(value => value.trim())) {
     configuration.print_type = 'none';
     configuration.reset_settings_to_default = 'none';
     configuration.selftest_after_writing = 'none';
