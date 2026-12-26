@@ -116,6 +116,7 @@ public sealed class DeviceRegistrationSession
     public Guid? LocationId { get; set; }
     public Guid? StationId { get; set; }
     public string? StarConfigId { get; set; }
+    public bool UsesInlineConfiguration { get; set; }
     public int? Step { get; set; }
     public string? Prompt { get; set; }
     public Guid? ManagedDeviceId { get; set; }

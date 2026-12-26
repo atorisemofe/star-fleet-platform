@@ -166,6 +166,7 @@ public sealed class StarFleetDbContext(DbContextOptions<StarFleetDbContext> opti
             b.Property(x => x.LocationId).HasColumnName("location_id");
             b.Property(x => x.StationId).HasColumnName("station_id");
             b.Property(x => x.StarConfigId).HasColumnName("star_config_id").HasMaxLength(200);
+            b.Property(x => x.UsesInlineConfiguration).HasColumnName("uses_inline_configuration");
             b.Property(x => x.Step).HasColumnName("step");
             b.Property(x => x.Prompt).HasColumnName("prompt").HasMaxLength(200);
             b.Property(x => x.ManagedDeviceId).HasColumnName("managed_device_id");
