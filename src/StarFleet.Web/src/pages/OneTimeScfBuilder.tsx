@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 export type OneTimeScfDraft = {
   notification: 'none' | 'all';
-  printWhenCompletedType: 'none' | 'ascii';
+  printWhenCompletedType: 'ascii' | 'ascii';
   printType: 'none' | 'ascii';
   resetSettings: 'none' | 'all';
   selfTest: 'none' | 'all' | 'msw' | 'bluetooth' | 'network' | 'printer' | 'printer_diff' | 'version';
@@ -89,6 +89,8 @@ export default function OneTimeScfBuilder({ value, onChange }: Props) {
     <div className="scf-fixed-grid" aria-label="Fixed Star Configuration fields">
       <div><span>title</span><strong>star_configuration</strong><small>Required by Star. Fixed.</small></div>
       <div><span>version</span><strong>1.7.0</strong><small>SCF format version. Fixed.</small></div>
+      <div><span>print_when_completed_type</span><strong>ascii</strong><small>Print completion message as ASCII by default.</small></div>
+      <div><span>print_when_completed</span><strong>Firmware update and configuration changes have been completed.</strong><small>Fixed default completion message.</small></div>
       <div><span>device_name</span><strong>all</strong><small>Apply to the registered printer. Fixed.</small></div>
       <div><span>current_password</span><strong>public</strong><small>Current printer password. Fixed for this setup.</small></div>
     </div>
