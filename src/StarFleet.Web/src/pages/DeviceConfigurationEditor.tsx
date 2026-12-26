@@ -336,7 +336,7 @@ export default function DeviceConfigurationEditor({ organizationId, device, canM
               <label><span>asb.ethernet</span><select value={draft.ethernetAsb} onChange={event => set('ethernetAsb', event.target.value as Draft['ethernetAsb'])}><option value="">No change</option>{['default', 'disabled', 'enabled'].map(value => <option key={value}>{value}</option>)}</select></label>
               <label><span>asb.usb_a</span><select value={draft.usbAsb} onChange={event => set('usbAsb', event.target.value as Draft['usbAsb'])}><option value="">No change</option>{['default', 'disabled', 'enabled'].map(value => <option key={value}>{value}</option>)}</select></label>
             </div>}
-          </details>
+          </details>}
           {targetModel.startsWith('mC-Print3') && mcp3FieldGroups.map(group => <details className="device-scf-section" key={group.title}>
             <summary>{group.title}</summary><div className="scf-fields">
               {group.fields.filter(field => !field.secondGenOnly || targetModel === 'mC-Print3(2ndGen)').map(field => <label key={field.key}><span>{field.label}</span>
