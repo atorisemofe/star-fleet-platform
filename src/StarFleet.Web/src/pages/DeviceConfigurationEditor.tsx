@@ -37,6 +37,8 @@ type Draft = {
   firmwareUrl: string;
   printBeforeFirmware: string;
   selfTestAfterFirmware: 'none' | 'all' | 'msw' | 'bluetooth' | 'network' | 'printer' | 'printer_diff' | 'version';
+  firmwareFileType: 'firmware' | 'font';
+  modelFields: Record<string, string>;
 };
 
 const initialDraft: Draft = {
@@ -47,17 +49,70 @@ const initialDraft: Draft = {
   printDensity: '', cutType: '', topMargin: '', includePrinterStatus: false,
   ethernetAsb: '', usbAsb: '', includeInterface: false, targetDevice: 'eth0', dns1: '', dns2: '',
   includeFirmware: false, firmwareAction: 'upgrade', firmwareUrl: '', printBeforeFirmware: 'Firmware update starting',
-  selfTestAfterFirmware: 'version'
+  selfTestAfterFirmware: 'version', firmwareFileType: 'firmware', modelFields: {}
 };
 
 function modelName(device: ManagedDevice) {
   const model = `${device.productName ?? ''} ${device.productType ?? ''}`.toLowerCase();
-  return model.includes('mcl32') || model.includes('mclabel3') || model.includes('mC-Label3'.toLowerCase()) ? 'mC-Label3' : null;
+  if (model.includes('mcl32') || model.includes('mclabel3') || model.includes('mc-label3')) return 'mC-Label3';
+  if (model.includes('mcp31') || model.includes('2ndgen') || model.includes('2nd gen') || model.includes('second gen')) return 'mC-Print3(2ndGen)';
+  if (model.includes('mcp3') || model.includes('mc-print3')) return 'mC-Print3';
+  return null;
 }
 
-function buildConfiguration(draft: Draft) {
-  const scf: Record<string, unknown> = { title: 'star_configuration', version: '1.7.0' };
-  const configuration: Record<string, unknown> = { device_name: 'mC-Label3' };
+type ModelField = { key: string; label: string; kind: 'text' | 'number' | 'select'; options?: string[]; hint?: string; secondGenOnly?: boolean };
+const mcp3FieldGroups: { title: string; fields: ModelField[] }[] = [
+  { title: 'Printer control · additional', fields: [
+    { key: 'printer_control.print_startup_control', label: 'print_startup_control', kind: 'select', options: ['default', 'page', 'line'] },
+    { key: 'printer_control.line_feed_amount', label: 'line_feed_amount', kind: 'select', options: ['default', '4mm', '3mm'] },
+    { key: 'printer_control.processing_after_error_recovery', label: 'processing_after_error_recovery', kind: 'select', options: ['default', 'discard', 'reprint'] },
+    { key: 'printer_control.cutter_operation', label: 'cutter_operation', kind: 'select', options: ['default', 'disabled', 'enabled'] },
+    { key: 'printer_control.automatic_external_device_drive', label: 'automatic_external_device_drive', kind: 'select', options: ['default', 'disabled', 'enabled'], secondGenOnly: true }
+  ]},
+  { title: 'Printer status · ASB and NSB', fields: [
+    { key: 'printer_status.asb.bluetooth', label: 'asb.bluetooth', kind: 'select', options: ['default', 'disabled', 'enabled'] },
+    { key: 'printer_status.asb.usb_b_c', label: 'asb.usb_b_c', kind: 'select', options: ['default', 'disabled', 'enabled'] },
+    { key: 'printer_status.nsb.ethernet', label: 'nsb.ethernet', kind: 'select', options: ['default', 'disabled', 'enabled'] },
+    { key: 'printer_status.nsb.usb_b_c', label: 'nsb.usb_b_c', kind: 'select', options: ['default', 'disabled', 'enabled'] }
+  ]},
+  { title: 'Printer buttons', fields: [
+    { key: 'printer_button.feed_button', label: 'feed_button', kind: 'select', options: ['default', 'enabled', 'disabled'] },
+    { key: 'printer_button.power_button', label: 'power_button', kind: 'select', options: ['default', 'enabled', 'disabled'] }
+  ]},
+  { title: 'Reduced printing and paper saving', fields: [
+    { key: 'reduced_printing.horizontal_reduced_printing', label: 'horizontal_reduced_printing', kind: 'select', options: ['default', 'disabled', 'enabled'] },
+    { key: 'reduced_printing.barcode_reduced_printing', label: 'barcode_reduced_printing', kind: 'select', options: ['default', 'disabled', 'enabled'] },
+    { key: 'reduced_printing.horizontal_paper_saving', label: 'horizontal_paper_saving', kind: 'select', options: ['default', 'disabled', 'enabled'] },
+    { key: 'reduced_printing.vertical_paper_saving', label: 'vertical_paper_saving', kind: 'select', options: ['default', 'disabled', 'enabled'] }
+  ]},
+  { title: 'Interface and USB', fields: [
+    { key: 'interface.general.interface_lock_timeout', label: 'interface_lock_timeout', kind: 'number', hint: 'Timeout value in seconds.' },
+    { key: 'interface.general.communication_detection', label: 'communication_detection', kind: 'select', options: ['default', 'disabled', 'enabled'] },
+    { key: 'interface.usb.usb_c_function', label: 'usb_c_function', kind: 'select', options: ['default', 'printer', 'serial'] },
+    { key: 'interface.usb.serial_number', label: 'usb.serial_number', kind: 'select', options: ['default', 'disabled', 'enabled'] }
+  ]},
+  { title: 'Character', fields: [
+    { key: 'character.character_code', label: 'character_code', kind: 'text', hint: 'Enter a value supported by the printer firmware.' },
+    { key: 'character.special_region', label: 'special_region', kind: 'text' },
+    { key: 'character.international_character', label: 'international_character', kind: 'text' },
+    { key: 'character.large_font', label: 'large_font', kind: 'select', options: ['default', 'disabled', 'enabled'] },
+    { key: 'character.code_page', label: 'code_page', kind: 'text' },
+    { key: 'character.zero_style', label: 'zero_style', kind: 'select', options: ['default', 'normal', 'slashed'] },
+    { key: 'character.kanji_character_pitch', label: 'kanji_character_pitch', kind: 'text' },
+    { key: 'character.ank_character_pitch', label: 'ank_character_pitch', kind: 'text' }
+  ]},
+  { title: 'Sound', fields: [
+    { key: 'sound.error_sound_playback_function', label: 'error_sound_playback_function', kind: 'select', options: ['default', 'disabled', 'enabled'] }
+  ]}
+];
+
+function buildConfiguration(draft: Draft, model: string) {
+  const scf: Record<string, unknown> = {
+    title: 'star_configuration', version: '1.7.0',
+    print_when_completed_type: 'ascii',
+    print_when_completed: 'Star Configuration applied.'
+  };
+  const configuration: Record<string, unknown> = { device_name: model };
   const protectedSettings: Record<string, unknown> = {};
 
   if (draft.includeCloudPrnt) {
@@ -110,6 +165,18 @@ function buildConfiguration(draft: Draft) {
     if (draft.usbAsb) asb.usb_a = draft.usbAsb;
     if (Object.keys(asb).length) configuration.printer_status = { asb };
   }
+  if (model.startsWith('mC-Print3')) {
+    for (const [path, rawValue] of Object.entries(draft.modelFields)) {
+      if (!rawValue.trim()) continue;
+      const parts = path.split('.');
+      let target = configuration;
+      for (const part of parts.slice(0, -1)) {
+        if (!target[part] || typeof target[part] !== 'object') target[part] = {};
+        target = target[part] as Record<string, unknown>;
+      }
+      target[parts.at(-1)!] = path.endsWith('interface_lock_timeout') ? Number(rawValue) : rawValue;
+    }
+  }
   if (draft.includeCloudPrnt || draft.includeInterface || draft.includePrinterControl || draft.includePrinterStatus) {
     configuration.print_type = 'none';
     configuration.reset_settings_to_default = 'none';
@@ -122,7 +189,7 @@ function buildConfiguration(draft: Draft) {
       device_name: 'mC-Label3',
       path_type: 'url',
       path: draft.firmwareUrl.trim(),
-      file_type: 'firmware',
+      file_type: draft.firmwareFileType,
       print_type: 'ascii',
       print_before_writing: draft.printBeforeFirmware,
       selftest_after_writing: draft.selfTestAfterFirmware
@@ -145,7 +212,9 @@ export default function DeviceConfigurationEditor({ organizationId, device, canM
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
-  const supportedModel = modelName(device);
+  const detectedModel = modelName(device);
+  const [targetModel, setTargetModel] = useState(detectedModel ?? '');
+  useEffect(() => { setTargetModel(detectedModel ?? ''); }, [device.id, detectedModel]);
 
   useEffect(() => {
     if (!open || !supportedModel) return;
@@ -153,7 +222,8 @@ export default function DeviceConfigurationEditor({ organizationId, device, canM
   }, [device.id, open, organizationId, supportedModel]);
 
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft(current => ({ ...current, [key]: value }));
-  const scfPreview = buildConfiguration(draft);
+  const setModelField = (key: string, value: string) => setDraft(current => ({ ...current, modelFields: { ...current.modelFields, [key]: value } }));
+  const scfPreview = buildConfiguration(draft, targetModel);
   const hasScfChanges = 'configurations' in scfPreview || 'firmwares' in scfPreview;
   const refreshOperation = async (operation: SmcsConfigurationOperation) => {
     setBusy(true); setError('');
@@ -198,10 +268,11 @@ export default function DeviceConfigurationEditor({ organizationId, device, canM
     </button>
     {open && <div className="device-configuration-body">
       <div className="scf-section-heading"><div><strong>SMCS device configuration</strong><small>{device.productName || device.productType || 'Printer'} · settings apply to this registered printer</small></div></div>
-      {!supportedModel ? <div className="state">The guided editor currently has a reviewed capability profile for mC-Label3. This model is not identified as mC-Label3, so configuration is disabled until its SCF support is mapped.</div> : <>
+      {!detectedModel ? <div className="state">The guided editor has reviewed SCF profiles for mC-Label3 and mC-Print3. This model is not identified, so configuration is disabled until its SCF support is mapped.</div> : <>
         {error && <div className="alert compact-alert" role="alert"><span>Something needs attention</span><p>{error}</p></div>}
         {message && <div className="success-note" role="status">{message}</div>}
         {canManage ? <form onSubmit={submit}>
+          {detectedModel === 'mC-Print3' && <label className="scf-current-password"><span>SCF device_name · confirm generation</span><select value={targetModel} onChange={event => setTargetModel(event.target.value)}><option value="mC-Print3">mC-Print3 (1st Generation)</option><option value="mC-Print3(2ndGen)">mC-Print3 (2nd Generation)</option></select><small>Choose the exact printer generation so the editor omits unsupported settings.</small></label>}
           <label className="scf-current-password"><span>Current printer password</span><input type="password" autoComplete="current-password" value={draft.currentPassword} onChange={event => set('currentPassword', event.target.value)} /><small>Used only when the update includes password-protected settings. Star Fleet does not save it.</small></label>
           <details className="device-scf-section"><summary>CloudPRNT and time settings</summary>
             <label className="scf-section-enable"><input type="checkbox" checked={draft.includeCloudPrnt} onChange={event => set('includeCloudPrnt', event.target.checked)} /> Include in this update</label>
@@ -220,7 +291,7 @@ export default function DeviceConfigurationEditor({ organizationId, device, canM
               <label><span>http_response_timeout</span><select value={draft.responseTimeout} onChange={event => set('responseTimeout', event.target.value as Draft['responseTimeout'])}><option value="">No change</option>{['default', '10', '20', '30', '40', '50', '60'].map(value => <option key={value}>{value}</option>)}</select></label>
             </div>}
           </details>
-          <details className="device-scf-section"><summary>Interface · Ethernet DNS</summary>
+          {targetModel === 'mC-Label3' && <details className="device-scf-section"><summary>Interface · Ethernet DNS</summary>
             <label className="scf-section-enable"><input type="checkbox" checked={draft.includeInterface} onChange={event => set('includeInterface', event.target.checked)} /> Include in this update</label>
             {draft.includeInterface && <div className="scf-fields">
               <label><span>target_device</span><select value={draft.targetDevice} onChange={event => set('targetDevice', event.target.value as Draft['targetDevice'])}><option value="eth0">eth0 (Ethernet)</option></select></label>
@@ -228,16 +299,16 @@ export default function DeviceConfigurationEditor({ organizationId, device, canM
               <label><span>dns2</span><input value={draft.dns2} onChange={event => set('dns2', event.target.value)} placeholder="default or IPv4 address" /></label>
               <small>Changing network settings can interrupt the printer’s SMCS connection.</small>
             </div>}
-          </details>
+          </details>}
           <details className="device-scf-section"><summary>Printer control</summary>
             <label className="scf-section-enable"><input type="checkbox" checked={draft.includePrinterControl} onChange={event => set('includePrinterControl', event.target.checked)} /> Include in this update</label>
             {draft.includePrinterControl && <div className="scf-fields">
-              <label><span>media_type</span><select value={draft.mediaType} onChange={event => set('mediaType', event.target.value as Draft['mediaType'])}><option value="">No change</option>{['default', 'linerless_label', 'die_cut_label', 'continuous_label', 'receipt'].map(value => <option key={value}>{value}</option>)}</select></label>
+              {targetModel === 'mC-Label3' && <label><span>media_type</span><select value={draft.mediaType} onChange={event => set('mediaType', event.target.value as Draft['mediaType'])}><option value="">No change</option>{['default', 'linerless_label', 'die_cut_label', 'continuous_label', 'receipt'].map(value => <option key={value}>{value}</option>)}</select></label>}
               <label><span>print_width</span><input value={draft.printWidth} onChange={event => set('printWidth', event.target.value)} placeholder="default or supported width" /></label>
               <label><span>reverse_printing</span><select value={draft.reversePrinting} onChange={event => set('reversePrinting', event.target.value as Draft['reversePrinting'])}><option value="">No change</option>{['default', 'disabled', 'enabled'].map(value => <option key={value}>{value}</option>)}</select></label>
               <label><span>print_speed</span><select value={draft.printSpeed} onChange={event => set('printSpeed', event.target.value as Draft['printSpeed'])}><option value="">No change</option>{['default', 'high', 'medium', 'low'].map(value => <option key={value}>{value}</option>)}</select></label>
               <label><span>print_density</span><select value={draft.printDensity} onChange={event => set('printDensity', event.target.value as Draft['printDensity'])}><option value="">No change</option>{['default', 'standard', '0', '+1', '+2', '+3', '+4', '-1', '-2', '-3'].map(value => <option key={value}>{value}</option>)}</select></label>
-              <label><span>cut_type</span><select value={draft.cutType} onChange={event => set('cutType', event.target.value as Draft['cutType'])}><option value="">No change</option>{['default', 'follow_command', 'partial_cut', 'full_cut'].map(value => <option key={value}>{value}</option>)}</select></label>
+              {targetModel === 'mC-Label3' && <label><span>cut_type</span><select value={draft.cutType} onChange={event => set('cutType', event.target.value as Draft['cutType'])}><option value="">No change</option>{['default', 'follow_command', 'partial_cut', 'full_cut'].map(value => <option key={value}>{value}</option>)}</select></label>}
               <label><span>top_margin</span><select value={draft.topMargin} onChange={event => set('topMargin', event.target.value)}><option value="">No change</option>{['default', '2mm', '3mm', '4mm', '5mm', '6mm', '7mm', '8mm', '9mm', '10mm', '11mm'].map(value => <option key={value}>{value}</option>)}</select></label>
             </div>}
           </details>
@@ -248,14 +319,24 @@ export default function DeviceConfigurationEditor({ organizationId, device, canM
               <label><span>asb.usb_a</span><select value={draft.usbAsb} onChange={event => set('usbAsb', event.target.value as Draft['usbAsb'])}><option value="">No change</option>{['default', 'disabled', 'enabled'].map(value => <option key={value}>{value}</option>)}</select></label>
             </div>}
           </details>
+          {targetModel.startsWith('mC-Print3') && mcp3FieldGroups.map(group => <details className="device-scf-section" key={group.title}>
+            <summary>{group.title}</summary><div className="scf-fields">
+              {group.fields.filter(field => !field.secondGenOnly || targetModel === 'mC-Print3(2ndGen)').map(field => <label key={field.key}><span>{field.label}</span>
+                {field.kind === 'select' ? <select value={draft.modelFields[field.key] ?? ''} onChange={event => setModelField(field.key, event.target.value)}><option value="">No change</option>{field.options?.map(option => <option key={option} value={option}>{option}</option>)}</select>
+                  : <input type={field.kind} value={draft.modelFields[field.key] ?? ''} onChange={event => setModelField(field.key, event.target.value)} placeholder="No change" />}
+                {field.hint && <small>{field.hint}</small>}
+              </label>)}
+            </div>
+          </details>)}
           <details className="device-scf-section"><summary>Firmware update</summary>
             <label className="scf-section-enable"><input type="checkbox" checked={draft.includeFirmware} onChange={event => set('includeFirmware', event.target.checked)} /> Include a firmware update</label>
             {draft.includeFirmware && <div className="scf-fields">
               <label><span>action</span><select value={draft.firmwareAction} onChange={event => set('firmwareAction', event.target.value as Draft['firmwareAction'])}><option value="upgrade">upgrade</option><option value="force">force</option></select></label>
+              <label><span>file_type</span><select value={draft.firmwareFileType} onChange={event => set('firmwareFileType', event.target.value as Draft['firmwareFileType'])}><option value="firmware">firmware</option><option value="font">font</option></select></label>
               <label><span>firmware URL</span><input type="url" required value={draft.firmwareUrl} onChange={event => set('firmwareUrl', event.target.value)} placeholder="https://..." /></label>
               <label><span>print_before_writing</span><input value={draft.printBeforeFirmware} onChange={event => set('printBeforeFirmware', event.target.value)} /></label>
               <label><span>selftest_after_writing</span><select value={draft.selfTestAfterFirmware} onChange={event => set('selfTestAfterFirmware', event.target.value as Draft['selfTestAfterFirmware'])}>{['none', 'all', 'msw', 'bluetooth', 'network', 'printer', 'printer_diff', 'version'].map(value => <option key={value}>{value}</option>)}</select></label>
-              <small>Confirm the firmware file is intended for mC-Label3 before sending. Firmware updates can interrupt printing.</small>
+              <small>Confirm the firmware file is intended for the selected printer model before sending. Firmware updates can interrupt printing.</small>
             </div>}
           </details>
           <details className="device-scf-section"><summary>SCF preview · credentials masked</summary><pre className="scf-preview">{formatRedactedPreview(scfPreview)}</pre></details>
