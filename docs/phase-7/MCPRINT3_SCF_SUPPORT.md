@@ -2,7 +2,7 @@
 
 ## Model targeting
 
-The SCF device name for an mC-Print3 2nd Generation is `mC-Print3(2ndGen)`. The support table groups both generations under mC-Print3 and its SMCS (`S`) column. The 2nd-generation external-device-drive setting requires firmware 5.2; the first-generation row lists 3.8. The UI asks for generation when SMCS only identifies the family as mC-Print3.
+The SCF device name for an mC-Print3 2nd Generation is `mC-Print3(2ndGen)`. The support table groups both generations under mC-Print3 and its SMCS (`S`) column. The support table lists `automatic_external_device_drive` as V3.8.1 for mC-Print3 1st Gen and V5.2 for 2nd Gen. The UI asks for generation when SMCS only identifies the family as mC-Print3.
 
 ## Settings exposed in the guided editor
 
@@ -18,6 +18,8 @@ The editor exposes the settings marked supported in the mC-Print3 SMCS column:
 - Interface: lock timeout, communication detection, USB-C function, and USB serial-number function.
 - Character: character code, special region, international character, large font, code page, zero style, Kanji pitch, and ANK pitch.
 - Sound: error-sound playback.
+
+Enum values use dropdowns where SCF defines a fixed set. String settings that accept model-specific or user-defined values remain text inputs. The editor preserves the model's SCF `device_name` and only emits fields the user changed.
 
 Fields without a user value are omitted from the request. The device-specific request remains `sticky=false`.
 
