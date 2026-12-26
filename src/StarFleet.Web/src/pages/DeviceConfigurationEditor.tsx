@@ -168,6 +168,7 @@ function buildConfiguration(draft: Draft, model: string) {
   if (model.startsWith('mC-Print3')) {
     for (const [path, rawValue] of Object.entries(draft.modelFields)) {
       if (!rawValue.trim()) continue;
+      if (path.endsWith('automatic_external_device_drive') && model !== 'mC-Print3(2ndGen)') continue;
       const parts = path.split('.');
       let target = configuration;
       for (const part of parts.slice(0, -1)) {
@@ -186,7 +187,7 @@ function buildConfiguration(draft: Draft, model: string) {
   if (draft.includeFirmware) {
     scf.firmwares = [{
       action: draft.firmwareAction,
-      device_name: 'mC-Label3',
+      device_name: model,
       path_type: 'url',
       path: draft.firmwareUrl.trim(),
       file_type: draft.firmwareFileType,
