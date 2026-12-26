@@ -4,6 +4,12 @@ import { api, type ManagedDevice, type SmcsConfigurationOperation } from '../api
 type Props = { organizationId: string; device: ManagedDevice; canManage: boolean };
 type Draft = {
   currentPassword: string;
+  newPassword: string;
+  notification: '' | 'none' | 'all';
+  printType: '' | 'none' | 'ascii';
+  printBeforeWriting: string;
+  resetSettings: '' | 'none' | 'all';
+  selfTestAfterWriting: '' | 'none' | 'all' | 'msw' | 'bluetooth' | 'network' | 'printer' | 'printer_diff' | 'version';
   includeCloudPrnt: boolean;
   cloudService: '' | 'enabled' | 'disabled' | 'default';
   serverUrl: string;
@@ -42,7 +48,7 @@ type Draft = {
 };
 
 const initialDraft: Draft = {
-  currentPassword: 'public', includeCloudPrnt: false, cloudService: '', serverUrl: '', pollingTime: '',
+  currentPassword: 'public', newPassword: '', notification: '', printType: '', printBeforeWriting: '', resetSettings: '', selfTestAfterWriting: '', includeCloudPrnt: false, cloudService: '', serverUrl: '', pollingTime: '',
   userName: '', password: '', httpsTrustLevel: '', httpsTrustPath: '', ntpServer: '', ntpServerOption: '',
   cipherSuites: '', useTls13: '', responseTimeout: '',
   includePrinterControl: false, mediaType: '', printWidth: '', reversePrinting: '', printSpeed: '',
@@ -67,7 +73,7 @@ const mcp3FieldGroups: { title: string; fields: ModelField[] }[] = [
     { key: 'printer_control.line_feed_amount', label: 'line_feed_amount', kind: 'select', options: ['default', '4mm', '3mm'] },
     { key: 'printer_control.processing_after_error_recovery', label: 'processing_after_error_recovery', kind: 'select', options: ['default', 'discard', 'reprint'] },
     { key: 'printer_control.cutter_operation', label: 'cutter_operation', kind: 'select', options: ['default', 'disabled', 'enabled'] },
-    { key: 'printer_control.automatic_external_device_drive', label: 'automatic_external_device_drive', kind: 'select', options: ['default', 'disabled', 'enabled'], secondGenOnly: true }
+    { key: 'printer_control.automatic_external_device_drive', label: 'automatic_external_device_drive', kind: 'select', options: ['default', 'none', 'buzzer_setting1', 'buzzer_setting2', 'buzzer_setting3'] }
   ]},
   { title: 'Printer status · ASB and NSB', fields: [
     { key: 'printer_status.asb.bluetooth', label: 'asb.bluetooth', kind: 'select', options: ['default', 'disabled', 'enabled'] },
@@ -86,7 +92,7 @@ const mcp3FieldGroups: { title: string; fields: ModelField[] }[] = [
     { key: 'reduced_printing.vertical_paper_saving', label: 'vertical_paper_saving', kind: 'select', options: ['default', 'disabled', 'enabled'] }
   ]},
   { title: 'Interface and USB', fields: [
-    { key: 'interface.general.interface_lock_timeout', label: 'interface_lock_timeout', kind: 'number', hint: 'Timeout value in seconds.' },
+    { key: 'interface.general.interface_lock_timeout', label: 'interface_lock_timeout', kind: 'text', hint: 'Enter default or a timeout value in seconds.' },
     { key: 'interface.general.communication_detection', label: 'communication_detection', kind: 'select', options: ['default', 'disabled', 'enabled'] },
     { key: 'interface.usb.usb_c_function', label: 'usb_c_function', kind: 'select', options: ['default', 'power_communication', 'power', 'communication'] },
     { key: 'interface.usb.serial_number', label: 'usb.serial_number', kind: 'select', options: ['default', 'disabled', 'enabled'] }
@@ -98,8 +104,8 @@ const mcp3FieldGroups: { title: string; fields: ModelField[] }[] = [
     { key: 'character.large_font', label: 'large_font', kind: 'select', options: ['default', 'disabled', 'enabled'] },
     { key: 'character.code_page', label: 'code_page', kind: 'text' },
     { key: 'character.zero_style', label: 'zero_style', kind: 'select', options: ['default', 'normal', 'slashed'] },
-    { key: 'character.kanji_character_pitch', label: 'kanji_character_pitch', kind: 'text' },
-    { key: 'character.ank_character_pitch', label: 'ank_character_pitch', kind: 'text' }
+    { key: 'character.kanji_character_pitch', label: 'kanji_character_pitch', kind: 'select', options: ['default', 'standard', 'wide'] },
+    { key: 'character.ank_character_pitch', label: 'ank_character_pitch', kind: 'select', options: ['default', 'standard', 'wide'] }
   ]},
   { title: 'Sound', fields: [
     { key: 'sound.error_sound_playback_function', label: 'error_sound_playback_function', kind: 'select', options: ['default', 'disabled', 'enabled'] }
@@ -112,6 +118,7 @@ function buildConfiguration(draft: Draft, model: string) {
     print_when_completed_type: 'ascii',
     print_when_completed: 'Star Configuration applied.'
   };
+  if (draft.notification) scf.notification = draft.notification;
   const configuration: Record<string, unknown> = { device_name: model };
   const protectedSettings: Record<string, unknown> = {};
 
@@ -143,10 +150,16 @@ function buildConfiguration(draft: Draft, model: string) {
     if (Object.keys(dns).length) network.dns = dns;
     if (Object.keys(network).length > 1) protectedSettings.interface = { network: [network] };
   }
+  if (draft.newPassword) protectedSettings.new_password = draft.newPassword;
   if (Object.keys(protectedSettings).length) {
     protectedSettings.current_password = draft.currentPassword;
     configuration.password_protected_settings = protectedSettings;
   }
+
+  if (draft.printType) configuration.print_type = draft.printType;
+  if (draft.printBeforeWriting.trim()) configuration.print_before_writing = draft.printBeforeWriting.trim();
+  if (draft.resetSettings) configuration.reset_settings_to_default = draft.resetSettings;
+  if (draft.selfTestAfterWriting) configuration.selftest_after_writing = draft.selfTestAfterWriting;
 
   if (draft.includePrinterControl) {
     const printerControl: Record<string, string> = {};
@@ -168,7 +181,6 @@ function buildConfiguration(draft: Draft, model: string) {
   if (model.startsWith('mC-Print3')) {
     for (const [path, rawValue] of Object.entries(draft.modelFields)) {
       if (!rawValue.trim()) continue;
-      if (path.endsWith('automatic_external_device_drive') && model !== 'mC-Print3(2ndGen)') continue;
       const parts = path.split('.');
       let target = configuration;
       for (const part of parts.slice(0, -1)) {
@@ -178,12 +190,7 @@ function buildConfiguration(draft: Draft, model: string) {
       target[parts.at(-1)!] = rawValue;
     }
   }
-  if (draft.includeCloudPrnt || draft.includeInterface || draft.includePrinterControl || draft.includePrinterStatus || Object.values(draft.modelFields).some(value => value.trim())) {
-    configuration.print_type = 'none';
-    configuration.reset_settings_to_default = 'none';
-    configuration.selftest_after_writing = 'none';
-    if (Object.keys(configuration).length > 4) scf.configurations = [configuration];
-  }
+  if (Object.keys(configuration).length > 1) scf.configurations = [configuration];
   if (draft.includeFirmware) {
     scf.firmwares = [{
       action: draft.firmwareAction,
@@ -246,7 +253,7 @@ export default function DeviceConfigurationEditor({ organizationId, device, canM
   const submit = async (event: import('react').FormEvent<HTMLFormElement>) => {
     event.preventDefault(); setBusy(true); setError(''); setMessage('');
     try {
-      if ((draft.includeCloudPrnt || draft.includeInterface) && !draft.currentPassword.trim()) {
+      if ((draft.includeCloudPrnt || draft.includeInterface || draft.newPassword) && !draft.currentPassword.trim()) {
         setError('Enter the current printer password for password-protected settings.');
         return;
       }
@@ -274,7 +281,15 @@ export default function DeviceConfigurationEditor({ organizationId, device, canM
         {message && <div className="success-note" role="status">{message}</div>}
         {canManage ? <form onSubmit={submit}>
           {detectedModel === 'mC-Print3' && <label className="scf-current-password"><span>SCF device_name · confirm generation</span><select value={targetModel} onChange={event => setTargetModel(event.target.value)}><option value="mC-Print3">mC-Print3 (1st Generation)</option><option value="mC-Print3(2ndGen)">mC-Print3 (2nd Generation)</option></select><small>Choose the exact printer generation so the editor omits unsupported settings.</small></label>}
+          <details className="device-scf-section"><summary>Configuration behavior and completion print</summary><div className="scf-fields">
+            <label><span>notification</span><select value={draft.notification} onChange={event => set('notification', event.target.value as Draft['notification'])}><option value="">No change</option><option value="none">none</option><option value="all">all</option></select></label>
+            <label><span>print_type</span><select value={draft.printType} onChange={event => set('printType', event.target.value as Draft['printType'])}><option value="">No change</option><option value="none">none</option><option value="ascii">ascii</option></select></label>
+            <label><span>print_before_writing</span><input value={draft.printBeforeWriting} onChange={event => set('printBeforeWriting', event.target.value)} placeholder="Optional ASCII message" /></label>
+            <label><span>reset_settings_to_default</span><select value={draft.resetSettings} onChange={event => set('resetSettings', event.target.value as Draft['resetSettings'])}><option value="">No change</option><option value="none">none</option><option value="all">all</option></select></label>
+            <label><span>selftest_after_writing</span><select value={draft.selfTestAfterWriting} onChange={event => set('selfTestAfterWriting', event.target.value as Draft['selfTestAfterWriting'])}><option value="">No change</option>{['none', 'all', 'msw', 'bluetooth', 'network', 'printer', 'printer_diff', 'version'].map(value => <option key={value}>{value}</option>)}</select></label>
+          </div><small className="scf-privacy-note">Every submitted SCF prints “Star Configuration applied.” after processing (ASCII). Star Fleet never stores the printed configuration secrets.</small></details>
           <label className="scf-current-password"><span>Current printer password</span><input type="password" autoComplete="current-password" value={draft.currentPassword} onChange={event => set('currentPassword', event.target.value)} /><small>Used only when the update includes password-protected settings. Star Fleet does not save it.</small></label>
+          <label className="scf-current-password"><span>new_password · optional</span><input type="password" autoComplete="new-password" value={draft.newPassword} onChange={event => set('newPassword', event.target.value)} /><small>Included only when you enter a new printer password.</small></label>
           <details className="device-scf-section"><summary>CloudPRNT and time settings</summary>
             <label className="scf-section-enable"><input type="checkbox" checked={draft.includeCloudPrnt} onChange={event => set('includeCloudPrnt', event.target.checked)} /> Include in this update</label>
             {draft.includeCloudPrnt && <div className="scf-fields">
