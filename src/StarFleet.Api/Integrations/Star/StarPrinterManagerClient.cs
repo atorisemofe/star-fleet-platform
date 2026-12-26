@@ -1,5 +1,6 @@
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace StarFleet.Api.Integrations.Star;
@@ -8,12 +9,65 @@ public interface IStarPrinterManagerClient
 {
     Task<IReadOnlyList<StarDevice>> ListDevicesAsync(CancellationToken ct);
     Task<IReadOnlyList<StarAsbStatus>> GetAsbHistoryAsync(string deviceId, DateTimeOffset from, DateTimeOffset to, CancellationToken ct);
+    Task<IReadOnlyList<StarConfigurationSubmission>> SubmitConfigurationAsync(string deviceId, JsonElement configuration, CancellationToken ct);
+    Task<StarConfigurationSubmissionStatus> GetConfigurationSubmissionStatusAsync(string settingId, CancellationToken ct);
+    Task DeleteConfigurationSubmissionAsync(string settingId, CancellationToken ct);
 }
 
 public sealed class StarIntegrationNotConfiguredException(string message = "Star Printer Manager access is not configured.") : Exception(message);
 
 public sealed class StarPrinterManagerClient(HttpClient http, IConfiguration configuration, StarSmcsOAuthService oauth) : IStarPrinterManagerClient
 {
+    public async Task<IReadOnlyList<StarConfigurationSubmission>> SubmitConfigurationAsync(string deviceId, JsonElement starConfiguration, CancellationToken ct)
+    {
+        var token = await oauth.GetAccessTokenAsync(ct);
+        var baseUrl = configuration["Star:PrinterManager:BaseUrl"] ?? "https://device-manager.smcs.io/printer/";
+        var root = new Uri(baseUrl.EndsWith('/') ? baseUrl : baseUrl + "/", UriKind.Absolute);
+        var path = $"api/v1/star-configurations?device_id={Uri.EscapeDataString(deviceId)}&sticky=false&immediacy=true";
+        using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(root, path))
+        {
+            Content = JsonContent.Create(starConfiguration)
+        };
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
+        if (!response.IsSuccessStatusCode)
+            throw new HttpRequestException($"Star Printer Manager configuration submission returned HTTP {(int)response.StatusCode}.");
+        var result = await response.Content.ReadFromJsonAsync<List<StarConfigurationSubmission>>(cancellationToken: ct) ?? [];
+        await oauth.MarkSuccessfulCallAsync(ct);
+        return result;
+    }
+
+    public async Task<StarConfigurationSubmissionStatus> GetConfigurationSubmissionStatusAsync(string settingId, CancellationToken ct)
+    {
+        var token = await oauth.GetAccessTokenAsync(ct);
+        var baseUrl = configuration["Star:PrinterManager:BaseUrl"] ?? "https://device-manager.smcs.io/printer/";
+        var root = new Uri(baseUrl.EndsWith('/') ? baseUrl : baseUrl + "/", UriKind.Absolute);
+        using var request = new HttpRequestMessage(HttpMethod.Get,
+            new Uri(root, $"api/v1/star-configurations/{Uri.EscapeDataString(settingId)}"));
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
+        if (!response.IsSuccessStatusCode)
+            throw new HttpRequestException($"Star Printer Manager configuration status returned HTTP {(int)response.StatusCode}.");
+        var status = await response.Content.ReadFromJsonAsync<StarConfigurationSubmissionStatus>(cancellationToken: ct)
+            ?? throw new JsonException("Star Printer Manager returned an empty configuration status.");
+        await oauth.MarkSuccessfulCallAsync(ct);
+        return status;
+    }
+
+    public async Task DeleteConfigurationSubmissionAsync(string settingId, CancellationToken ct)
+    {
+        var token = await oauth.GetAccessTokenAsync(ct);
+        var baseUrl = configuration["Star:PrinterManager:BaseUrl"] ?? "https://device-manager.smcs.io/printer/";
+        var root = new Uri(baseUrl.EndsWith('/') ? baseUrl : baseUrl + "/", UriKind.Absolute);
+        using var request = new HttpRequestMessage(HttpMethod.Delete,
+            new Uri(root, $"api/v1/star-configurations/{Uri.EscapeDataString(settingId)}"));
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
+        if (!response.IsSuccessStatusCode)
+            throw new HttpRequestException($"Star Printer Manager configuration cancellation returned HTTP {(int)response.StatusCode}.");
+        await oauth.MarkSuccessfulCallAsync(ct);
+    }
+
     public async Task<IReadOnlyList<StarDevice>> ListDevicesAsync(CancellationToken ct)
     {
         var token = await oauth.GetAccessTokenAsync(ct);
@@ -45,6 +99,16 @@ public sealed class StarPrinterManagerClient(HttpClient http, IConfiguration con
         return history.OrderBy(x => x.UpdatedAt).ToArray();
     }
 }
+
+public sealed record StarConfigurationSubmission(
+    [property: JsonPropertyName("device_id")] string? DeviceId,
+    [property: JsonPropertyName("id")] string? Id);
+
+public sealed record StarConfigurationSubmissionStatus(
+    [property: JsonPropertyName("request_time")] DateTimeOffset? RequestTime,
+    [property: JsonPropertyName("getting_time")] DateTimeOffset? GettingTime,
+    [property: JsonPropertyName("completed_time")] DateTimeOffset? CompletedTime,
+    [property: JsonPropertyName("is_sticky")] bool? IsSticky);
 
 public sealed record StarAsbStatus(
     [property: JsonPropertyName("asb_version_number")] string? AsbVersionNumber,

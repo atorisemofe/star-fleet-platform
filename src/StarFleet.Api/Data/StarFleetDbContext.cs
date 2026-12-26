@@ -18,6 +18,7 @@ public sealed class StarFleetDbContext(DbContextOptions<StarFleetDbContext> opti
     public DbSet<OrganizationConfiguration> OrganizationConfigurations => Set<OrganizationConfiguration>();
     public DbSet<StarSmcsConnection> StarSmcsConnections => Set<StarSmcsConnection>();
     public DbSet<DeviceStatusCache> DeviceStatusCache => Set<DeviceStatusCache>();
+    public DbSet<StarConfigurationOperation> StarConfigurationOperations => Set<StarConfigurationOperation>();
     public DbSet<MonitoringAlert> MonitoringAlerts => Set<MonitoringAlert>();
 
     protected override void OnModelCreating(ModelBuilder model)
@@ -254,6 +255,26 @@ public sealed class StarFleetDbContext(DbContextOptions<StarFleetDbContext> opti
             b.HasIndex(x => new { x.OrganizationId, x.State, x.FirstObservedAt });
             b.HasIndex(x => new { x.OrganizationId, x.ManagedDeviceId, x.ConditionCode }).IsUnique()
                 .HasFilter("state <> 'Resolved'");
+        });
+        model.Entity<StarConfigurationOperation>(b =>
+        {
+            b.ToTable("star_configuration_operations");
+            b.HasKey(x => new { x.OrganizationId, x.Id });
+            b.Property(x => x.OrganizationId).HasColumnName("organization_id");
+            b.Property(x => x.Id).HasColumnName("id");
+            b.Property(x => x.ManagedDeviceId).HasColumnName("managed_device_id");
+            b.Property(x => x.StarSettingId).HasColumnName("star_setting_id").HasMaxLength(200).IsRequired();
+            b.Property(x => x.IsSticky).HasColumnName("is_sticky");
+            b.Property(x => x.Status).HasColumnName("status").HasMaxLength(30).IsRequired();
+            b.Property(x => x.CreatedAt).HasColumnName("created_at");
+            b.Property(x => x.UpdatedAt).HasColumnName("updated_at");
+            b.Property(x => x.RequestedAt).HasColumnName("requested_at");
+            b.Property(x => x.AcquiredAt).HasColumnName("acquired_at");
+            b.Property(x => x.CompletedAt).HasColumnName("completed_at");
+            b.Property(x => x.CancelledAt).HasColumnName("cancelled_at");
+            b.HasOne<ManagedDevice>().WithMany().HasForeignKey(x => new { x.OrganizationId, Id = x.ManagedDeviceId }).OnDelete(DeleteBehavior.Cascade);
+            b.HasIndex(x => new { x.OrganizationId, x.ManagedDeviceId, x.CreatedAt });
+            b.HasIndex(x => x.StarSettingId);
         });
     }
 }

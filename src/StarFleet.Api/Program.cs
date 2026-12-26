@@ -92,6 +92,7 @@ api.MapPlatformEndpoints();
 api.MapDeviceEndpoints();
 api.MapMonitoringAlertEndpoints();
 api.MapDeviceRegistrationEndpoints();
+api.MapSmcsConfigurationEndpoints();
 api.MapConfigurationEndpoints();
 api.MapAuditEndpoints();
 api.MapStarSmcsOAuthEndpoints();

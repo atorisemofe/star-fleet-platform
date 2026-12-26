@@ -186,6 +186,22 @@ public sealed class MonitoringAlert
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
 }
 
+public sealed class StarConfigurationOperation
+{
+    public Guid OrganizationId { get; set; }
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid ManagedDeviceId { get; set; }
+    public required string StarSettingId { get; set; }
+    public bool IsSticky { get; set; }
+    public string Status { get; set; } = "Submitted";
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public DateTimeOffset? RequestedAt { get; set; }
+    public DateTimeOffset? AcquiredAt { get; set; }
+    public DateTimeOffset? CompletedAt { get; set; }
+    public DateTimeOffset? CancelledAt { get; set; }
+}
+
 public enum OrganizationRole { OrgOwner, OrgAdmin, OrgOperator, OrgViewer }
 public enum MembershipStatus { Invited, Active, Suspended }
 public enum DeviceRegistrationStatus { Starting, Pending, Completed, Failed, TimedOut }

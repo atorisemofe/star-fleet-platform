@@ -42,7 +42,7 @@ The current execution workspace does not have .NET, Docker or PostgreSQL install
    openssl rand -base64 32
    dotnet user-secrets set "Star:PrinterManager:TokenEncryptionKey" "PASTE_GENERATED_KEY_HERE" --project src/StarFleet.Api
    ```
-   In the SMCS application, the callback must exactly match `https://localhost:8888/callback`. Star Fleet requests only `https://starmicronicscloud.com/printer-manager/devices`. Keep the generated encryption key stable and back it up in your secret manager; replacing it makes stored tokens unreadable.
+   In the SMCS application, the callback must exactly match `https://localhost:8888/callback`. Star Fleet requests `https://starmicronicscloud.com/printer-manager/devices` and `https://starmicronicscloud.com/printer-manager/configurations`. Keep the generated encryption key stable and back it up in your secret manager; replacing it makes stored tokens unreadable.
 3. Run the API: `dotnet run --project src/StarFleet.Api`. It listens on HTTPS `https://localhost:8888` for API calls and the OAuth callback, plus HTTP `http://localhost:5080` for local non-browser clients.
 4. In another terminal, run the UI:
    ```sh
@@ -68,6 +68,8 @@ The platform owner can view account-level Star inventory and assign a device to 
 
 Organizations can upload a Star Configuration File (SCF) JSON file to the shared Star account and attach it to one station. An SCF is never implicitly shared across locations or organizations; upload it again when another station should use the same setup. Owners, admins, and operators can create stations and upload their configurations; only owners/admins can change printer assignments. Viewers can read the catalog. The raw SCF JSON is sent to the API and Star, then discarded by Star Fleet because an SCF can contain Wi-Fi keys and printer passwords. The API checks valid JSON plus the required `title` and `version` values; Star validates the remaining model-specific settings. Customer and platform actions are written to separate append-only audit streams; the platform audit endpoint is platform-owner-only. For monitoring, only the latest sanitized ASB snapshot is cached locally; detailed status history is queried from Star when requested.
 
+The device card's **Configure printer** action sends an advanced, device-specific SCF through SMCS. The first reviewed capability profile is mC-Label3 and its SCF `S` support column. CloudPRNT, Ethernet DNS, printer control, ASB and firmware sections are collapsed until opened; unchanged fields are omitted. Submissions always use `sticky=false`. Star Fleet stores the returned setting ID and transmission timestamps, not the SCF or printer credentials. A pending request can be cancelled through SMCS; cancellation does not undo settings already applied. Reconnect the platform SMCS account after granting the `configurations` scope.
+
 The local PostgreSQL script uses fixed development-only passwords. Replace them before using any shared environment. It is a bootstrap migration, not a production secret-management pattern.
 
 ## API
@@ -87,6 +89,7 @@ The local PostgreSQL script uses fixed development-only passwords. Replace them 
 - `GET /api/v1/organizations/{organizationId}/devices/{deviceId}/status/asb` (default last 24 hours; max range 31 days)\n- `POST /api/v1/organizations/{organizationId}/devices/{deviceId}/status/asb/refresh`\n- `GET /api/v1/organizations/{organizationId}/alerts` (optional `state` and `deviceId` filters)\n- `POST /api/v1/organizations/{organizationId}/alerts/{alertId}/acknowledge`
 - `GET` / `POST /api/v1/organizations/{organizationId}/device-registrations`
 - `GET` / `POST` `/api/v1/organizations/{organizationId}/configurations`
+- `GET` / `POST` `/api/v1/organizations/{organizationId}/devices/{deviceId}/configuration-operations`; `POST .../{operationId}/refresh`; `DELETE .../{operationId}`
 - `GET /api/v1/platform/smcs/status`, `POST /api/v1/platform/smcs/connect`, OAuth callback `/callback`
 - `GET /api/v1/organizations/{organizationId}/audit-events`
 - `GET /api/v1/platform/overview`, `/platform/devices/upstream`, `/platform/audit-events`
