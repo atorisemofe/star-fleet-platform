@@ -223,6 +223,7 @@ export default function DeviceConfigurationEditor({ organizationId, device, canM
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const detectedModel = modelName(device);
+  const supportedModel = detectedModel !== null;
   const [targetModel, setTargetModel] = useState(detectedModel ?? '');
   useEffect(() => { setTargetModel(detectedModel ?? ''); }, [device.id, detectedModel]);
 
