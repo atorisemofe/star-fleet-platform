@@ -17,7 +17,7 @@ public sealed class StarSmcsOAuthService(
 {
     private const string DefaultAuthUrl = "https://account.starmicronicscloud.com/signin/oauth2/v2.0/authorize";
     private const string DefaultTokenUrl = "https://account.starmicronicscloud.com/signin/oauth2/v2.0/token";
-    private const string DefaultScope = "https://starmicronicscloud.com/printer-manager/devices";
+    private const string DefaultScope = "https://starmicronicscloud.com/printer-manager/devices https://starmicronicscloud.com/printer-manager/configurations";
     private const long RefreshLockId = 573246811;
     private static readonly SemaphoreSlim RefreshGate = new(1, 1);
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);

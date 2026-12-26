@@ -138,6 +138,14 @@ public sealed class MonitoringAlertTests
 
         public Task<IReadOnlyList<StarAsbStatus>> GetAsbHistoryAsync(string deviceId, DateTimeOffset from,
             DateTimeOffset to, CancellationToken ct) => Task.FromResult<IReadOnlyList<StarAsbStatus>>([_status]);
+        public Task<IReadOnlyList<StarConfigurationSubmission>> SubmitConfigurationAsync(string deviceId,
+            System.Text.Json.JsonElement configuration, CancellationToken ct) =>
+            Task.FromResult<IReadOnlyList<StarConfigurationSubmission>>([]);
+
+        public Task<StarConfigurationSubmissionStatus> GetConfigurationSubmissionStatusAsync(string settingId,
+            CancellationToken ct) => Task.FromResult(new StarConfigurationSubmissionStatus(null, null, null, null));
+
+        public Task DeleteConfigurationSubmissionAsync(string settingId, CancellationToken ct) => Task.CompletedTask;
     }
 
     private sealed record OrganizationResponse(Guid Id, string Name, string Role);

@@ -10,6 +10,7 @@ export type Invitation = { id: string; email: string; role: string; createdAt: s
 export type ManagedDevice = { id: string; starDeviceId: string; serialNumber: string | null; deviceName: string | null; productType: string | null; productName: string | null; locationId: string | null; stationId: string | null; assignedAt: string; latestStatus: AsbStatus | null; lastStatusCheckedAt: string | null; statusIsStale: boolean };
 export type DeviceRegistration = { id: string; serialNumber: string; status: 'Starting' | 'Pending' | 'Completed' | 'Failed' | 'TimedOut'; step: number | null; prompt: string | null; error: string | null; managedDeviceId: string | null; locationId: string | null; stationId: string | null; starConfigId: string | null; createdAt: string; updatedAt: string };
 export type PrinterStation = { id: string; locationId: string; name: string; createdAt: string; configuration: { id: string; name: string; fileName: string; starConfigId: string } | null };
+export type SmcsConfigurationOperation = { id: string; starSettingId: string; isSticky: boolean; status: string; createdAt: string; updatedAt: string; requestedAt: string | null; acquiredAt: string | null; completedAt: string | null; cancelledAt: string | null };
 export type StarConfiguration = { id: string; name: string; fileName: string; starConfigId: string; createdAt: string; station: { id: string; name: string; locationId: string; locationName: string } | null };
 export type UpstreamDevice = { deviceId: string; deviceName: string | null; serialNumber: string | null; productType: string | null; productName: string | null; owned: boolean; active: boolean; assignedOrganizationId: string | null; assignedOrganizationName: string | null };
 export type PlatformOverview = { organizationCount: number; organizations: Array<{ id: string; name: string; createdAt: string; memberCount: number; locationCount: number }> };
@@ -73,6 +74,10 @@ export const api = {
   acknowledgeAlert: (organizationId: string, alertId: string) => request<MonitoringAlert>(
     `/organizations/${organizationId}/alerts/${alertId}/acknowledge`, { method: 'POST' }),
   deviceRegistrations: (organizationId: string) => request<DeviceRegistration[]>(`/organizations/${organizationId}/device-registrations`),
+  configurationOperations: (organizationId: string, deviceId: string) => request<SmcsConfigurationOperation[]>(`/organizations/${organizationId}/devices/${deviceId}/configuration-operations`),
+    submitDeviceConfiguration: (organizationId: string, deviceId: string, starConfiguration: object) => request<SmcsConfigurationOperation>(`/organizations/${organizationId}/devices/${deviceId}/configuration-operations`, { method: 'POST', body: JSON.stringify({ starConfiguration }) }),
+    refreshConfigurationOperation: (organizationId: string, deviceId: string, operationId: string) => request<SmcsConfigurationOperation>(`/organizations/${organizationId}/devices/${deviceId}/configuration-operations/${operationId}/refresh`, { method: 'POST' }),
+    cancelConfigurationOperation: (organizationId: string, deviceId: string, operationId: string) => request<SmcsConfigurationOperation>(`/organizations/${organizationId}/devices/${deviceId}/configuration-operations/${operationId}`, { method: 'DELETE' }),
   configurations: (organizationId: string) => request<StarConfiguration[]>(`/organizations/${organizationId}/configurations`),
   deleteConfiguration: (organizationId: string, configurationId: string) => request<void>(
     `/organizations/${organizationId}/configurations/${configurationId}`, { method: 'DELETE' }),
