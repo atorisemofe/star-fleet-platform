@@ -72,11 +72,13 @@ const mcp3FieldGroups: { title: string; fields: ModelField[] }[] = [
     { key: 'printer_control.print_startup_control', label: 'print_startup_control', kind: 'select', options: ['default', 'page', 'line'] },
     { key: 'printer_control.line_feed_amount', label: 'line_feed_amount', kind: 'select', options: ['default', '4mm', '3mm'] },
     { key: 'printer_control.processing_after_error_recovery', label: 'processing_after_error_recovery', kind: 'select', options: ['default', 'discard', 'reprint'] },
-    { key: 'printer_control.cutter_operation', label: 'cutter_operation', kind: 'select', options: ['default', 'disabled', 'enabled'] },
+    { key: 'printer_control.cutter_operation', label: 'cutter_operation', kind: 'select', options: ['default', 'enabled', 'no_cut_with_feed_to_cutter', 'no_cut_with_feed_to_tearbar'] },
     { key: 'printer_control.automatic_external_device_drive', label: 'automatic_external_device_drive', kind: 'select', options: ['default', 'none', 'buzzer_setting1', 'buzzer_setting2', 'buzzer_setting3'] }
   ]},
   { title: 'Printer status · ASB and NSB', fields: [
+    { key: 'printer_status.asb.ethernet', label: 'asb.ethernet', kind: 'select', options: ['default', 'disabled', 'enabled'] },
     { key: 'printer_status.asb.bluetooth', label: 'asb.bluetooth', kind: 'select', options: ['default', 'disabled', 'enabled'] },
+    { key: 'printer_status.asb.usb_a', label: 'asb.usb_a', kind: 'select', options: ['default', 'disabled', 'enabled'] },
     { key: 'printer_status.asb.usb_b_c', label: 'asb.usb_b_c', kind: 'select', options: ['default', 'disabled', 'enabled'] },
     { key: 'printer_status.nsb.ethernet', label: 'nsb.ethernet', kind: 'select', options: ['default', 'disabled', 'enabled'] },
     { key: 'printer_status.nsb.usb_b_c', label: 'nsb.usb_b_c', kind: 'select', options: ['default', 'disabled', 'enabled'] }
@@ -98,8 +100,8 @@ const mcp3FieldGroups: { title: string; fields: ModelField[] }[] = [
     { key: 'interface.usb.serial_number', label: 'usb.serial_number', kind: 'select', options: ['default', 'disabled', 'enabled'] }
   ]},
   { title: 'Character', fields: [
-    { key: 'character.character_code', label: 'character_code', kind: 'text', hint: 'Enter a value supported by the printer firmware.' },
-    { key: 'character.special_region', label: 'special_region', kind: 'text' },
+    { key: 'character.character_code', label: 'character_code', kind: 'select', options: ['default', 'none', 'gb2312', 'gb18030', 'big5', 'shift_jis', 'japanese_ank'] },
+    { key: 'character.special_region', label: 'special_region', kind: 'select', options: ['default', 'standard', 'thai'] },
     { key: 'character.international_character', label: 'international_character', kind: 'text' },
     { key: 'character.large_font', label: 'large_font', kind: 'select', options: ['default', 'disabled', 'enabled'] },
     { key: 'character.code_page', label: 'code_page', kind: 'text' },
@@ -328,7 +330,7 @@ export default function DeviceConfigurationEditor({ organizationId, device, canM
               <label><span>top_margin</span><select value={draft.topMargin} onChange={event => set('topMargin', event.target.value)}><option value="">No change</option>{['default', '2mm', '3mm', '4mm', '5mm', '6mm', '7mm', '8mm', '9mm', '10mm', '11mm'].map(value => <option key={value}>{value}</option>)}</select></label>
             </div>}
           </details>
-          <details className="device-scf-section"><summary>Printer status · ASB</summary>
+          {targetModel === 'mC-Label3' && <details className="device-scf-section"><summary>Printer status · ASB</summary>
             <label className="scf-section-enable"><input type="checkbox" checked={draft.includePrinterStatus} onChange={event => set('includePrinterStatus', event.target.checked)} /> Include in this update</label>
             {draft.includePrinterStatus && <div className="scf-fields">
               <label><span>asb.ethernet</span><select value={draft.ethernetAsb} onChange={event => set('ethernetAsb', event.target.value as Draft['ethernetAsb'])}><option value="">No change</option>{['default', 'disabled', 'enabled'].map(value => <option key={value}>{value}</option>)}</select></label>
