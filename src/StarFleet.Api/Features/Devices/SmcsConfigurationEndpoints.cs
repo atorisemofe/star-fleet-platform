@@ -217,20 +217,25 @@ public static class SmcsConfigurationEndpoints
 
         if (modelIdentity.Contains("mcp3") || modelIdentity.Contains("mc-print3"))
         {
-            var requestedModel = scf.TryGetProperty("configurations", out var configurations)
-                && configurations.ValueKind == JsonValueKind.Array && configurations.GetArrayLength() > 0
-                && configurations[0].TryGetProperty("device_name", out var configName)
-                    ? configName.GetString()
-                    : null;
-            requestedModel ??= scf.TryGetProperty("firmwares", out var firmwares)
-                && firmwares.ValueKind == JsonValueKind.Array && firmwares.GetArrayLength() > 0
-                && firmwares[0].TryGetProperty("device_name", out var firmwareName)
-                    ? firmwareName.GetString()
-                    : null;
+            var requestedModel = ReadFirstTargetName(scf, "configurations")
+                ?? ReadFirstTargetName(scf, "firmwares");
             return requestedModel is "mC-Print3" or "mC-Print3(2ndGen)" ? requestedModel : "mC-Print3";
         }
 
         return null;
+    }
+
+    private static string? ReadFirstTargetName(JsonElement scf, string section)
+    {
+        if (!scf.TryGetProperty(section, out var entries) || entries.ValueKind != JsonValueKind.Array
+            || entries.GetArrayLength() == 0)
+            return null;
+        var first = entries[0];
+        return first.ValueKind == JsonValueKind.Object
+            && first.TryGetProperty("device_name", out var name)
+            && name.ValueKind == JsonValueKind.String
+                ? name.GetString()
+                : null;
     }
 
     private static string? FindUnsupportedKey(JsonElement scf, string model)
