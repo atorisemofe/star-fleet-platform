@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 export type OneTimeScfDraft = {
   notification: 'none' | 'all';
-  printWhenCompletedType: 'ascii' | 'ascii';
+  printWhenCompletedType: 'none' | 'ascii';
   printType: 'none' | 'ascii';
   resetSettings: 'none' | 'all';
   selfTest: 'none' | 'all' | 'msw' | 'bluetooth' | 'network' | 'printer' | 'printer_diff' | 'version';
@@ -22,7 +22,7 @@ export type OneTimeScfDraft = {
 
 export const defaultOneTimeScfDraft: OneTimeScfDraft = {
   notification: 'none',
-  printWhenCompletedType: 'none',
+  printWhenCompletedType: 'ascii',
   printType: 'ascii',
   resetSettings: 'none',
   selfTest: 'printer_diff',
